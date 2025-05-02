@@ -71,6 +71,9 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {Array<object>} */
     productData = [];
 
+    /** @type {Array<object>} */
+    orderData = [];
+
     /** @type {object} */
     entryPayload = {};
 
@@ -116,6 +119,10 @@ export default class DynamicContentRenderer extends LightningElement {
             if (this.isProductRecommendations && this.parsedText?.products) {
                 this.productData = this.parsedText.products;
             }
+
+            if (this.isOrderConfirmation) {
+                this.orderData = this.parsedText;
+            }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
         }
@@ -135,6 +142,14 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get isProductRecommendations() {
         return this.contentType === 'productRecommendations';
+    }
+
+    /**
+     * Determines if the content type is order confirmations.
+     * @returns {boolean} True if the content type is 'orderConfirmation'; otherwise, false.
+     */
+    get isOrderConfirmation() {
+        return this.contentType === 'orderConfirmation';
     }
 
     /**

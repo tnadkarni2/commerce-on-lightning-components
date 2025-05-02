@@ -1,0 +1,25 @@
+<template>
+    <div class="order-item">
+        <div class="item-image">
+            <img src={imageUrl} alt={name} />
+        </div>
+        <div class="item-details">
+            <div class="item-name">{name}</div>
+            <div class="item-meta-row">
+                <div class="item-meta-left">
+                    <template if:true={facets.length}>
+                        <div class="item-variants">
+                            <template for:each={facets} for:item="facet">
+                                <span key={facet.type} class="facet-item">{facet.type} <span class="facet-value">{facet.value}</span></span>
+                            </template>
+                        </div>
+                    </template>
+                    <div class="item-quantity">Qty {quantity}</div>
+                </div>
+                <div class="item-price">
+                    {formattedPrice}
+                </div>
+            </div>
+        </div>
+    </div>
+</template> 
