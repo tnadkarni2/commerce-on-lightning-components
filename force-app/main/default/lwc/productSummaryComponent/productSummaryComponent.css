@@ -1,0 +1,103 @@
+.order-item {
+    display: flex;
+    align-items: center; /* Keep items vertically centered */
+    /* No border here, parent .order-items handles bottom border */
+    gap: 15px;
+    background-color: #ffffff;
+    border-radius: 5px; /* Added slight rounding */
+    padding-right: 5px; /* Keep right padding */
+    /* height: 100px; Removed fixed height */
+}
+
+.order-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.item-image {
+    flex-shrink: 0;
+}
+
+.item-image img {
+    width: 100px; /* Match target image item size */
+    height: 100px;
+    object-fit: cover;
+    display: block;
+    background-color: #f0f0f0; /* Placeholder bg */
+    border-top-left-radius: 5px; /* Adjust the radius value as needed */
+    border-bottom-left-radius: 5px;
+}
+
+.item-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    padding-top: 10px; /* Add padding top */
+    padding-bottom: 10px; /* Add padding bottom */
+}
+
+.item-name {
+    font-size: 1.15em; /* Slightly larger name */
+    font-weight: 600;
+    color: #181818;
+    margin-bottom: 4px; /* Space below name */
+}
+
+.item-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end; /* Change to flex-end to align items to bottom */
+    gap: 10px;
+    margin-top: auto; /* Push this row to the bottom of .item-details */
+}
+
+.item-meta-left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px; /* Slightly increased gap */
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.item-variants {
+    font-size: 0.95em; /* Slightly larger variants text */
+    color: #555;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.facet-item {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+}
+
+.facet-value {
+    font-weight: 500;
+    color: #333;
+    margin-left: 4px; /* Space between type and value */
+}
+
+
+.item-quantity {
+    font-size: 0.95em; /* Slightly larger quantity text */
+    color: #555;
+    white-space: nowrap;
+    padding-top: 2px; /* Align better with price */
+}
+
+.item-price {
+    font-size: 1.1em; /* Match name size */
+    font-weight: 500; /* Slightly less bold than name */
+    color: #181818;
+    text-align: right;
+    white-space: nowrap;
+    flex-shrink: 1;
+    padding-top: 2px; /* Align baseline with quantity */
+}
