@@ -1,6 +1,6 @@
-import { api, LightningElement, track } from "lwc";
+import { api, LightningElement } from "lwc";
 
-export default class CommerceProductDetails extends LightningElement {
+export default class ProductDetails extends LightningElement {
     @api product = {};
 
     get productImageLinks() {
@@ -35,13 +35,15 @@ export default class CommerceProductDetails extends LightningElement {
         this.template.querySelector('lightning-carousel').appendChild(style);
     }
 
-    handleAddToCart() {
+    handleAddToCart(event) {
         const product = this.product.title;
-        const color = this.product.selectedColorName;
+
         if (product) {
-            this.dispatchEvent(new CustomEvent('addtocart', {
-                detail: { product, color }
-            }));
+            this.dispatchEvent(
+                new CustomEvent('addtocart', {
+                    detail: { product },
+                })
+            );
         }
     }
 }

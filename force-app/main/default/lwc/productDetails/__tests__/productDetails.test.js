@@ -1,5 +1,5 @@
 import { createElement } from 'lwc';
-import CommerceProductDetails from 'c/commerceProductDetails';
+import ProductDetails from 'c/productDetails';
 
 const mockProduct = {
     title: 'Pleated Jacket',
@@ -23,7 +23,7 @@ const mockProduct = {
     selectedColorName: 'Black'
 };
 
-describe('c-commerce-product-details', () => {
+describe('c-product-details', () => {
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -31,8 +31,8 @@ describe('c-commerce-product-details', () => {
     });
 
     it('renders product title, description, price, and features', () => {
-        const element = createElement('c-commerce-product-details', {
-            is: CommerceProductDetails
+        const element = createElement('c-product-details', {
+            is: ProductDetails
         });
         element.product = mockProduct;
         document.body.appendChild(element);
@@ -61,8 +61,8 @@ describe('c-commerce-product-details', () => {
     });
 
     it('renders all product images in the carousel', () => {
-        const element = createElement('c-commerce-product-details', {
-            is: CommerceProductDetails
+        const element = createElement('c-product-details', {
+            is: ProductDetails
         });
         element.product = mockProduct;
         document.body.appendChild(element);
@@ -74,8 +74,8 @@ describe('c-commerce-product-details', () => {
     });
 
     it('fires addtocart event with product and color when Add to Cart is clicked', () => {
-        const element = createElement('c-commerce-product-details', {
-            is: CommerceProductDetails
+        const element = createElement('c-product-details', {
+            is: ProductDetails
         });
         element.product = mockProduct;
         document.body.appendChild(element);

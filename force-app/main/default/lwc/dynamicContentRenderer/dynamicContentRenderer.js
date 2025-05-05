@@ -72,6 +72,9 @@ export default class DynamicContentRenderer extends LightningElement {
     productData = [];
 
     /** @type {object} */
+    productDetails = {};
+
+    /** @type {object} */
     entryPayload = {};
 
     /** @type {object|string|undefined} */
@@ -84,6 +87,7 @@ export default class DynamicContentRenderer extends LightningElement {
     processEntryPayload() {
         this.contentType = '';
         this.productData = [];
+        this.productDetails = {};
         this.entryPayload = {};
         this.staticText = undefined;
         this.parsedText = '';
@@ -116,6 +120,9 @@ export default class DynamicContentRenderer extends LightningElement {
             if (this.isProductRecommendations && this.parsedText?.products) {
                 this.productData = this.parsedText.products;
             }
+            if (this.isProductDetails && this.parsedText?.details) {
+                this.productDetails = this.parsedText.details;
+            }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
         }
@@ -135,6 +142,14 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get isProductRecommendations() {
         return this.contentType === 'productRecommendations';
+    }
+
+    /**
+     * Determines if the content type is product details.
+     * @returns {boolean} True if the content type is 'productDetails'; otherwise, false.
+     */
+    get isProductDetails() {
+        return this.contentType === 'productDetails';
     }
 
     /**
