@@ -1,0 +1,37 @@
+div {
+    font-weight: bold;
+}
+
+.variants-container {
+    padding: 1rem;
+}
+
+.variants-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.variant-button {
+    background: white;
+    border: 1px solid #e2e2e2;
+    border-radius: 4px;
+    margin: 0.125rem;
+    width: auto;
+    height: 40px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    padding: 8px 16px;
+    color: black;
+}
+
+.variant-button:hover {
+    border-color: #666;
+}
+
+.variant-button.selected {
+    background: #f3f3f3;
+    border-color: #333;
+    font-weight: bold;
+}

@@ -77,6 +77,12 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {object|string|undefined} */
     staticText;
 
+    productVariants = [];
+    productDetails = {};
+    productDescription = '';
+    categoryData = [];
+    categoryDescription = '';
+
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
      * Parses JSON content if applicable.
@@ -84,6 +90,11 @@ export default class DynamicContentRenderer extends LightningElement {
     processEntryPayload() {
         this.contentType = '';
         this.productData = [];
+        this.productVariants = [];
+        this.productDetails = {};
+        this.productDescription = '';
+        this.categoryData = [];
+        this.categoryDescription = '';
         this.entryPayload = {};
         this.staticText = undefined;
         this.parsedText = '';
@@ -113,8 +124,19 @@ export default class DynamicContentRenderer extends LightningElement {
 
             this.contentType = this.parsedText?.contentType || '';
 
-            if (this.isProductRecommendations && this.parsedText?.products) {
-                this.productData = this.parsedText.products;
+            if (this.isProductRecommendations && this.parsedText?.productsDetails) {
+                this.productData = this.parsedText.productsDetails.products;
+                this.productDescription = this.parsedText.productsDetails.description;
+                this.categoryData = this.parsedText.categoryDetails.categories;
+                this.categoryDescription = this.parsedText.categoryDetails.description;
+            }
+
+            if (this.isProductVariants && this.parsedText?.details) {
+                this.productVariants = this.parsedText.details;
+            }
+
+            if (this.isProductDetails && this.parsedText?.details) {
+                this.productDetails = this.parsedText.details;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -150,11 +172,31 @@ export default class DynamicContentRenderer extends LightningElement {
      * @param {CustomEvent} event - Event containing the product details.
      */
     handleAddToCart(event) {
-        const product = event?.detail?.product?.name;
+        const product = event?.detail;
         if (product) {
-            this.configuration.util.sendTextMessage(
-                `Can you help me add ${product} with Color Option 'White' and Size Option '6'`
-            );
+            this.configuration.util.sendTextMessage(`Add ${product} to cart`);
+        }
+    }
+
+    /**
+     * Handles category selection button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the category details
+     */
+    handleSelectCategory(event) {
+        const category = event?.detail;
+        if (category) {
+            this.configuration.util.sendTextMessage(`Show more ${category}`);
+        }
+    }
+
+    /**
+     * Handles Variant selection button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the variant details
+     */
+    handleVariantSelection(event) {
+        const { name, option } = event?.detail || {};
+        if (name && option) {
+            this.configuration.util.sendTextMessage(option);
         }
     }
 
