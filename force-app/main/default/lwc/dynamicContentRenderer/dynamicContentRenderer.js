@@ -72,13 +72,28 @@ export default class DynamicContentRenderer extends LightningElement {
     productData = [];
 
     /** @type {object} */
-    productDetails = {};
-
-    /** @type {object} */
     entryPayload = {};
 
     /** @type {object|string|undefined} */
     staticText;
+
+    /** @type {Array<object>} */
+    productVariants = [];
+
+    /** @type {object} */
+    productDetails = {};
+
+    /** @type {string} */
+    productDescription = '';
+
+    /** @type {Array<object>} */
+    categoryData = [];
+
+    /** @type {string} */
+    categoryDescription = '';
+
+    /** @type {object} */
+    cartSummary = {};
 
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
@@ -87,7 +102,12 @@ export default class DynamicContentRenderer extends LightningElement {
     processEntryPayload() {
         this.contentType = '';
         this.productData = [];
+        this.productVariants = [];
         this.productDetails = {};
+        this.cartSummary = {};
+        this.productDescription = '';
+        this.categoryData = [];
+        this.categoryDescription = '';
         this.entryPayload = {};
         this.staticText = undefined;
         this.parsedText = '';
@@ -117,11 +137,25 @@ export default class DynamicContentRenderer extends LightningElement {
 
             this.contentType = this.parsedText?.contentType || '';
 
-            if (this.isProductRecommendations && this.parsedText?.products) {
-                this.productData = this.parsedText.products;
+            if (this.isProductRecommendations && this.parsedText?.productsDetails) {
+                this.productData = this.parsedText.productsDetails.products;
+                this.productDescription = this.parsedText.productsDetails.description;
             }
+            if (this.isProductRecommendations && this.parsedText?.categoryDetails) {
+                this.categoryData = this.parsedText.categoryDetails.categories;
+                this.categoriesDescription = this.parsedText.categoryDetails.description;
+            }
+
+            if (this.isProductVariants && this.parsedText?.details) {
+                this.productVariants = this.parsedText.details;
+            }
+
             if (this.isProductDetails && this.parsedText?.details) {
                 this.productDetails = this.parsedText.details;
+            }
+
+            if (this.isCartSummary && this.parsedText?.details) {
+                this.cartSummary = this.parsedText.details;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -145,11 +179,27 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Determines if the content type is product variants.
+     * @returns {boolean} True if the content type is 'productVariants'; otherwise, false.
+     */
+    get isProductVariants() {
+        return this.contentType === 'variant';
+    }
+
+    /**
      * Determines if the content type is product details.
      * @returns {boolean} True if the content type is 'productDetails'; otherwise, false.
      */
     get isProductDetails() {
         return this.contentType === 'productDetails';
+    }
+
+    /**
+     * Determines if the content type is Cart Summary.
+     * @returns {boolean} True if the content type is 'cartSummary'; otherwise, false.
+     */
+    get isCartSummary() {
+        return this.contentType === 'cartSummary';
     }
 
     /**
@@ -165,11 +215,31 @@ export default class DynamicContentRenderer extends LightningElement {
      * @param {CustomEvent} event - Event containing the product details.
      */
     handleAddToCart(event) {
-        const product = event?.detail?.product?.name;
+        const product = event?.detail;
         if (product) {
-            this.configuration.util.sendTextMessage(
-                `Can you help me add ${product} with Color Option 'White' and Size Option '6'`
-            );
+            this.configuration.util.sendTextMessage(`Add ${product} to cart`);
+        }
+    }
+
+    /**
+     * Handles the "Select Category" button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the category details.
+     */
+    handleSelectCategory(event) {
+        const category = event?.detail;
+        if (category) {
+            this.configuration.util.sendTextMessage(`Show more ${category}`);
+        }
+    }
+
+    /**
+     * Handles Variant selection button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the variant details
+     */
+    handleVariantSelection(event) {
+        const { name, option } = event?.detail || {};
+        if (name && option) {
+            this.configuration.util.sendTextMessage(option);
         }
     }
 

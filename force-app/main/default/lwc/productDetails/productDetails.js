@@ -1,12 +1,19 @@
-import { api, LightningElement } from "lwc";
+/*
+ * Copyright (c) 2025, salesforce.com, inc.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ * For full license text, see the LICENSE file in the repo
+ * root or https://opensource.org/licenses/apache-2-0/
+ */
+import { api, LightningElement } from 'lwc';
 
 export default class ProductDetails extends LightningElement {
     @api product = {};
 
     get productImageLinks() {
         let imageLinks = [];
-        Object.keys(this.product?.images).forEach(key => {
-            this.product.images[key].forEach(image => {
+        Object.keys(this.product?.images).forEach((key) => {
+            this.product.images[key].forEach((image) => {
                 imageLinks.push(image);
             });
         });
@@ -35,15 +42,11 @@ export default class ProductDetails extends LightningElement {
         this.template.querySelector('lightning-carousel').appendChild(style);
     }
 
-    handleAddToCart(event) {
-        const product = this.product.title;
-
-        if (product) {
-            this.dispatchEvent(
-                new CustomEvent('addtocart', {
-                    detail: { product },
-                })
-            );
-        }
+    handleAddToCart() {
+        this.dispatchEvent(
+            new CustomEvent('addtocart', {
+                detail: this.product.title,
+            })
+        );
     }
 }
