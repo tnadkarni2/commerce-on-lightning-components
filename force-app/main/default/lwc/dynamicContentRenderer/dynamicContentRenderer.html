@@ -21,5 +21,10 @@
                 product={productDetails}
                 onaddtocart={handleAddToCart}></c-commerce-product-details>
         </template>
+        <template if:true={isCartSummary}>
+            <c-cart-summary
+                cart-summary={cartSummary}
+                oncheckout={handleCheckout}></c-cart-summary>
+        </template>
     </div>
 </template>

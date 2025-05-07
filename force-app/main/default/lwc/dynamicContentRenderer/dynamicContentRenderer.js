@@ -82,6 +82,7 @@ export default class DynamicContentRenderer extends LightningElement {
     productDescription = '';
     categoryData = [];
     categoryDescription = '';
+    cartSummary = {};
 
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
@@ -95,6 +96,7 @@ export default class DynamicContentRenderer extends LightningElement {
         this.productDescription = '';
         this.categoryData = [];
         this.categoryDescription = '';
+        this.cartSummary = {};
         this.entryPayload = {};
         this.staticText = undefined;
         this.parsedText = '';
@@ -138,6 +140,10 @@ export default class DynamicContentRenderer extends LightningElement {
             if (this.isProductDetails && this.parsedText?.details) {
                 this.productDetails = this.parsedText.details;
             }
+
+            if (this.isCartSummary && this.parsedText?.details) {
+                this.cartSummary = this.parsedText.details;
+            }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
         }
@@ -157,6 +163,18 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get isProductRecommendations() {
         return this.contentType === 'productRecommendations';
+    }
+
+    get isProductVariants() {
+        return this.contentType === 'productVariants';
+    }
+
+    get isProductDetails() {
+        return this.contentType === 'productDetails';
+    }
+
+    get isCartSummary() {
+        return this.contentType === 'cartSummary';
     }
 
     /**

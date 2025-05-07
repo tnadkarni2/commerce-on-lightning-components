@@ -16,7 +16,7 @@ div {
     background: white;
     border: 1px solid #e2e2e2;
     border-radius: 4px;
-    margin: 0.125rem;
+    margin: 0.125rem; /* slds-var-m-around_xxx-small */
     width: auto;
     height: 40px;
     cursor: pointer;
