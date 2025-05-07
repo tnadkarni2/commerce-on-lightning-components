@@ -8,15 +8,24 @@
 
         <!-- Order Info -->
         <div class="order-info-row">
-            <span class="order-no">Order no <span class="order-no-value">{orderId}</span></span>
-            <span class="total-items">Total items <span class="total-items-value">{totalItems}</span></span>
+            <span class="order-no">
+                Order no
+                <span class="order-no-value">{orderId}</span>
+            </span>
+            <span class="total-items">
+                Total items
+                <span class="total-items-value">{totalItems}</span>
+            </span>
         </div>
 
         <!-- Items -->
         <div class="order-items">
-            <template for:each={items} for:item="item">
-                <c-product-summary-component key={item.name} item={item}>
-                </c-product-summary-component>
+            <template
+                for:each={items}
+                for:item="item">
+                <c-product-summary-component
+                    key={item.name}
+                    item={item}></c-product-summary-component>
             </template>
         </div>
 
@@ -35,15 +44,13 @@
                 <span class="summary-value">{taxes}</span>
             </div>
             <div class="summary-row total">
-                <span class="summary-label">Total</span>
-                <span class="summary-value">{total}</span>
+                <span>Total</span>
+                <span>{total}</span>
             </div>
         </div>
 
         <!-- Footer Message -->
-        <div class="footer-message">
-            {footerMessage}
-        </div>
+        <div class="footer-message">{footerMessage}</div>
 
         <!-- Removed View Details Button -->
     </div>
