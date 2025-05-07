@@ -2,10 +2,11 @@
     display: flex;
     align-items: center; /* Keep items vertically centered */
     /* No border here, parent .order-items handles bottom border */
-    gap: 15px;
+    gap: 12px;
     background-color: #ffffff;
-    border-radius: 5px; /* Added slight rounding */
-    padding-right: 5px; /* Keep right padding */
+    border-radius: 4px; /* Added slight rounding */
+    padding-right: 12px; /* Keep right padding */
+    margin-bottom: 10px;
     /* height: 100px; Removed fixed height */
 }
 
@@ -24,8 +25,8 @@
     object-fit: cover;
     display: block;
     background-color: #f0f0f0; /* Placeholder bg */
-    border-top-left-radius: 5px; /* Adjust the radius value as needed */
-    border-bottom-left-radius: 5px;
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
 }
 
 .item-details {
@@ -35,15 +36,14 @@
     gap: 6px;
     min-width: 0;
     overflow: hidden;
-    padding-top: 10px; /* Add padding top */
-    padding-bottom: 10px; /* Add padding bottom */
 }
 
 .item-name {
-    font-size: 1.15em; /* Slightly larger name */
-    font-weight: 600;
-    color: #181818;
-    margin-bottom: 4px; /* Space below name */
+    color: #1c1c1c;
+    margin-bottom: 2px; /* Space below name */
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px; /* 142.857% */
 }
 
 .item-meta-row {
@@ -63,11 +63,10 @@
 }
 
 .item-variants {
-    font-size: 0.95em; /* Slightly larger variants text */
-    color: #555;
+    color: #444;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
 }
 
 .facet-item {
@@ -75,29 +74,37 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.4;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
 }
 
 .facet-value {
     font-weight: 500;
-    color: #333;
-    margin-left: 4px; /* Space between type and value */
+    color: #1c1c1c;
 }
 
-
 .item-quantity {
-    font-size: 0.95em; /* Slightly larger quantity text */
-    color: #555;
+    color: #444;
     white-space: nowrap;
     padding-top: 2px; /* Align better with price */
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 17px;
+}
+
+.item-quantity-value {
+    font-weight: 500;
+    color: #1c1c1c;
 }
 
 .item-price {
-    font-size: 1.1em; /* Match name size */
-    font-weight: 500; /* Slightly less bold than name */
-    color: #181818;
     text-align: right;
     white-space: nowrap;
     flex-shrink: 1;
     padding-top: 2px; /* Align baseline with quantity */
+    color: #1c1c1c;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px; /* 142.857% */
 }
