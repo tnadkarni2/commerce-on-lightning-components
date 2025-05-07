@@ -1,13 +1,16 @@
-import { LightningElement, api } from "lwc";
-import {
-    dispatchMessagingEvent,
-    assignMessagingEventHandler,
-    MESSAGING_EVENT
-} from "lightningsnapin/eventStore";
-import logoUrl from "@salesforce/resourceUrl/agentChatLogo";
+/*
+ * Copyright (c) 2025, salesforce.com, inc.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ * For full license text, see the LICENSE file in the repo
+ * root or https://opensource.org/licenses/apache-2-0/
+ */
+import { LightningElement, api } from 'lwc';
+import { dispatchMessagingEvent, assignMessagingEventHandler, MESSAGING_EVENT } from 'lightningsnapin/eventStore';
+import logoUrl from '@salesforce/resourceUrl/agentChatLogo';
 
-const SLDS_MENU_SELECTOR = "slds-dropdown-trigger slds-dropdown-trigger_click";
-const DEFAULT_HEADER_TEXT = "Chatting with Agent";
+const SLDS_MENU_SELECTOR = 'slds-dropdown-trigger slds-dropdown-trigger_click';
+const DEFAULT_HEADER_TEXT = 'Chatting with Agent';
 
 /**
  * Custom header component for Messaging-Web embeds.
@@ -20,7 +23,7 @@ const DEFAULT_HEADER_TEXT = "Chatting with Agent";
 export default class ChatHeader extends LightningElement {
     /**
      * Messaging deployment configuration
-     * @type {Object}
+     * @type {object}
      */
     @api configuration = {};
 
@@ -44,7 +47,7 @@ export default class ChatHeader extends LightningElement {
      * @returns {boolean} True if the user is authenticated, false otherwise
      */
     get isAuthenticatedContext() {
-        return this.configuration.embeddedServiceMessagingChannel.authMode === "Auth";
+        return this.configuration.embeddedServiceMessagingChannel.authMode === 'Auth';
     }
 
     /**
@@ -52,8 +55,10 @@ export default class ChatHeader extends LightningElement {
      * @returns {boolean} True if transcript download is enabled and conversation has started
      */
     get isRequestTranscriptionEnabled() {
-        return this.conversationStatus !== "NOT_STARTED"
-            && Boolean(this.configuration.transcript && this.configuration.transcript.allowTranscriptDownload);
+        return (
+            this.conversationStatus !== 'NOT_STARTED' &&
+            Boolean(this.configuration.transcript && this.configuration.transcript.allowTranscriptDownload)
+        );
     }
 
     /** Text shown in the center of the header */
@@ -86,37 +91,31 @@ export default class ChatHeader extends LightningElement {
     assignHandlers() {
         // TODO: Once chat session is closed and reopened, the header text is not updated.
         // The UPDATE_HEADER_TEXT event is not fired on conversation re-open.
-        assignMessagingEventHandler(MESSAGING_EVENT.UPDATE_HEADER_TEXT,
-            (data) => {
-              if (data?.text) {
+        assignMessagingEventHandler(MESSAGING_EVENT.UPDATE_HEADER_TEXT, (data) => {
+            if (data?.text) {
                 this.headerText = data.text;
-              }
             }
-        );
-        assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_JOINED,
-            (data) => {
-                if (Array.isArray(data.options)) {
-                    this.chatbotOptionsMenu.push(...data.options);
-                }
+        });
+        assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_JOINED, (data) => {
+            if (Array.isArray(data.options)) {
+                this.chatbotOptionsMenu.push(...data.options);
             }
-        );
-        assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_LEFT,
-            () => {
-                this.chatbotOptionsMenu = [];
-            }
-        );
+        });
+        assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_LEFT, () => {
+            this.chatbotOptionsMenu = [];
+        });
     }
 
-    /** 
+    /**
      * Toggle dropdown open/closed by adding/removing `slds-is-open`
      * @returns {void}
      */
     onMenuButtonClick() {
-        const isOpen = this.menuClass.includes("slds-is-open");
-        this.menuClass = SLDS_MENU_SELECTOR + (isOpen ? "" : " slds-is-open");
+        const isOpen = this.menuClass.includes('slds-is-open');
+        this.menuClass = SLDS_MENU_SELECTOR + (isOpen ? '' : ' slds-is-open');
     }
 
-    /** 
+    /**
      * Fire REQUEST_TRANSCRIPT and close the menu
      * @returns {void}
      */
@@ -138,7 +137,7 @@ export default class ChatHeader extends LightningElement {
         dispatchMessagingEvent(MESSAGING_EVENT.MENU_ITEM_SELECTED, { selectedOption });
     }
 
-    /** 
+    /**
      * Fire CLOSE_CONVERSATION to end the chat and close the menu
      * @returns {void}
      * @todo Not sure if check for isAuthenticatedContext is needed yet.
@@ -159,7 +158,7 @@ export default class ChatHeader extends LightningElement {
      * @returns {void}
      */
     onMinimizeButtonClick() {
-        if (this.conversationStatus === "OPEN") {
+        if (this.conversationStatus === 'OPEN') {
             dispatchMessagingEvent(MESSAGING_EVENT.MINIMIZE_BUTTON_CLICK, {});
         } else {
             dispatchMessagingEvent(MESSAGING_EVENT.CLOSE_CONTAINER, {});
