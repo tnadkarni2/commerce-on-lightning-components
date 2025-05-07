@@ -2,21 +2,16 @@ div {
     font-weight: bold;
 }
 
-.variants-container {
-    padding: 1rem;
-}
-
 .variants-list {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--dxp-g-spacing-xsmall, 0.5rem);
 }
 
 .variant-button {
-    background: white;
+    background: var(--slds-g-color-neutral-base-100, #fff);
     border: 1px solid #e2e2e2;
     border-radius: 4px;
-    margin: 0.125rem; /* slds-var-m-around_xxx-small */
     width: auto;
     height: 40px;
     cursor: pointer;
@@ -32,6 +27,6 @@ div {
 
 .variant-button.selected {
     background: #f3f3f3;
-    border-color: #333;
+    border-color: var(--contrastPrimaryColor, #333333);
     font-weight: bold;
 }
