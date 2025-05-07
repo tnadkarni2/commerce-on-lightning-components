@@ -1,0 +1,168 @@
+import { LightningElement, api } from "lwc";
+import {
+    dispatchMessagingEvent,
+    assignMessagingEventHandler,
+    MESSAGING_EVENT
+} from "lightningsnapin/eventStore";
+import logoUrl from "@salesforce/resourceUrl/agentChatLogo";
+
+const SLDS_MENU_SELECTOR = "slds-dropdown-trigger slds-dropdown-trigger_click";
+const DEFAULT_HEADER_TEXT = "Chatting with Agent";
+
+/**
+ * Custom header component for Messaging-Web embeds.
+ *
+ * Displays:
+ * - A three-dots menu (Request Transcript, dynamic participant options, End Chat)
+ * - Centered logo + header text
+ * - A minimize (X) button
+ */
+export default class ChatHeader extends LightningElement {
+    /**
+     * Messaging deployment configuration
+     * @type {Object}
+     */
+    @api configuration = {};
+
+    /**
+     * Current conversation status: NOT_STARTED, OPEN, CLOSED
+     * @type {string}
+     */
+    @api conversationStatus;
+
+    /** CSS classes for the SLDS dropdown container */
+    menuClass = SLDS_MENU_SELECTOR;
+
+    /** Dynamic participant menu options */
+    chatbotOptionsMenu = [];
+
+    /**
+     * Whether the use is authenticated.
+     * AuthMode can have the following values:
+     * - Auth: user is in verified, which corresponds to the authenticated user mode.
+     * - UnAuth: user is in unverified,  which corresponds to the guest user mode.
+     * @returns {boolean} True if the user is authenticated, false otherwise
+     */
+    get isAuthenticatedContext() {
+        return this.configuration.embeddedServiceMessagingChannel.authMode === "Auth";
+    }
+
+    /**
+     * Whether to display request transcript option.
+     * @returns {boolean} True if transcript download is enabled and conversation has started
+     */
+    get isRequestTranscriptionEnabled() {
+        return this.conversationStatus !== "NOT_STARTED"
+            && Boolean(this.configuration.transcript && this.configuration.transcript.allowTranscriptDownload);
+    }
+
+    /** Text shown in the center of the header */
+    headerText = DEFAULT_HEADER_TEXT;
+
+    /**
+     * URL for the static-resource SVG logo
+     * @returns {string} The URL of the logo
+     */
+    get logoSrc() {
+        return logoUrl;
+    }
+
+    /**
+     * Initialize SDK event handlers:
+     * - UPDATE_HEADER_TEXT to set headerText
+     * - PARTICIPANT_JOINED / LEFT to manage dynamic options
+     * @override
+     * @returns {void}
+     */
+    connectedCallback() {
+        this.assignHandlers();
+    }
+
+    /**
+     * Assign handlers to the header events that are triggered by the chat client.
+     * @private
+     * @returns {void}
+     */
+    assignHandlers() {
+        // TODO: Once chat session is closed and reopened, the header text is not updated.
+        // The UPDATE_HEADER_TEXT event is not fired on conversation re-open.
+        assignMessagingEventHandler(MESSAGING_EVENT.UPDATE_HEADER_TEXT,
+            (data) => {
+              if (data?.text) {
+                this.headerText = data.text;
+              }
+            }
+        );
+        assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_JOINED,
+            (data) => {
+                if (Array.isArray(data.options)) {
+                    this.chatbotOptionsMenu.push(...data.options);
+                }
+            }
+        );
+        assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_LEFT,
+            () => {
+                this.chatbotOptionsMenu = [];
+            }
+        );
+    }
+
+    /** 
+     * Toggle dropdown open/closed by adding/removing `slds-is-open`
+     * @returns {void}
+     */
+    onMenuButtonClick() {
+        const isOpen = this.menuClass.includes("slds-is-open");
+        this.menuClass = SLDS_MENU_SELECTOR + (isOpen ? "" : " slds-is-open");
+    }
+
+    /** 
+     * Fire REQUEST_TRANSCRIPT and close the menu
+     * @returns {void}
+     */
+    onRequestTranscriptClick() {
+        this.menuClass = SLDS_MENU_SELECTOR;
+        dispatchMessagingEvent(MESSAGING_EVENT.REQUEST_TRANSCRIPT, {});
+    }
+
+    /**
+     * Fire MENU_ITEM_SELECTED for a dynamic participant option
+     * @param {Event} event - The click event from the menu option
+     * @returns {void}
+     * @todo Not sure if chatbotOptionsMenu is needed yet.
+     */
+    onMenuOptionClick(event) {
+        const id = event.currentTarget.value;
+        const selectedOption = this.chatbotOptionsMenu.find((opt) => opt.optionIdentifier === id);
+        this.menuClass = SLDS_MENU_SELECTOR;
+        dispatchMessagingEvent(MESSAGING_EVENT.MENU_ITEM_SELECTED, { selectedOption });
+    }
+
+    /** 
+     * Fire CLOSE_CONVERSATION to end the chat and close the menu
+     * @returns {void}
+     * @todo Not sure if check for isAuthenticatedContext is needed yet.
+     */
+    onEndChatClick() {
+        this.menuClass = SLDS_MENU_SELECTOR;
+        if (this.isAuthenticatedContext) {
+            this.configuration.util.endSession();
+        } else {
+            dispatchMessagingEvent(MESSAGING_EVENT.CLOSE_CONVERSATION, {});
+        }
+    }
+
+    /**
+     * Handle click on the X button.
+     * - If the conversation is still OPEN, minimize the window.
+     * - If the conversation is CLOSED, fully close the container.
+     * @returns {void}
+     */
+    onMinimizeButtonClick() {
+        if (this.conversationStatus === "OPEN") {
+            dispatchMessagingEvent(MESSAGING_EVENT.MINIMIZE_BUTTON_CLICK, {});
+        } else {
+            dispatchMessagingEvent(MESSAGING_EVENT.CLOSE_CONTAINER, {});
+        }
+    }
+}
