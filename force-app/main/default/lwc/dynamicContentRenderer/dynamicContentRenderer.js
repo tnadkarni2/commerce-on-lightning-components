@@ -145,6 +145,9 @@ export default class DynamicContentRenderer extends LightningElement {
         }
     }
 
+    /**
+     * Resets the state of the component.
+     */
     resetState() {
         this.contentType = '';
         this.productData = [];
