@@ -12,6 +12,12 @@ const ENDUSER = 'EndUser';
 const AGENT = 'Agent';
 const CHATBOT = 'Chatbot';
 const PARTICIPANT_TYPES = [ENDUSER, AGENT, CHATBOT];
+const CONTENT_TYPES = Object.freeze({
+    PRODUCT_RECOMMENDATIONS: 'productRecommendations',
+    PRODUCT_VARIANTS: 'variant',
+    PRODUCT_DETAILS: 'productDetails',
+    CART_SUMMARY: 'cartSummary',
+});
 
 /**
  * A Lightning Web Component (LWC) that renders dynamic content within a commerce messaging interface.
@@ -89,17 +95,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * Parses JSON content if applicable.
      */
     processEntryPayload() {
-        this.contentType = '';
-        this.productData = [];
-        this.productVariants = [];
-        this.productDetails = {};
-        this.productDescription = '';
-        this.categoryData = [];
-        this.categoryDescription = '';
-        this.cartSummary = {};
-        this.entryPayload = {};
-        this.staticText = undefined;
-        this.parsedText = '';
+        this.resetState();
 
         try {
             const rawPayload = this._conversationEntry?.entryPayload;
@@ -149,6 +145,20 @@ export default class DynamicContentRenderer extends LightningElement {
         }
     }
 
+    resetState() {
+        this.contentType = '';
+        this.productData = [];
+        this.productVariants = [];
+        this.productDetails = {};
+        this.productDescription = '';
+        this.categoryData = [];
+        this.categoryDescription = '';
+        this.cartSummary = {};
+        this.entryPayload = {};
+        this.staticText = undefined;
+        this.parsedText = '';
+    }
+
     /**
      * Gets the role of the sender from the conversation entry.
      * @returns {string|undefined} The sender's role (e.g., EndUser, Agent, or Chatbot).
@@ -162,19 +172,19 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'productRecommendations'; otherwise, false.
      */
     get isProductRecommendations() {
-        return this.contentType === 'productRecommendations';
+        return this.contentType === CONTENT_TYPES.PRODUCT_RECOMMENDATIONS;
     }
 
     get isProductVariants() {
-        return this.contentType === 'productVariants';
+        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
     }
 
     get isProductDetails() {
-        return this.contentType === 'productDetails';
+        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
     }
 
     get isCartSummary() {
-        return this.contentType === 'cartSummary';
+        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
     }
 
     /**
