@@ -39,6 +39,7 @@ const PARTICIPANT_TYPES = [ENDUSER, AGENT, CHATBOT];
  * @augments LightningElement
  */
 export default class DynamicContentRenderer extends LightningElement {
+    static renderMode = 'light';
     /**
      * Configuration object passed to the component, typically includes utilities like sendTextMessage.
      * @type {object}
@@ -71,6 +72,15 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {Array<object>} */
     productData = [];
 
+    /** @type {string} */
+    productsDescription = '';
+
+    /** @type {Array<object>} */
+    categoryData = [];
+
+    /** @type {string} */
+    categoriesDescription = '';
+
     /** @type {object} */
     entryPayload = {};
 
@@ -84,6 +94,9 @@ export default class DynamicContentRenderer extends LightningElement {
     processEntryPayload() {
         this.contentType = '';
         this.productData = [];
+        this.productsDescription = '';
+        this.categoryData = [];
+        this.categoriesDescription = '';
         this.entryPayload = {};
         this.staticText = undefined;
         this.parsedText = '';
@@ -113,8 +126,14 @@ export default class DynamicContentRenderer extends LightningElement {
 
             this.contentType = this.parsedText?.contentType || '';
 
-            if (this.isProductRecommendations && this.parsedText?.products) {
-                this.productData = this.parsedText.products;
+            if (this.isProductRecommendations && this.parsedText?.productsDetails) {
+                this.productData = this.parsedText.productsDetails.products;
+                this.productsDescription = this.parsedText.productsDetails.description;
+            }
+        
+            if (this.isProductRecommendations && this.parsedText?.categoryDetails) {
+                this.categoryData = this.parsedText.categoryDetails.categories;
+                this.categoriesDescription = this.parsedText.categoryDetails.description;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -147,13 +166,26 @@ export default class DynamicContentRenderer extends LightningElement {
 
     /**
      * Handles the "Add to Cart" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the product details.
+     * @param {CustomEvent} event - Event containing the product name.
      */
     handleAddToCart(event) {
-        const product = event?.detail?.product?.name;
+        const productName = event?.detail?.product?.name;
         if (product) {
             this.configuration.util.sendTextMessage(
-                `Can you help me add ${product} with Color Option 'White' and Size Option '6'`
+                `Add ${productName} to cart`
+            );
+        }
+    }
+
+    /**
+     * Handles the "Select Category" button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the category name.
+     */
+    handleSelectCategory(event) {
+        const categoryName = event?.detail;
+        if(category) {
+            this.configuration.util.sendTextMessage (
+                `Show more ${categoryName}`
             );
         }
     }
