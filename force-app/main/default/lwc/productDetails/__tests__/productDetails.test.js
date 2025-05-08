@@ -8,6 +8,17 @@
 import { createElement } from 'lwc';
 import ProductDetails from 'c/productDetails';
 
+jest.mock(
+    'experience/styling',
+    () => ({
+        generateButtonSizeClass: jest.fn(() => 'mock-size'),
+        generateButtonStretchClass: jest.fn(() => 'mock-stretch'),
+        generateButtonStyleClass: jest.fn(() => 'mock-style'),
+        generateElementAlignmentClass: jest.fn(() => 'mock-alignment'),
+    }),
+    { virtual: true }
+);
+
 const mockProduct = {
     title: 'Pleated Jacket',
     description:
@@ -27,6 +38,16 @@ const mockProduct = {
 };
 
 describe('c-product-details', () => {
+    let element;
+
+    beforeEach(() => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        element.product = mockProduct;
+        document.body.appendChild(element);
+    });
+
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -34,12 +55,6 @@ describe('c-product-details', () => {
     });
 
     it('renders product title, description, price, and features', () => {
-        const element = createElement('c-product-details', {
-            is: ProductDetails,
-        });
-        element.product = mockProduct;
-        document.body.appendChild(element);
-
         // Title
         const title = element.shadowRoot.querySelector('.product-title');
         expect(title).not.toBeNull();
@@ -64,12 +79,6 @@ describe('c-product-details', () => {
     });
 
     it('renders all product images in the carousel', () => {
-        const element = createElement('c-product-details', {
-            is: ProductDetails,
-        });
-        element.product = mockProduct;
-        document.body.appendChild(element);
-
         // The getter flattens all images
         const expectedImageCount = Object.values(mockProduct.images).reduce((acc, arr) => acc + arr.length, 0);
         const images = element.shadowRoot.querySelectorAll('lightning-carousel-image');
@@ -77,16 +86,10 @@ describe('c-product-details', () => {
     });
 
     it('fires addtocart event with product and color when Add to Cart is clicked', () => {
-        const element = createElement('c-product-details', {
-            is: ProductDetails,
-        });
-        element.product = mockProduct;
-        document.body.appendChild(element);
-
         const handler = jest.fn();
         element.addEventListener('addtocart', handler);
 
-        const button = element.shadowRoot.querySelector('lightning-button');
+        const button = element.shadowRoot.querySelector('button');
         button.click();
 
         expect(handler).toHaveBeenCalled();

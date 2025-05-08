@@ -18,9 +18,19 @@ ul:not(.browser-default) li {
     font-size: large;
 }
 
-.add-to-cart {
-    --sds-c-button-brand-color-background: #000000;
-    --sds-c-button-brand-color-border: #000000;
-    --sds-c-button-brand-color-background-hover: #112715b8;
-    --sds-c-button-brand-color-border-hover: #112715b8;
+.button-checkout {
+    --ref-c-common-button-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color-active: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color-hover: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color-background: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-background-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-border: var(--dxp-g-neutral-1);
+    --ref-c-common-button-primary-color-border-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-background-active: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-border-active: var(--dxp-g-neutral-1);
+    --ref-c-common-link-primary-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-link-primary-color-hover: var(--dxp-g-success-contrast-2);
+    --ref-c-common-link-primary-color-focus: var(--dxp-g-success-contrast-2);
+    --ref-c-common-link-primary-color-active: var(--dxp-g-success-contrast-2);
 }

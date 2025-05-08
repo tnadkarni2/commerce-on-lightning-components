@@ -68,9 +68,6 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {string} */
     contentType = '';
 
-    /** @type {Array<object>} */
-    productData = [];
-
     /** @type {object} */
     entryPayload = {};
 
@@ -78,19 +75,22 @@ export default class DynamicContentRenderer extends LightningElement {
     staticText;
 
     /** @type {Array<object>} */
-    productVariants = [];
-
-    /** @type {object} */
-    productDetails = {};
+    productData = [];
 
     /** @type {string} */
-    productDescription = '';
+    productsDescription = '';
 
     /** @type {Array<object>} */
     categoryData = [];
 
     /** @type {string} */
-    categoryDescription = '';
+    categoriesDescription = '';
+
+    /** @type {Array<object>} */
+    productVariants = [];
+
+    /** @type {object} */
+    productDetails = {};
 
     /** @type {object} */
     cartSummary = {};
@@ -101,16 +101,16 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     processEntryPayload() {
         this.contentType = '';
-        this.productData = [];
-        this.productVariants = [];
-        this.productDetails = {};
-        this.cartSummary = {};
-        this.productDescription = '';
-        this.categoryData = [];
-        this.categoryDescription = '';
         this.entryPayload = {};
         this.staticText = undefined;
         this.parsedText = '';
+        this.productData = [];
+        this.productsDescription = '';
+        this.categoryData = [];
+        this.categoriesDescription = '';
+        this.productVariants = [];
+        this.productDetails = {};
+        this.cartSummary = {};
 
         try {
             const rawPayload = this._conversationEntry?.entryPayload;
@@ -139,8 +139,9 @@ export default class DynamicContentRenderer extends LightningElement {
 
             if (this.isProductRecommendations && this.parsedText?.productsDetails) {
                 this.productData = this.parsedText.productsDetails.products;
-                this.productDescription = this.parsedText.productsDetails.description;
+                this.productsDescription = this.parsedText.productsDetails.description;
             }
+
             if (this.isProductRecommendations && this.parsedText?.categoryDetails) {
                 this.categoryData = this.parsedText.categoryDetails.categories;
                 this.categoriesDescription = this.parsedText.categoryDetails.description;
@@ -212,23 +213,23 @@ export default class DynamicContentRenderer extends LightningElement {
 
     /**
      * Handles the "Add to Cart" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the product details.
+     * @param {CustomEvent} event - Event containing the product name.
      */
     handleAddToCart(event) {
-        const product = event?.detail;
-        if (product) {
-            this.configuration.util.sendTextMessage(`Add ${product} to cart`);
+        const productName = event?.detail?.product?.name;
+        if (productName) {
+            this.configuration.util.sendTextMessage(`Add ${productName} to cart`);
         }
     }
 
     /**
      * Handles the "Select Category" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the category details.
+     * @param {CustomEvent} event - Event containing the category name.
      */
     handleSelectCategory(event) {
-        const category = event?.detail;
-        if (category) {
-            this.configuration.util.sendTextMessage(`Show more ${category}`);
+        const categoryName = event?.detail;
+        if (categoryName) {
+            this.configuration.util.sendTextMessage(`Show more ${categoryName}`);
         }
     }
 

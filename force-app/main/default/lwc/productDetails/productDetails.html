@@ -1,35 +1,60 @@
 <template>
     <div class="slds-grid slds-grid_vertical">
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
-            <strong><lightning-formatted-rich-text class="product-title" value={product.title}></lightning-formatted-rich-text></strong>
+            <strong>
+                <lightning-formatted-rich-text
+                    class="product-title"
+                    value={product.title}></lightning-formatted-rich-text>
+            </strong>
         </div>
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small">
-            <lightning-formatted-rich-text class="product-description" value={product.description}></lightning-formatted-rich-text>
+            <lightning-formatted-rich-text
+                class="product-description"
+                value={product.description}></lightning-formatted-rich-text>
         </div>
         <div class="slds-col slds-p-top_x-small">
             <lightning-carousel disable-auto-scroll>
-                <template for:each={productImageLinks} for:item="imageLink" for:index="index">
+                <template
+                    for:each={productImageLinks}
+                    for:item="imageLink"
+                    for:index="index">
                     <lightning-carousel-image
                         key={imageLink}
                         src={imageLink}
                         alternative-text=""
-                        href="">
-                    </lightning-carousel-image>
+                        href=""></lightning-carousel-image>
                 </template>
             </lightning-carousel>
         </div>
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
             <ul class="slds-list_dotted">
-                <template for:each={product.features} for:item="feature" for:index="index">
-                    <li key={feature}><lightning-formatted-rich-text class="product-feature" value={feature}></lightning-formatted-rich-text></li>
+                <template
+                    for:each={product.features}
+                    for:item="feature"
+                    for:index="index">
+                    <li key={feature}>
+                        <lightning-formatted-rich-text
+                            class="product-feature"
+                            value={feature}></lightning-formatted-rich-text>
+                    </li>
                 </template>
             </ul>
         </div>
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
-            <strong><lightning-formatted-rich-text class="product-price" value={product.price}></lightning-formatted-rich-text></strong>
+            <strong>
+                <lightning-formatted-rich-text
+                    class="product-price"
+                    value={product.price}></lightning-formatted-rich-text>
+            </strong>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small slds-c-button-color-black">
-            <lightning-button variant="brand" class="add-to-cart" name={product.title} onclick={handleAddToCart} label="Add to Cart" stretch></lightning-button>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+            <c-common-button
+                class="button-checkout"
+                variant="primary"
+                width="stretch"
+                onclick={handleAddToCart}>
+                Add to Cart
+            </c-common-button>
         </div>
     </div>
 </template>

@@ -28,16 +28,25 @@ export default class ProductDetails extends LightningElement {
         .slds-carousel__indicator-action {
             width: 0.5rem;
             height: 0.5rem;
-            background: var(--slds-g-color-neutral-base-80, #fff);
+            background: var(--dxp-g-neutral-1, #d9d7d5);
             border: none;
             border-radius: 50%;
         }
+        .slds-carousel__indicator-action:focus {
+            box-shadow: var(--dxp-g-success-contrast, #000000);
+        }
         .slds-carousel__indicator-action:hover {
-            background-color: var(--slds-g-color-neutral-base-65, #fff);
+            background-color: var(--dxp-g-neutral-2, #b2aeaa);
         }
         .slds-carousel__indicator-action.slds-is-active, .slds-carousel__indicator-action.slds-is-active:hover {
-            background: var(--slds-g-color-neutral-base-10,#000);
-            border-color: var(--slds-g-color-neutral-base-10,#000);
+            background: var(--dxp-g-success-contrast, #000000);
+            border-color: var(--dxp-g-success-contrast, #000000);
+        }
+        .slds-carousel__image {
+            outline-color: var(--dxp-g-success-contrast, #000000);
+        }
+        .slds-carousel__panel-action:focus {
+            box-shadow: var(--dxp-g-success-contrast, #000000);
         }`;
         this.template.querySelector('lightning-carousel').appendChild(style);
     }
