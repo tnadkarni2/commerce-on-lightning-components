@@ -74,20 +74,31 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {string} */
     contentType = '';
 
-    /** @type {Array<object>} */
-    productData = [];
-
     /** @type {object} */
     entryPayload = {};
 
     /** @type {object|string|undefined} */
     staticText;
 
-    productVariants = [];
-    productDetails = {};
-    productDescription = '';
+    /** @type {Array<object>} */
+    productData = [];
+
+    /** @type {string} */
+    productsDescription = '';
+
+    /** @type {Array<object>} */
     categoryData = [];
-    categoryDescription = '';
+
+    /** @type {string} */
+    categoriesDescription = '';
+
+    /** @type {Array<object>} */
+    productVariants = [];
+
+    /** @type {object} */
+    productDetails = {};
+
+    /** @type {object} */
     cartSummary = {};
 
     /**
@@ -96,7 +107,6 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     processEntryPayload() {
         this.resetState();
-
         try {
             const rawPayload = this._conversationEntry?.entryPayload;
 
@@ -124,9 +134,12 @@ export default class DynamicContentRenderer extends LightningElement {
 
             if (this.isProductRecommendations && this.parsedText?.productsDetails) {
                 this.productData = this.parsedText.productsDetails.products;
-                this.productDescription = this.parsedText.productsDetails.description;
+                this.productsDescription = this.parsedText.productsDetails.description;
+            }
+
+            if (this.isProductRecommendations && this.parsedText?.categoryDetails) {
                 this.categoryData = this.parsedText.categoryDetails.categories;
-                this.categoryDescription = this.parsedText.categoryDetails.description;
+                this.categoriesDescription = this.parsedText.categoryDetails.description;
             }
 
             if (this.isProductVariants && this.parsedText?.details) {
@@ -191,6 +204,30 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Determines if the content type is product variants.
+     * @returns {boolean} True if the content type is 'productVariants'; otherwise, false.
+     */
+    get isProductVariants() {
+        return this.contentType === 'variant';
+    }
+
+    /**
+     * Determines if the content type is product details.
+     * @returns {boolean} True if the content type is 'productDetails'; otherwise, false.
+     */
+    get isProductDetails() {
+        return this.contentType === 'productDetails';
+    }
+
+    /**
+     * Determines if the content type is Cart Summary.
+     * @returns {boolean} True if the content type is 'cartSummary'; otherwise, false.
+     */
+    get isCartSummary() {
+        return this.contentType === 'cartSummary';
+    }
+
+    /**
      * Determines if the content is plain rich text (no contentType specified).
      * @returns {boolean} True if contentType is empty; otherwise, false.
      */
@@ -200,23 +237,23 @@ export default class DynamicContentRenderer extends LightningElement {
 
     /**
      * Handles the "Add to Cart" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the product details.
+     * @param {CustomEvent} event - Event containing the product name.
      */
     handleAddToCart(event) {
-        const product = event?.detail;
-        if (product) {
-            this.configuration.util.sendTextMessage(`Add ${product} to cart`);
+        const productName = event?.detail;
+        if (productName) {
+            this.configuration.util.sendTextMessage(`Add ${productName} to cart`);
         }
     }
 
     /**
-     * Handles category selection button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the category details
+     * Handles the "Select Category" button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the category name.
      */
     handleSelectCategory(event) {
-        const category = event?.detail;
-        if (category) {
-            this.configuration.util.sendTextMessage(`Show more ${category}`);
+        const categoryName = event?.detail;
+        if (categoryName) {
+            this.configuration.util.sendTextMessage(`Show more ${categoryName}`);
         }
     }
 
