@@ -216,7 +216,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @param {CustomEvent} event - Event containing the product name.
      */
     handleAddToCart(event) {
-        const productName = event?.detail?.product?.name;
+        const productName = event?.detail;
         if (productName) {
             this.configuration.util.sendTextMessage(`Add ${productName} to cart`);
         }
