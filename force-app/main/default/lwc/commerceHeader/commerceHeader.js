@@ -8,6 +8,7 @@
 import { LightningElement, api } from 'lwc';
 import { dispatchMessagingEvent, assignMessagingEventHandler, MESSAGING_EVENT } from 'lightningsnapin/eventStore';
 import logoUrl from '@salesforce/resourceUrl/agentChatLogo';
+import { Labels } from './labels';
 
 const SLDS_MENU_SELECTOR = 'slds-dropdown-trigger slds-dropdown-trigger_click';
 const DEFAULT_HEADER_TEXT = 'Chatting with Agent';
@@ -32,6 +33,9 @@ export default class ChatHeader extends LightningElement {
      * @type {string}
      */
     @api conversationStatus;
+
+    /** Labels for the component */
+    labels = Labels;
 
     /** CSS classes for the SLDS dropdown container */
     menuClass = SLDS_MENU_SELECTOR;
