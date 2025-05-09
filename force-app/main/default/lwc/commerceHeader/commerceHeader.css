@@ -16,9 +16,11 @@
     top: 0;
     z-index: 10;
 
-    /* White background per design */
-    background-color: #ffffff;
-    padding: 0 14px;
+    /* background-color: #ffffff → var(--dxp-g-root, #ffffff) */
+    background-color: var(--dxp-g-root, #ffffff);
+    /* padding: 0 14px → 0 var(--dxp-s-button-padding, 14px) */
+    padding: 0 var(--dxp-s-button-padding, 14px);
+    /* min-height: 50px (no matching dxp token) */
     min-height: 50px;
 }
 
@@ -50,9 +52,12 @@
  * - Right margin for spacing from text
  */
 .brand-logo {
+    /* margin-right: 8px (no matching dxp token) */
     margin-right: 8px;
-    width: 24px;
-    height: 24px;
+    /* width: 24px → var(--dxp-s-component-wrapper-spacer-size, 24px) */
+    width: var(--dxp-s-component-wrapper-spacer-size, 24px);
+    /* height: 24px → var(--dxp-s-component-wrapper-spacer-size, 24px) */
+    height: var(--dxp-s-component-wrapper-spacer-size, 24px);
 }
 
 /* 
@@ -63,9 +68,12 @@
  */
 .headerTitle {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 400;
-    color: #000000;
+    /* font-size: 1rem → var(--dxp-s-body-font-size, 1rem) */
+    font-size: var(--dxp-s-body-font-size, 1rem);
+    /* font-weight: 400 → var(--dxp-s-body-font-weight, 400) */
+    font-weight: var(--dxp-s-body-font-weight, 400);
+    /* color: #000000 → var(--dxp-g-neutral-contrast, #000000) */
+    color: var(--dxp-g-neutral-contrast, #000000);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -81,7 +89,9 @@
     background: none;
     border: none;
     padding: 0;
+    /* width: 32px (no matching dxp token) */
     width: 32px;
+    /* height: 32px (no matching dxp token) */
     height: 32px;
     display: inline-flex;
     align-items: center;
@@ -100,10 +110,15 @@
     position: absolute;
     top: 100%;
     left: 0;
+    /* margin-top: 0.25rem (no matching dxp token) */
     margin-top: 0.25rem;
-    background-color: #ffffff;
-    border: 1px solid #d8dde6;
+    /* background-color: #ffffff → var(--dxp-g-root, #ffffff) */
+    background-color: var(--dxp-g-root, #ffffff);
+    /* border: 1px solid #d8dde6 → 1px solid var(--dxp-s-form-element-color-border, #d9d7d5) */
+    border: 1px solid var(--dxp-s-form-element-color-border, #d9d7d5);
+    /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) (no matching dxp token) */
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    /* min-width: 8rem (no matching dxp token) */
     min-width: 8rem;
 }
 
@@ -114,6 +129,7 @@
  */
 .slds-nubbin_top-left:before,
 .slds-nubbin_top-left:after {
+    /* left: 1.5rem (no matching dxp token) */
     left: 1.5rem;
 }
 
@@ -125,12 +141,14 @@
  * - Consistent padding for spacing
  */
 .slds-dropdown__item-action {
-    padding: 0.75rem 1rem;
+    /* padding: 0.75rem 1rem → var(--dxp-s-button-small-padding, 0.75rem) var(--dxp-s-button-padding, 14px) */
+    padding: var(--dxp-s-button-small-padding, 0.75rem) var(--dxp-s-button-padding, 14px);
     width: 100%;
     text-align: left;
     background: none;
     border: none;
-    color: #000000;
+    /* color: #000000 → var(--dxp-g-neutral-contrast, #000000) */
+    color: var(--dxp-g-neutral-contrast, #000000);
 }
 
 /* 
@@ -140,6 +158,7 @@
  */
 .slds-dropdown__item-action:hover,
 .slds-dropdown__item-action:focus {
+    /* background-color: #f4f6f9 (no matching dxp token) */
     background-color: #f4f6f9;
 }
 
@@ -149,5 +168,6 @@
  * - High contrast red for visibility
  */
 .slds-text-color_error {
-    color: #c23934;
+    /* color: #c23934 → var(--dxp-g-destructive, #c23934) */
+    color: var(--dxp-g-destructive, #c23934);
 }
