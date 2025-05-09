@@ -167,9 +167,9 @@ export default class DynamicContentRenderer extends LightningElement {
         this.productData = [];
         this.productVariants = [];
         this.productDetails = {};
-        this.productDescription = '';
+        this.productsDescription = '';
         this.categoryData = [];
-        this.categoryDescription = '';
+        this.categoriesDescription = '';
         this.cartSummary = {};
         this.entryPayload = {};
         this.staticText = undefined;
