@@ -45,6 +45,7 @@ const CONTENT_TYPES = Object.freeze({
  * @augments LightningElement
  */
 export default class DynamicContentRenderer extends LightningElement {
+    static renderMode = 'light';
     /**
      * Configuration object passed to the component, typically includes utilities like sendTextMessage.
      * @type {object}
@@ -166,9 +167,9 @@ export default class DynamicContentRenderer extends LightningElement {
         this.productData = [];
         this.productVariants = [];
         this.productDetails = {};
-        this.productDescription = '';
+        this.productsDescription = '';
         this.categoryData = [];
-        this.categoryDescription = '';
+        this.categoriesDescription = '';
         this.cartSummary = {};
         this.entryPayload = {};
         this.staticText = undefined;
@@ -191,24 +192,12 @@ export default class DynamicContentRenderer extends LightningElement {
         return this.contentType === CONTENT_TYPES.PRODUCT_RECOMMENDATIONS;
     }
 
-    get isProductVariants() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
-    }
-
-    get isProductDetails() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
-    }
-
-    get isCartSummary() {
-        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
-    }
-
     /**
      * Determines if the content type is product variants.
      * @returns {boolean} True if the content type is 'productVariants'; otherwise, false.
      */
     get isProductVariants() {
-        return this.contentType === 'variant';
+        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
     }
 
     /**
@@ -216,7 +205,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'productDetails'; otherwise, false.
      */
     get isProductDetails() {
-        return this.contentType === 'productDetails';
+        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
     }
 
     /**
@@ -224,7 +213,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'cartSummary'; otherwise, false.
      */
     get isCartSummary() {
-        return this.contentType === 'cartSummary';
+        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
     }
 
     /**
