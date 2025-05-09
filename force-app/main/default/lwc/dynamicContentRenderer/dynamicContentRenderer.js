@@ -12,6 +12,12 @@ const ENDUSER = 'EndUser';
 const AGENT = 'Agent';
 const CHATBOT = 'Chatbot';
 const PARTICIPANT_TYPES = [ENDUSER, AGENT, CHATBOT];
+const CONTENT_TYPES = Object.freeze({
+    PRODUCT_RECOMMENDATIONS: 'productRecommendations',
+    PRODUCT_VARIANTS: 'variant',
+    PRODUCT_DETAILS: 'productDetails',
+    CART_SUMMARY: 'cartSummary',
+});
 
 /**
  * A Lightning Web Component (LWC) that renders dynamic content within a commerce messaging interface.
@@ -69,6 +75,12 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {string} */
     contentType = '';
 
+    /** @type {object} */
+    entryPayload = {};
+
+    /** @type {object|string|undefined} */
+    staticText;
+
     /** @type {Array<object>} */
     productData = [];
 
@@ -81,26 +93,21 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {string} */
     categoriesDescription = '';
 
-    /** @type {object} */
-    entryPayload = {};
+    /** @type {Array<object>} */
+    productVariants = [];
 
-    /** @type {object|string|undefined} */
-    staticText;
+    /** @type {object} */
+    productDetails = {};
+
+    /** @type {object} */
+    cartSummary = {};
 
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
      * Parses JSON content if applicable.
      */
     processEntryPayload() {
-        this.contentType = '';
-        this.productData = [];
-        this.productsDescription = '';
-        this.categoryData = [];
-        this.categoriesDescription = '';
-        this.entryPayload = {};
-        this.staticText = undefined;
-        this.parsedText = '';
-
+        this.resetState();
         try {
             const rawPayload = this._conversationEntry?.entryPayload;
 
@@ -130,14 +137,43 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.productData = this.parsedText.productsDetails.products;
                 this.productsDescription = this.parsedText.productsDetails.description;
             }
-        
+
             if (this.isProductRecommendations && this.parsedText?.categoryDetails) {
                 this.categoryData = this.parsedText.categoryDetails.categories;
                 this.categoriesDescription = this.parsedText.categoryDetails.description;
             }
+
+            if (this.isProductVariants && this.parsedText?.details) {
+                this.productVariants = this.parsedText.details;
+            }
+
+            if (this.isProductDetails && this.parsedText?.details) {
+                this.productDetails = this.parsedText.details;
+            }
+
+            if (this.isCartSummary && this.parsedText?.details) {
+                this.cartSummary = this.parsedText.details;
+            }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
         }
+    }
+
+    /**
+     * Resets the state of the component.
+     */
+    resetState() {
+        this.contentType = '';
+        this.productData = [];
+        this.productVariants = [];
+        this.productDetails = {};
+        this.productDescription = '';
+        this.categoryData = [];
+        this.categoryDescription = '';
+        this.cartSummary = {};
+        this.entryPayload = {};
+        this.staticText = undefined;
+        this.parsedText = '';
     }
 
     /**
@@ -153,7 +189,43 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'productRecommendations'; otherwise, false.
      */
     get isProductRecommendations() {
-        return this.contentType === 'productRecommendations';
+        return this.contentType === CONTENT_TYPES.PRODUCT_RECOMMENDATIONS;
+    }
+
+    get isProductVariants() {
+        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
+    }
+
+    get isProductDetails() {
+        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
+    }
+
+    get isCartSummary() {
+        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
+    }
+
+    /**
+     * Determines if the content type is product variants.
+     * @returns {boolean} True if the content type is 'productVariants'; otherwise, false.
+     */
+    get isProductVariants() {
+        return this.contentType === 'variant';
+    }
+
+    /**
+     * Determines if the content type is product details.
+     * @returns {boolean} True if the content type is 'productDetails'; otherwise, false.
+     */
+    get isProductDetails() {
+        return this.contentType === 'productDetails';
+    }
+
+    /**
+     * Determines if the content type is Cart Summary.
+     * @returns {boolean} True if the content type is 'cartSummary'; otherwise, false.
+     */
+    get isCartSummary() {
+        return this.contentType === 'cartSummary';
     }
 
     /**
@@ -169,11 +241,9 @@ export default class DynamicContentRenderer extends LightningElement {
      * @param {CustomEvent} event - Event containing the product name.
      */
     handleAddToCart(event) {
-        const productName = event?.detail?.product?.name;
+        const productName = event?.detail;
         if (productName) {
-            this.configuration.util.sendTextMessage(
-                `Add ${productName} to cart`
-            );
+            this.configuration.util.sendTextMessage(`Add ${productName} to cart`);
         }
     }
 
@@ -183,10 +253,19 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     handleSelectCategory(event) {
         const categoryName = event?.detail;
-        if(categoryName) {
-            this.configuration.util.sendTextMessage (
-                `Show more ${categoryName}`
-            );
+        if (categoryName) {
+            this.configuration.util.sendTextMessage(`Show more ${categoryName}`);
+        }
+    }
+
+    /**
+     * Handles Variant selection button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the variant details
+     */
+    handleVariantSelection(event) {
+        const { name, option } = event?.detail || {};
+        if (name && option) {
+            this.configuration.util.sendTextMessage(option);
         }
     }
 
