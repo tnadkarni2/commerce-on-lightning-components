@@ -1,8 +1,8 @@
-.product-name {
+.products-description {
     font-size: smaller;
 }
 
-.products-description {
+.product-name {
     font-size: smaller;
 }
 
@@ -21,18 +21,19 @@
 }
 
 .product-card {
-    background-color: white;
+    background-color: var(--dxp-g-offline-contrast, #fff);
 }
 
 .add-to-cart {
     font-size: x-small;
-    background-color: black;
-    border-color: black;
-    color: white;
-    border-radius: 4px;
-    border-width: thin;
-    padding-left: 8px;
-    padding-right: 8px;
+    background-color: var(--dxp-g-offline-3, #000);
+    border-color: var(--dxp-g-offline-3, #000);
+    color: var(--dxp-g-offline-contrast, #fff);
+    border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    border-width: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    border-color: transparent;
+    padding-left: var(--dxp-g-spacing-xsmall, 0.5rem);
+    padding-right: var(--dxp-g-spacing-xsmall, 0.5rem);
 }
 
 .categories-description {
@@ -41,14 +42,14 @@
 
 .category-button {
     font-size: x-small;
-    border-radius: 4px;
-    color: black;
-    background-color: white;
+    border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    color: var(--dxp-g-offline-3, #000);
+    background-color: var(--dxp-g-offline-contrast, #fff);
     border: 1px solid lightgray;
-    padding-left: 12px;
-    padding-right: 12px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+    padding-left: var(--dxp-g-spacing-small, 0.75rem);
+    padding-right: var(--dxp-g-spacing-small, 0.75rem);
+    padding-top: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    padding-bottom: var(--dxp-g-spacing-xxsmall, 0.25rem);
 }
 
 .product-image {

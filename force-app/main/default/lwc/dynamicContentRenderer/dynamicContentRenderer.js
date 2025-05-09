@@ -170,7 +170,7 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     handleAddToCart(event) {
         const productName = event?.detail?.product?.name;
-        if (product) {
+        if (productName) {
             this.configuration.util.sendTextMessage(
                 `Add ${productName} to cart`
             );
@@ -183,7 +183,7 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     handleSelectCategory(event) {
         const categoryName = event?.detail;
-        if(category) {
+        if(categoryName) {
             this.configuration.util.sendTextMessage (
                 `Show more ${categoryName}`
             );
