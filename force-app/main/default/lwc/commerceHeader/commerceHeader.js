@@ -12,6 +12,9 @@ import { Labels } from './labels';
 
 const SLDS_MENU_SELECTOR = 'slds-dropdown-trigger slds-dropdown-trigger_click';
 const DEFAULT_HEADER_TEXT = 'Chatting with Agent';
+const AUTH_MODE = {
+    AUTH: 'Auth',
+};
 
 /**
  * Custom header component for Messaging-Web embeds.
@@ -44,14 +47,14 @@ export default class ChatHeader extends LightningElement {
     chatbotOptionsMenu = [];
 
     /**
-     * Whether the use is authenticated.
+     * Whether the user is authenticated.
      * AuthMode can have the following values:
      * - Auth: user is in verified, which corresponds to the authenticated user mode.
      * - UnAuth: user is in unverified,  which corresponds to the guest user mode.
      * @returns {boolean} True if the user is authenticated, false otherwise
      */
     get isAuthenticatedContext() {
-        return this.configuration.embeddedServiceMessagingChannel.authMode === 'Auth';
+        return this.configuration?.embeddedServiceMessagingChannel?.authMode === AUTH_MODE.AUTH;
     }
 
     /**
@@ -61,7 +64,7 @@ export default class ChatHeader extends LightningElement {
     get isRequestTranscriptionEnabled() {
         return (
             this.conversationStatus !== 'NOT_STARTED' &&
-            Boolean(this.configuration.transcript && this.configuration.transcript.allowTranscriptDownload)
+            Boolean(this.configuration?.transcript?.allowTranscriptDownload)
         );
     }
 
@@ -96,12 +99,10 @@ export default class ChatHeader extends LightningElement {
         // TODO: Once chat session is closed and reopened, the header text is not updated.
         // The UPDATE_HEADER_TEXT event is not fired on conversation re-open.
         assignMessagingEventHandler(MESSAGING_EVENT.UPDATE_HEADER_TEXT, (data) => {
-            if (data?.text) {
-                this.headerText = data.text;
-            }
+            this.headerText = data?.text || DEFAULT_HEADER_TEXT;
         });
         assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_JOINED, (data) => {
-            if (Array.isArray(data.options)) {
+            if (Array.isArray(data?.options)) {
                 this.chatbotOptionsMenu.push(...data.options);
             }
         });
@@ -115,7 +116,7 @@ export default class ChatHeader extends LightningElement {
      * @returns {void}
      */
     onMenuButtonClick() {
-        const isOpen = this.menuClass.includes('slds-is-open');
+        const isOpen = this.menuClass?.includes('slds-is-open');
         this.menuClass = SLDS_MENU_SELECTOR + (isOpen ? '' : ' slds-is-open');
     }
 
@@ -135,10 +136,12 @@ export default class ChatHeader extends LightningElement {
      * @todo Not sure if chatbotOptionsMenu is needed yet.
      */
     onMenuOptionClick(event) {
-        const id = event.currentTarget.value;
-        const selectedOption = this.chatbotOptionsMenu.find((opt) => opt.optionIdentifier === id);
+        const id = event?.currentTarget?.value;
+        const selectedOption = this.chatbotOptionsMenu?.find((opt) => opt?.optionIdentifier === id);
         this.menuClass = SLDS_MENU_SELECTOR;
-        dispatchMessagingEvent(MESSAGING_EVENT.MENU_ITEM_SELECTED, { selectedOption });
+        if (selectedOption) {
+            dispatchMessagingEvent(MESSAGING_EVENT.MENU_ITEM_SELECTED, { selectedOption });
+        }
     }
 
     /**
@@ -149,7 +152,7 @@ export default class ChatHeader extends LightningElement {
     onEndChatClick() {
         this.menuClass = SLDS_MENU_SELECTOR;
         if (this.isAuthenticatedContext) {
-            this.configuration.util.endSession();
+            this.configuration?.util?.endSession();
         } else {
             dispatchMessagingEvent(MESSAGING_EVENT.CLOSE_CONVERSATION, {});
         }
