@@ -1,0 +1,36 @@
+ul:not(.browser-default) li {
+    list-style-type: disc;
+}
+
+.product-title {
+    font-size: small;
+}
+
+.product-description {
+    font-size: smaller;
+}
+
+.product-feature {
+    font-size: smaller;
+}
+
+.product-price {
+    font-size: large;
+}
+
+.button-checkout {
+    --ref-c-common-button-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color-active: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color-hover: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-primary-color-background: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-background-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-border: var(--dxp-g-neutral-1);
+    --ref-c-common-button-primary-color-border-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-background-active: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-primary-color-border-active: var(--dxp-g-neutral-1);
+    --ref-c-common-link-primary-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-link-primary-color-hover: var(--dxp-g-success-contrast-2);
+    --ref-c-common-link-primary-color-focus: var(--dxp-g-success-contrast-2);
+    --ref-c-common-link-primary-color-active: var(--dxp-g-success-contrast-2);
+}
