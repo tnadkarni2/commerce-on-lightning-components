@@ -22,9 +22,11 @@ export default class productSearchRecommendations extends LightningElement {
         const productName = event.target.name;
 
         if (productName) {
-            this.dispatchEvent(new CustomEvent('addtocart', {
-                detail: productName
-            }));
+            this.dispatchEvent(
+                new CustomEvent('addtocart', {
+                    detail: productName,
+                })
+            );
         }
     }
 
@@ -32,9 +34,11 @@ export default class productSearchRecommendations extends LightningElement {
         const categoryName = event.target.name;
 
         if (categoryName) {
-            this.dispatchEvent(new CustomEvent('selectcategory', {
-                detail: categoryName
-            }));
+            this.dispatchEvent(
+                new CustomEvent('selectcategory', {
+                    detail: categoryName,
+                })
+            );
         }
     }
 }

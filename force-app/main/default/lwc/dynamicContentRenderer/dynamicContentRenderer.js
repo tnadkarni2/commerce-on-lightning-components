@@ -192,18 +192,6 @@ export default class DynamicContentRenderer extends LightningElement {
         return this.contentType === CONTENT_TYPES.PRODUCT_RECOMMENDATIONS;
     }
 
-    get isProductVariants() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
-    }
-
-    get isProductDetails() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
-    }
-
-    get isCartSummary() {
-        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
-    }
-
     /**
      * Determines if the content type is product variants.
      * @returns {boolean} True if the content type is 'productVariants'; otherwise, false.
