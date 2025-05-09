@@ -103,7 +103,7 @@ export default class ChatHeader extends LightningElement {
         });
         assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_JOINED, (data) => {
             if (Array.isArray(data?.options)) {
-                this.chatbotOptionsMenu.push(...data.options);
+                this.chatbotOptionsMenu = [...this.chatbotOptionsMenu, ...data.options];
             }
         });
         assignMessagingEventHandler(MESSAGING_EVENT.PARTICIPANT_LEFT, () => {
