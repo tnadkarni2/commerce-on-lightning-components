@@ -15,10 +15,11 @@
                 key={button.buttonLabel}
                 class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
                 <c-common-button
+                    data-button-class={button.class}
                     class={button.class}
                     variant={button.variant}
                     width="stretch"
-                    onclick={handleClick}>
+                    onclick={handleButtonClick}>
                     {button.buttonLabel}
                 </c-common-button>
             </div>
