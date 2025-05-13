@@ -42,9 +42,11 @@
         </div>
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
             <strong>
-                <lightning-formatted-rich-text
+                <lightning-formatted-number
                     class="product-price"
-                    value={product.price}></lightning-formatted-rich-text>
+                    value={product.price}
+                    format-style="currency"
+                    currency-code={product.currencyCode}></lightning-formatted-number>
             </strong>
         </div>
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
@@ -53,7 +55,7 @@
                 variant="primary"
                 width="stretch"
                 onclick={handleAddToCart}>
-                Add to Cart
+                {i18n.addToCartAssistiveText}
             </c-common-button>
         </div>
     </div>

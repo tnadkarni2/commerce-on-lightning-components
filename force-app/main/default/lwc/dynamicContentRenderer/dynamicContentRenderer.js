@@ -247,6 +247,17 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Handles the "Show Product" button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the product name.
+     */
+    handleShowProduct(event) {
+        const productName = event?.detail;
+        if (productName) {
+            this.configuration.util.sendTextMessage(`Show ${productName}`);
+        }
+    }
+
+    /**
      * Handles Variant selection button click by sending a predefined text message.
      * @param {CustomEvent} event - Event containing the variant details
      */
