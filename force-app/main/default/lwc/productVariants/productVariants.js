@@ -6,16 +6,18 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { LightningElement, api } from 'lwc';
-import { mockProductVariants } from './constants';
 
 export default class ProductVariants extends LightningElement {
-    @api productVariants = mockProductVariants;
-    selectedVariant = null;
+    @api productVariants;
+    _selectedVariant = null;
+
+    get selectedVariant() {
+        return this._selectedVariant;
+    }
 
     handleVariantClick(event) {
         const variantValue = event.currentTarget.dataset.value;
-        console.log('variantValue::::', variantValue);
-        this.selectedVariant = variantValue;
+        this._selectedVariant = variantValue;
 
         // Dispatch event to notify parent component of selection
         this.dispatchEvent(

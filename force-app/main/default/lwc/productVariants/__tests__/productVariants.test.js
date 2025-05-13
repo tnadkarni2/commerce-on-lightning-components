@@ -7,7 +7,7 @@
  */
 import { createElement } from 'lwc';
 import ProductVariants from '../productVariants';
-import { mockProductVariants } from '../constants';
+import { mockProductVariants } from './constants';
 
 describe('c-product-variants', () => {
     let element;
@@ -16,6 +16,7 @@ describe('c-product-variants', () => {
         element = createElement('c-product-variants', {
             is: ProductVariants,
         });
+        element.productVariants = mockProductVariants;
         document.body.appendChild(element);
     });
 
