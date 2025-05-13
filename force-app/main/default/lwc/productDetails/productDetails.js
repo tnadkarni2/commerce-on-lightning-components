@@ -6,9 +6,12 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
+import { addToCartAssistiveText } from './labels';
 
 export default class ProductDetails extends LightningElement {
     @api product = {};
+
+    i18n = { addToCartAssistiveText };
 
     get productImageLinks() {
         let imageLinks = [];

@@ -35,6 +35,7 @@ const mockProduct = {
     },
     features: ['Easy fit', 'Classic look', 'Great suit jacket'],
     price: '$139.00',
+    currencyCode: 'USD',
 };
 
 describe('c-product-details', () => {
@@ -69,6 +70,7 @@ describe('c-product-details', () => {
         const price = element.shadowRoot.querySelector('.product-price');
         expect(price).not.toBeNull();
         expect(price.value).toBe(mockProduct.price);
+        expect(price.currencyCode).toBe(mockProduct.currencyCode);
 
         // Features
         const features = element.shadowRoot.querySelectorAll('.product-feature');

@@ -4,6 +4,7 @@
 
 .product-name {
     font-size: smaller;
+    color: var(--dxp-g-info, #16325c);
 }
 
 .product-description {
@@ -13,7 +14,7 @@
     -webkit-box-orient: vertical;
     line-clamp: 2;
     -webkit-line-clamp: 2;
-    overflow: hidden; 
+    overflow: hidden;
 }
 
 .product-price {

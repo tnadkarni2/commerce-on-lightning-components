@@ -83,8 +83,6 @@ describe('c-cart-summary', () => {
         // Verify View Cart button styling
         expect(buttons[1].classList.contains('button-view-cart')).toBe(true);
         expect(buttons[1].variant).toBe('secondary');
-
-        console.log('buttons', buttons[0]);
     });
 
     it('should render footer with correct value and styling', () => {
