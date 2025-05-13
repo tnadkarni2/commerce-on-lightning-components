@@ -1,0 +1,25 @@
+<!-- Product Variants Component -->
+<template>
+    <div class="variants-container slds-var-p-around_medium">
+        <div class="variants-list">
+            <template
+                for:each={productVariants}
+                for:item="variant">
+                <div key={variant.name}>
+                    <p>{variant.message}</p>
+                    <template
+                        for:each={variant.Option}
+                        for:item="option">
+                        <button
+                            key={option}
+                            class="variant-button slds-var-m-around_xxx-small"
+                            data-value={option}
+                            onclick={handleVariantClick}>
+                            {option}
+                        </button>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

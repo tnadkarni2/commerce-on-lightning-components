@@ -6,18 +6,37 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { LightningElement, api } from 'lwc';
+import { addToCartAssistiveText } from './labels';
 
 export default class productSearchRecommendations extends LightningElement {
-    @api products = [];
+    static renderMode = 'light';
+
+    i18n = { addToCartAssistiveText };
+
+    @api productData = [];
+    @api productsDescription = '';
+    @api categoryData = [];
+    @api categoriesDescription = '';
 
     handleAddToCart(event) {
-        const index = event.target.dataset.index;
-        const product = this.products[index];
+        const productName = event.target.name;
 
-        if (product) {
+        if (productName) {
             this.dispatchEvent(
                 new CustomEvent('addtocart', {
-                    detail: { product },
+                    detail: productName,
+                })
+            );
+        }
+    }
+
+    handleSelectCategory(event) {
+        const categoryName = event.target.name;
+
+        if (categoryName) {
+            this.dispatchEvent(
+                new CustomEvent('selectcategory', {
+                    detail: categoryName,
                 })
             );
         }

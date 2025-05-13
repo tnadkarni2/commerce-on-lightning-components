@@ -1,15 +1,34 @@
-<template>
+<template lwc:render-mode="light">
     <div class={generateMessageBubbleClassname}>
-        <template if:true={isProductRecommendations}>
+        <template lwc:if={isProductRecommendations}>
             <c-product-search-recommendations
-                products={productData}
-                onaddtocart={handleAddToCart}></c-product-search-recommendations>
+                product-data={productData}
+                products-description={productsDescription}
+                category-data={categoryData}
+                categories-description={categoriesDescription}
+                onaddtocart={handleAddToCart}
+                onselectcategory={handleSelectCategory}></c-product-search-recommendations>
         </template>
-        <template if:true={isOrderConfirmation}>
+        <template lwc:elseif={isProductDetails}>
+            <c-product-details
+                product={productDetails}
+                onaddtocart={handleAddToCart}></c-product-details>
+        </template>
+        <template lwc:elseif={isProductVariants}>
+            <c-product-variants
+                product-variants={productVariants}
+                onvariantselection={handleVariantSelection}></c-product-variants>
+        </template>
+        <template lwc:elseif={isCartSummary}>
+            <c-cart-summary
+                cart-summary={cartSummary}
+                oncheckout={handleCheckout}></c-cart-summary>
+        </template>
+        <template lwc:elseif={isOrderConfirmation}>
             <c-order-confirmation-message-component
                 order-data={orderData}></c-order-confirmation-message-component>
         </template>
-        <template if:true={isRichTextContent}>
+        <template lwc:else>
             <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>
         </template>
     </div>
