@@ -50,7 +50,7 @@ export default class CartSummary extends LightningElement {
      * @param {Event} event - The click event
      */
     handleButtonClick(event) {
-        const buttonClass = event.target.parentNode.dataset.buttonClass;
+        const buttonClass = event.currentTarget.dataset.buttonClass;
 
         if (!buttonClass || (buttonClass !== BUTTON_CLASSES.CHECKOUT && buttonClass !== BUTTON_CLASSES.VIEW_CART)) {
             return;
@@ -67,7 +67,7 @@ export default class CartSummary extends LightningElement {
      * @returns {Array} Array of button objects with class and variant properties
      */
     get buttons() {
-        if (!this.cartSummary?.buttons?.length) {
+        if (!Array.isArray(this.cartSummary?.buttons)) {
             return [];
         }
 
