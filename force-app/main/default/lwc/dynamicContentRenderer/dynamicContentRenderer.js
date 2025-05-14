@@ -217,6 +217,14 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Determines if the contentType is not available in the CONTENT_TYPES object.
+     * @returns {boolean} True if contentType is not available in the CONTENT_TYPES object; otherwise, false.
+     */
+    get isContentTypeNotAvailable() {
+        return !Object.values(CONTENT_TYPES).includes(this.contentType);
+    }
+
+    /**
      * Determines if the content is plain rich text (no contentType specified).
      * @returns {boolean} True if contentType is empty; otherwise, false.
      */
@@ -294,5 +302,13 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get textContent() {
         return this.parsedText;
+    }
+
+    /**
+     * Returns the static text content.
+     * @returns {string} The statictext content from the payload.
+     */
+    get staticTextContent() {
+        return this.staticText?.text;
     }
 }
