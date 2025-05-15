@@ -33,7 +33,7 @@ describe('c-product-variants', () => {
         const dispatchEventSpy = jest.spyOn(element, 'dispatchEvent');
 
         // Get the first variant button
-        const variantButton = element.shadowRoot.querySelector('.variant-button');
+        const variantButton = element.querySelector('.variant-button');
         const variantValue = variantButton.dataset.value;
 
         // Trigger click event
@@ -55,7 +55,7 @@ describe('c-product-variants', () => {
 
     it('should update selected styling when different variant is clicked', () => {
         // Get all variant buttons
-        const variantButtons = element.shadowRoot.querySelectorAll('.variant-button');
+        const variantButtons = element.querySelectorAll('.variant-button');
 
         // Click first button
         variantButtons[0].click();
@@ -69,7 +69,7 @@ describe('c-product-variants', () => {
     });
 
     it('should update selectedVariant property when variant is clicked', async () => {
-        const variantButton = element.shadowRoot.querySelector('.variant-button');
+        const variantButton = element.querySelector('.variant-button');
         const variantValue = variantButton['data-value'];
 
         variantButton.click();

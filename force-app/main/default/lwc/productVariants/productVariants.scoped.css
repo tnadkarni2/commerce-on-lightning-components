@@ -1,4 +1,4 @@
-div {
+.variant-message {
     font-weight: var(--dxp-s-typography-font-weight-bold, bold);
 }
 

@@ -9,6 +9,8 @@ import { api, LightningElement } from 'lwc';
 import { addToCartAssistiveText } from './labels';
 
 export default class ProductDetails extends LightningElement {
+    static renderMode = 'light';
+
     @api product = {};
 
     i18n = { addToCartAssistiveText };
@@ -51,7 +53,7 @@ export default class ProductDetails extends LightningElement {
         .slds-carousel__panel-action:focus {
             box-shadow: var(--dxp-g-success-contrast, #000000);
         }`;
-        this.template.querySelector('lightning-carousel').appendChild(style);
+        this.querySelector('lightning-carousel').appendChild(style);
     }
 
     handleAddToCart() {

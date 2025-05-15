@@ -57,23 +57,23 @@ describe('c-product-details', () => {
 
     it('renders product title, description, price, and features', () => {
         // Title
-        const title = element.shadowRoot.querySelector('.product-title');
+        const title = element.querySelector('.product-title');
         expect(title).not.toBeNull();
         expect(title.value).toBe(mockProduct.title);
 
         // Description
-        const description = element.shadowRoot.querySelector('.product-description');
+        const description = element.querySelector('.product-description');
         expect(description).not.toBeNull();
         expect(description.value).toBe(mockProduct.description);
 
         // Price
-        const price = element.shadowRoot.querySelector('.product-price');
+        const price = element.querySelector('.product-price');
         expect(price).not.toBeNull();
         expect(price.value).toBe(mockProduct.price);
         expect(price.currencyCode).toBe(mockProduct.currencyCode);
 
         // Features
-        const features = element.shadowRoot.querySelectorAll('.product-feature');
+        const features = element.querySelectorAll('.product-feature');
         expect(features.length).toBe(mockProduct.features.length);
         features.forEach((feature, idx) => {
             expect(feature.value).toBe(mockProduct.features[idx]);
@@ -83,7 +83,7 @@ describe('c-product-details', () => {
     it('renders all product images in the carousel', () => {
         // The getter flattens all images
         const expectedImageCount = Object.values(mockProduct.images).reduce((acc, arr) => acc + arr.length, 0);
-        const images = element.shadowRoot.querySelectorAll('lightning-carousel-image');
+        const images = element.querySelectorAll('lightning-carousel-image');
         expect(images.length).toBe(expectedImageCount);
     });
 
@@ -91,7 +91,7 @@ describe('c-product-details', () => {
         const handler = jest.fn();
         element.addEventListener('addtocart', handler);
 
-        const button = element.shadowRoot.querySelector('button');
+        const button = element.querySelector('button');
         button.click();
 
         expect(handler).toHaveBeenCalled();

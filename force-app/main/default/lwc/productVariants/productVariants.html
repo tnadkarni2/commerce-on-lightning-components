@@ -1,12 +1,12 @@
 <!-- Product Variants Component -->
-<template>
+<template lwc:render-mode="light">
     <div class="variants-container slds-var-p-around_medium">
         <div class="variants-list">
             <template
                 for:each={productVariants}
                 for:item="variant">
                 <div key={variant.name}>
-                    <p>{variant.message}</p>
+                    <p class="variant-message">{variant.message}</p>
                     <template
                         for:each={variant.Option}
                         for:item="option">

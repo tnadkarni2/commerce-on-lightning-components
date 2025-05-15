@@ -8,6 +8,8 @@
 import { LightningElement, api } from 'lwc';
 
 export default class ProductVariants extends LightningElement {
+    static renderMode = 'light';
+
     @api productVariants;
     _selectedVariant = null;
 
@@ -30,7 +32,7 @@ export default class ProductVariants extends LightningElement {
         );
 
         // Update selected styling
-        this.template.querySelectorAll('.variant-button').forEach((button) => {
+        this.querySelectorAll('.variant-button').forEach((button) => {
             if (button.dataset.value === variantValue) {
                 button.classList.add('selected');
             } else {

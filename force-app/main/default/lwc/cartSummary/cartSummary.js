@@ -19,7 +19,7 @@ const BUTTON_LABELS = {
 };
 
 /**
- * @typedef {Object} CartButton
+ * @typedef {object} CartButton
  * @property {string} buttonLabel - The label of the button
  * @property {string} buttonLink - The URL the button links to
  * @property {string} class - The CSS class of the button
@@ -27,7 +27,7 @@ const BUTTON_LABELS = {
  */
 
 /**
- * @typedef {Object} CartSummaryData
+ * @typedef {object} CartSummaryData
  * @property {CartButton[]} buttons - Array of buttons
  * @property {string} header - Rich text content for the header
  * @property {string} footer - Rich text content for the footer
@@ -39,6 +39,8 @@ const BUTTON_LABELS = {
  * <c-cart-summary cart-summary={cartSummaryData}></c-cart-summary>
  */
 export default class CartSummary extends LightningElement {
+    static renderMode = 'light';
+
     /**
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
