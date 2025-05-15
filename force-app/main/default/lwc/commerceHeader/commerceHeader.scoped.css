@@ -22,6 +22,11 @@
     padding: 0 var(--dxp-s-button-padding, 14px);
     /* min-height: 50px (no matching dxp token) */
     min-height: 50px;
+
+    /* border: 1px solid #d8dde6 → 1px solid var(--dxp-s-form-element-color-border, #d9d7d5) */
+    border-bottom: 1px solid var(--dxp-s-form-element-color-border, #d9d7d5);
+    /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) (no matching dxp token) */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* 
