@@ -126,12 +126,19 @@ export default class DynamicContentRenderer extends LightningElement {
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
 
             if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
-                this.parsedText = JSON.parse(this.staticText.text);
+                try {
+                    this.parsedText = JSON.parse(this.staticText.text);
+                    this.contentType = this.parsedText?.contentType || '';
+                    if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
+                        this.parsedText = this.staticText?.text;
+                    }
+                } catch (error) {
+                    console.error('Failed to parse staticText:', error);
+                    this.parsedText = this.staticText?.text;
+                }
             } else {
                 this.parsedText = this.staticText?.text;
             }
-
-            this.contentType = this.parsedText?.contentType || '';
 
             if (this.isProductRecommendations && this.parsedText?.productsDetails) {
                 this.productData = this.parsedText.productsDetails.products;
@@ -217,19 +224,11 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
-     * Determines if the contentType is not available in the CONTENT_TYPES object.
-     * @returns {boolean} True if contentType is not available in the CONTENT_TYPES object; otherwise, false.
-     */
-    get isContentTypeNotAvailable() {
-        return !Object.values(CONTENT_TYPES).includes(this.contentType);
-    }
-
-    /**
      * Determines if the content is plain rich text (no contentType specified).
      * @returns {boolean} True if contentType is empty; otherwise, false.
      */
     get isRichTextContent() {
-        return this.contentType === '';
+        return this.contentType === '' || !Object.values(CONTENT_TYPES).includes(this.contentType);
     }
 
     /**
@@ -302,13 +301,5 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get textContent() {
         return this.parsedText;
-    }
-
-    /**
-     * Returns the static text content.
-     * @returns {string} The statictext content from the payload.
-     */
-    get staticTextContent() {
-        return this.staticText?.text;
     }
 }
