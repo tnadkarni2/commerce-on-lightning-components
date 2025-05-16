@@ -228,7 +228,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if contentType is empty; otherwise, false.
      */
     get isRichTextContent() {
-        return this.contentType === '' || !Object.values(CONTENT_TYPES).includes(this.contentType);
+        return this.contentType === '';
     }
 
     /**
