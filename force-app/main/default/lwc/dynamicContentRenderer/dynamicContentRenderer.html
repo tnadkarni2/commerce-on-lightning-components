@@ -25,6 +25,9 @@
                 cart-summary={cartSummary}
                 oncheckout={handleCheckout}></c-cart-summary>
         </template>
+        <template lwc:elseif={isRichTextContent}>
+            <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>
+        </template>
         <template lwc:else>
             <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>
         </template>

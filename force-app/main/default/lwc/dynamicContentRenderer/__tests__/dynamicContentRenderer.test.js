@@ -238,6 +238,32 @@ describe('c-dynamic-content-renderer', () => {
         expect(richTextElement.value).toBe('Test message');
     });
 
+    it('processes JSON payload with contentType not supported correctly', async () => {
+        const unsupportedContentTypePayload = {
+            contentType: 'unsupported',
+            details: {
+                message: 'Unsupported Content Type',
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(unsupportedContentTypePayload),
+                    },
+                },
+            }),
+        };
+        await Promise.resolve();
+
+        const richTextElement = element.querySelector('lightning-formatted-rich-text');
+        expect(richTextElement.value).toBe(
+            '{"contentType":"unsupported","details":{"message":"Unsupported Content Type"}}'
+        );
+    });
+
     it('handles malformed JSON gracefully', async () => {
         element.conversationEntry = {
             sender: { role: 'Agent' },

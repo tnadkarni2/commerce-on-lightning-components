@@ -126,12 +126,19 @@ export default class DynamicContentRenderer extends LightningElement {
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
 
             if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
-                this.parsedText = JSON.parse(this.staticText.text);
+                try {
+                    this.parsedText = JSON.parse(this.staticText.text);
+                    this.contentType = this.parsedText?.contentType || '';
+                    if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
+                        this.parsedText = this.staticText?.text;
+                    }
+                } catch (error) {
+                    console.error('Failed to parse staticText:', error);
+                    this.parsedText = this.staticText?.text;
+                }
             } else {
                 this.parsedText = this.staticText?.text;
             }
-
-            this.contentType = this.parsedText?.contentType || '';
 
             if (this.isProductRecommendations && this.parsedText?.productsDetails) {
                 this.productData = this.parsedText.productsDetails.products;
