@@ -38,7 +38,7 @@ const mockProduct = {
     currencyCode: 'USD',
 };
 
-describe('c-product-details', () => {
+describe('c-product-details positive cases', () => {
     let element;
 
     beforeEach(() => {
@@ -96,5 +96,33 @@ describe('c-product-details', () => {
 
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail).toBe(mockProduct.title);
+    });
+});
+
+describe('c-product-details negative cases', () => {
+    let element;
+
+    const mockProductWithNoImages = {
+        ...mockProduct,
+        images: null,
+    };
+
+    beforeEach(() => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        element.product = mockProductWithNoImages;
+        document.body.appendChild(element);
+    });
+
+    afterEach(() => {
+        while (document.body.firstChild) {
+            document.body.removeChild(document.body.firstChild);
+        }
+    });
+
+    it('handles product with no images', () => {
+        const images = element.querySelectorAll('lightning-carousel-image');
+        expect(images.length).toBe(0);
     });
 });

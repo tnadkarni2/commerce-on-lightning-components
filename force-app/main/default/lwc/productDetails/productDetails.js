@@ -11,18 +11,16 @@ import { addToCartAssistiveText } from './labels';
 export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
 
-    @api product = {};
+    @api product;
 
     i18n = { addToCartAssistiveText };
 
     get productImageLinks() {
-        let imageLinks = [];
-        Object.keys(this.product?.images).forEach((key) => {
-            this.product.images[key].forEach((image) => {
-                imageLinks.push(image);
-            });
-        });
-        return imageLinks;
+        if (!this.product?.images) {
+            return [];
+        }
+
+        return Object.values(this.product.images).flat();
     }
 
     renderedCallback() {
