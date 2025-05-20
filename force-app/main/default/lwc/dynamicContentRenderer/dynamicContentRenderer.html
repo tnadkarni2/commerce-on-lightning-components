@@ -18,7 +18,7 @@
         <template lwc:elseif={isProductVariants}>
             <c-product-variants
                 product-variants={productVariants}
-                onvariantselection={handleVariantSelection}></c-product-variants>
+                onvariantselect={handleVariantSelection}></c-product-variants>
         </template>
         <template lwc:elseif={isCartSummary}>
             <c-cart-summary
