@@ -7,4 +7,11 @@
         <protected>false</protected>
         <shortDescription>Product_Pricing_strikethroughAssistiveText</shortDescription>
     </labels>
+    <labels>
+        <fullName>Product_addToCartAssistiveText</fullName>
+        <value>Add To Cart</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Product_addToCartAssistiveText</shortDescription>
+    </labels>
 </CustomLabels>

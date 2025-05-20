@@ -1,0 +1,62 @@
+<template lwc:render-mode="light">
+    <div class="slds-grid slds-grid_vertical">
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
+            <strong>
+                <lightning-formatted-rich-text
+                    class="product-title"
+                    value={product.title}></lightning-formatted-rich-text>
+            </strong>
+        </div>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small">
+            <lightning-formatted-rich-text
+                class="product-description"
+                value={product.description}></lightning-formatted-rich-text>
+        </div>
+        <div class="slds-col slds-p-top_x-small">
+            <lightning-carousel disable-auto-scroll>
+                <template
+                    for:each={productImageLinks}
+                    for:item="imageLink"
+                    for:index="index">
+                    <lightning-carousel-image
+                        key={imageLink}
+                        src={imageLink}
+                        alternative-text=""
+                        href=""></lightning-carousel-image>
+                </template>
+            </lightning-carousel>
+        </div>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
+            <ul class="slds-list_dotted">
+                <template
+                    for:each={product.features}
+                    for:item="feature"
+                    for:index="index">
+                    <li key={feature}>
+                        <lightning-formatted-rich-text
+                            class="product-feature"
+                            value={feature}></lightning-formatted-rich-text>
+                    </li>
+                </template>
+            </ul>
+        </div>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+            <strong>
+                <lightning-formatted-number
+                    class="product-price"
+                    value={product.price}
+                    format-style="currency"
+                    currency-code={product.currencyCode}></lightning-formatted-number>
+            </strong>
+        </div>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+            <c-common-button
+                class="button-checkout"
+                variant="primary"
+                width="stretch"
+                onclick={handleAddToCart}>
+                {i18n.addToCartAssistiveText}
+            </c-common-button>
+        </div>
+    </div>
+</template>

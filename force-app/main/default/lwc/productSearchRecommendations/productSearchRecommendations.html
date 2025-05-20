@@ -1,32 +1,83 @@
 <template lwc:render-mode="light">
-    <div class="product-list">
+    <div class="slds-grid slds-grid_vertical">
+        <div class="slds-col slds-m-bottom_xx-small">
+            <p class="products-description">{productsDescription}</p>
+        </div>
         <template
-            for:each={products}
-            for:item="product"
-            for:index="index">
+            class="slds-col"
+            lwc:if={productData}
+            for:each={productData}
+            for:item="product">
             <div
-                key={product.name}
-                class="product-item">
-                <img
-                    src={product.cartLink}
-                    alt={product.name}
-                    class="product-image" />
-
-                <div class="product-info">
-                    <h3 class="product-name">{product.name}</h3>
-                    <p class="product-description">{product.description}</p>
+                class="slds-grid product-card slds-m-bottom_x-small"
+                key={product.name}>
+                <div class="slds-col slds-size_2-of-5">
+                    <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        class="product-image" />
                 </div>
-
-                <div class="product-action">
-                    <p class="product-price">${product.price}</p>
-                    <button
-                        class="buy-button"
-                        data-index={index}
-                        onclick={handleAddToCart}>
-                        BUY
-                    </button>
+                <div class="slds-col slds-size_3-of-5 slds-grid slds-grid_vertical slds-m-left_xx-small">
+                    <div class="slds-col slds-m-right_x-small">
+                        <strong>
+                            <a
+                                class="product-name"
+                                onclick={handleShowProduct}
+                                name={product.name}>
+                                {product.name}
+                            </a>
+                        </strong>
+                    </div>
+                    <div class="slds-col slds-m-right_x-small">
+                        <p
+                            class="product-description"
+                            title={product.description}>
+                            {product.description}
+                        </p>
+                    </div>
+                    <div class="slds-col slds-grid slds-m-top_xx-small slds-m-right_x-small slds-m-bottom_xx-small">
+                        <div class="slds-col">
+                            <strong>
+                                <lightning-formatted-number
+                                    value={product.price}
+                                    format-style="currency"
+                                    currency-code={product.currencyCode}
+                                    class="slds-float_left product-price"></lightning-formatted-number>
+                            </strong>
+                        </div>
+                        <div class="slds-col">
+                            <button
+                                title={i18n.addToCartAssistiveText}
+                                onclick={handleAddToCart}
+                                name={product.name}
+                                class="slds-float_right slds-truncate add-to-cart">
+                                {i18n.addToCartAssistiveText}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </template>
+        <div
+            class="slds-col"
+            lwc:if={categoryData}>
+            <p class="categories-description">{categoriesDescription}</p>
+            <div class="slds-grid slds-wrap">
+                <template
+                    for:each={categoryData}
+                    for:item="category">
+                    <div
+                        class="slds-col slds-m-top_xx-small"
+                        key={category.id}>
+                        <button
+                            name={category.name}
+                            onclick={handleSelectCategory}
+                            class="category-button">
+                            {category.name}
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
     </div>
 </template>
