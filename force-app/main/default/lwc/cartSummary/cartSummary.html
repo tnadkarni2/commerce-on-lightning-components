@@ -7,6 +7,9 @@
                 class="cart-summary-header"
                 value={cartSummary.header}></lightning-formatted-rich-text>
         </div>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+            <c-express-payment configuration={configuration} conversation-entry={conversationEntry}></c-express-payment>
+        </div>
         <template
             for:each={buttons}
             for:item="button"

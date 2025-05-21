@@ -22,6 +22,8 @@
         <template lwc:elseif={isCartSummary}>
             <c-cart-summary
                 cart-summary={cartSummary}
+                configuration={configuration}
+                conversation-entry={conversationEntry}
                 oncheckout={handleCheckout}></c-cart-summary>
         </template>
         <template lwc:elseif={isOrderConfirmation}>

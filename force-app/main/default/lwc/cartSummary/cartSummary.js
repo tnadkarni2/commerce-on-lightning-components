@@ -9,6 +9,8 @@ import { api, LightningElement } from 'lwc';
 
 export default class CartSummary extends LightningElement {
     @api cartSummary;
+    @api configuration;
+    @api conversationEntry;
 
     handleClick(event) {
         console.log('handleClick', event);
