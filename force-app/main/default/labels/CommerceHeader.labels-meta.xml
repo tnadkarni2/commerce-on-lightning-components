@@ -42,5 +42,11 @@
         <protected>false</protected>
         <shortDescription>Alt text for the header logo</shortDescription>
     </labels>
-    <!-- You can also reuse Shared_closeButtonAssistiveText from your Shared.labels-meta.xml -->
+    <labels>
+        <fullName>CommerceHeader_closeButtonAssistiveText</fullName>
+        <value>Close dialog</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Assistive text for screen readers on minimize on close</shortDescription>
+    </labels>
 </CustomLabels>

@@ -41,4 +41,16 @@ export default class productSearchRecommendations extends LightningElement {
             );
         }
     }
+
+    handleShowProduct(event) {
+        const productName = event.target.name;
+
+        if (productName) {
+            this.dispatchEvent(
+                new CustomEvent('showproduct', {
+                    detail: productName,
+                })
+            );
+        }
+    }
 }

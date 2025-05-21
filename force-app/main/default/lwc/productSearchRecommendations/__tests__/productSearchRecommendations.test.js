@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2025, salesforce.com, inc.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ * For full license text, see the LICENSE file in the repo
+ * root or https://opensource.org/licenses/apache-2-0/
+ */
 import { createElement } from 'lwc';
 import ProductSearchRecommendations from 'c/productSearchRecommendations';
 
@@ -6,7 +13,7 @@ describe('c-product-search-recommendations', () => {
 
     beforeEach(() => {
         element = createElement('c-product-search-recommendations', {
-            is: ProductSearchRecommendations
+            is: ProductSearchRecommendations,
         });
         document.body.appendChild(element);
     });
@@ -30,7 +37,7 @@ describe('c-product-search-recommendations', () => {
     it('displays product cards correctly', async () => {
         const productData = [
             { name: 'Product 1', imageUrl: 'image1.jpg', description: 'Description 1', price: 19.99 },
-            { name: 'Product 2', imageUrl: 'image2.jpg', description: 'Description 2', price: 29.99 }
+            { name: 'Product 2', imageUrl: 'image2.jpg', description: 'Description 2', price: 29.99 },
         ];
         element.productData = productData;
 
@@ -74,7 +81,7 @@ describe('c-product-search-recommendations', () => {
     it('displays category buttons correctly', async () => {
         const categoryData = [
             { id: '1', name: 'Category 1', type: 'Type 1' },
-            { id: '2', name: 'Category 2', type: 'Type 2' }
+            { id: '2', name: 'Category 2', type: 'Type 2' },
         ];
         element.categoryData = categoryData;
 
@@ -99,5 +106,18 @@ describe('c-product-search-recommendations', () => {
         const categoryButton = element.querySelector('.category-button');
         categoryButton.click();
         expect(handleSelectCategory).toHaveBeenCalled();
+    });
+
+    it('handles "Show Product" button click', async () => {
+        const productData = [{ name: 'Test Product', price: 9.99 }];
+        element.productData = productData;
+        const handleShowProduct = jest.fn();
+        element.addEventListener('showproduct', handleShowProduct);
+
+        await Promise.resolve();
+
+        const productName = element.querySelector('.product-name');
+        productName.click();
+        expect(handleShowProduct).toHaveBeenCalled();
     });
 });
