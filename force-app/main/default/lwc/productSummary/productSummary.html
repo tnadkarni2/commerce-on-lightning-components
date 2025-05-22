@@ -1,34 +1,35 @@
 <template>
-    <div class="order-item">
-        <div class="item-image">
+    <div class="product-summary slds-grid">
+        <div class="item-image slds-col slds-no-flex">
             <img
                 src={imageUrl}
                 alt={name} />
         </div>
-        <div class="item-details">
-            <div class="item-name">{name}</div>
-            <div class="item-meta-row">
-                <div class="item-meta-left">
-                    <template if:true={facets.length}>
+        <div
+            class="item-details slds-col slds-grid slds-grid_vertical slds-p-top_x-small slds-p-left_small slds-p-bottom_x-small">
+            <div class="item-name slds-col">{name}</div>
+            <div class="item-meta-row slds-col slds-grid slds-grid_align-spread slds-grid_vertical-align-end">
+                <div class="item-meta-left slds-col">
+                    <template if:true={hasFacets}>
                         <div class="item-variants">
                             <template
                                 for:each={facets}
                                 for:item="facet">
-                                <span
+                                <div
                                     key={facet.type}
                                     class="facet-item">
                                     {facet.type}
                                     <span class="facet-value">{facet.value}</span>
-                                </span>
+                                </div>
                             </template>
                         </div>
                     </template>
                     <div class="item-quantity">
-                        Qty
+                        {i18n.quantityLabel}
                         <span class="item-quantity-value">{quantity}</span>
                     </div>
                 </div>
-                <div class="item-price">{formattedPrice}</div>
+                <div class="item-price slds-col slds-no-flex slds-text-align_right">{formattedPrice}</div>
             </div>
         </div>
     </div>

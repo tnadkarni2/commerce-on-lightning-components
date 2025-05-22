@@ -17,6 +17,7 @@ const CONTENT_TYPES = Object.freeze({
     PRODUCT_VARIANTS: 'variant',
     PRODUCT_DETAILS: 'productDetails',
     CART_SUMMARY: 'cartSummary',
+    ORDER_CONFIRMATION: 'orderConfirmation',
 });
 
 /**
@@ -103,7 +104,7 @@ export default class DynamicContentRenderer extends LightningElement {
     cartSummary = {};
 
     /** @type {Array<object>} */
-    orderData = [];
+    orderDetails = [];
 
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
@@ -165,8 +166,8 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.cartSummary = this.parsedText.details;
             }
 
-            if (this.isOrderConfirmation) {
-                this.orderData = this.parsedText;
+            if (this.isOrderConfirmation && this.parsedText?.details) {
+                this.orderDetails = this.parsedText.details;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -235,7 +236,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'orderConfirmation'; otherwise, false.
      */
     get isOrderConfirmation() {
-        return this.contentType === 'orderConfirmation';
+        return this.contentType === CONTENT_TYPES.ORDER_CONFIRMATION;
     }
 
     /**

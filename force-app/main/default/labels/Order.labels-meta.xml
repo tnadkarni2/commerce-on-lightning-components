@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Order_confirmationTitle</fullName>
+        <value>Order Confirmed!</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_confirmationTitle</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_orderNoLabel</fullName>
+        <value>Order no</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_orderNoLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_totalItemsLabel</fullName>
+        <value>Total items</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_totalItemsLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_subtotalLabel</fullName>
+        <value>Subtotal</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_subtotalLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_shippingLabel</fullName>
+        <value>Shipping</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_shippingLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_taxesLabel</fullName>
+        <value>Taxes</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_taxesLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_totalLabel</fullName>
+        <value>Total</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_totalLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_freeShippingLabel</fullName>
+        <value>Free</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_freeShippingLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_defaultDeliveryMessage</fullName>
+        <value>Your order is confirmed and will arrive soon.</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_defaultDeliveryMessage</shortDescription>
+    </labels>
+</CustomLabels>

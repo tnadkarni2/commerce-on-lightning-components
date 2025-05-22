@@ -6,7 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { createElement } from 'lwc';
-import ProductSummaryComponent from 'c/productSummaryComponent';
+import ProductSummaryComponent from 'c/productSummary';
 
 const mockItemWithDetails = {
     imageUrl: 'testImageUrl.jpg',
@@ -67,16 +67,16 @@ describe('c-product-summary-component', () => {
         const facetSpans = element.shadowRoot.querySelectorAll('.facet-item');
         expect(facetSpans.length).toBe(mockItemWithDetails.facets.length);
         expect(facetSpans[0].textContent).toBe(
-            `${mockItemWithDetails.facets[0].type} ${mockItemWithDetails.facets[0].value}`
+            `${mockItemWithDetails.facets[0].type}${mockItemWithDetails.facets[0].value}`
         );
         expect(facetSpans[1].textContent).toBe(
-            `${mockItemWithDetails.facets[1].type} ${mockItemWithDetails.facets[1].value}`
+            `${mockItemWithDetails.facets[1].type}${mockItemWithDetails.facets[1].value}`
         );
 
         // Check quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`Qty ${mockItemWithDetails.quantity}`);
+        expect(quantityDiv.textContent).toBe(`c.Product_quantityLabel${mockItemWithDetails.quantity}`);
 
         // Check price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
@@ -105,7 +105,7 @@ describe('c-product-summary-component', () => {
         // Check quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`Qty ${mockItemMinimal.quantity}`);
+        expect(quantityDiv.textContent).toBe(`c.Product_quantityLabel${mockItemMinimal.quantity}`);
 
         // Check price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
@@ -131,7 +131,7 @@ describe('c-product-summary-component', () => {
 
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe('Qty '); // Quantity is undefined
+        expect(quantityDiv.textContent).toBe('c.Product_quantityLabel'); // Quantity is undefined
 
         const priceDiv = element.shadowRoot.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
