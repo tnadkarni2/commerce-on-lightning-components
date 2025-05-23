@@ -60,19 +60,19 @@ describe('c-cart-summary', () => {
         const handler = jest.fn();
         element.addEventListener('click', handler);
 
-        const button = element.shadowRoot.querySelector('c-common-button');
+        const button = element.querySelector('c-common-button');
         button.click();
 
         expect(handler).toHaveBeenCalled();
     });
 
     it('should render header with correct value and styling', () => {
-        const header = element.shadowRoot.querySelector('.cart-summary-header');
+        const header = element.querySelector('.cart-summary-header');
         expect(header.value).toBe(mockCartSummary.header);
     });
 
     it('should render buttons with correct styling', () => {
-        const buttons = element.shadowRoot.querySelectorAll('c-common-button');
+        const buttons = element.querySelectorAll('c-common-button');
 
         expect(buttons).toHaveLength(2);
 
@@ -86,7 +86,7 @@ describe('c-cart-summary', () => {
     });
 
     it('should render footer with correct value and styling', () => {
-        const footer = element.shadowRoot.querySelector('.cart-summary-footer');
+        const footer = element.querySelector('.cart-summary-footer');
         expect(footer.value).toBe(mockCartSummary.footer);
     });
 });

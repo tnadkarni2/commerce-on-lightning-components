@@ -33,8 +33,6 @@
     border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
     border-width: var(--dxp-g-spacing-xxxsmall, 0.125rem);
     border-color: transparent;
-    padding-left: var(--dxp-g-spacing-xsmall, 0.5rem);
-    padding-right: var(--dxp-g-spacing-xsmall, 0.5rem);
 }
 
 .categories-description {

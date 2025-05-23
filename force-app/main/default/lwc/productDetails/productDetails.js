@@ -9,18 +9,18 @@ import { api, LightningElement } from 'lwc';
 import { addToCartAssistiveText } from './labels';
 
 export default class ProductDetails extends LightningElement {
-    @api product = {};
+    static renderMode = 'light';
+
+    @api product;
 
     i18n = { addToCartAssistiveText };
 
     get productImageLinks() {
-        let imageLinks = [];
-        Object.keys(this.product?.images).forEach((key) => {
-            this.product.images[key].forEach((image) => {
-                imageLinks.push(image);
-            });
-        });
-        return imageLinks;
+        if (!this.product?.images) {
+            return [];
+        }
+
+        return Object.values(this.product.images).flat();
     }
 
     renderedCallback() {
@@ -51,7 +51,7 @@ export default class ProductDetails extends LightningElement {
         .slds-carousel__panel-action:focus {
             box-shadow: var(--dxp-g-success-contrast, #000000);
         }`;
-        this.template.querySelector('lightning-carousel').appendChild(style);
+        this.querySelector('lightning-carousel').appendChild(style);
     }
 
     handleAddToCart() {

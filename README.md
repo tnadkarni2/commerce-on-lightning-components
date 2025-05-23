@@ -5,7 +5,7 @@
 
 We're excited to take you on an ongoing development journey designed to deliver robust building blocks for crafting agentic commerce experiences within MIAW. Whether you're a customer or partner looking to create a compelling, user-friendly commerce experience, you're in the right place.
 
-While the project is still under active development, we’re committed to gradually releasing the essential components you need. Each release will bring you closer to building a seamless, efficient agentic experience. With our carefully crafted reference components, you'll be empowered to assemble dynamic product recommendations, smooth shopping carts, intuitive checkout flows, and much more. This lets you focus on what truly matters – creating an agentic experience that not only meets but exceeds your users’ expectations.
+While the project is still under active development, we're committed to gradually releasing the essential components you need. Each release will bring you closer to building a seamless, efficient agentic experience. With our carefully crafted reference components, you'll be empowered to assemble dynamic product recommendations, smooth shopping carts, intuitive checkout flows, and much more. This lets you focus on what truly matters – creating an agentic experience that not only meets but exceeds your users' expectations.
 
 Join us on this exciting journey as we shape the future of commerce messaging components together. Happy coding and happy commerce building! ✨🚀
 
@@ -35,10 +35,10 @@ As you might expect, this project is organized as an SFDX (Salesforce DX) projec
     sf org login web --alias demo-org --instance-url "{org-login-url}"
     ```
 
-3.  Clone the repositoty `akasipathy/commerce-messaging-lightning-components`:
+3.  Clone the repositoty `commerce/commerce-messaging-lightning-components`:
 
     ```shell
-    git clone https://github.com/akasipathy/commerce-messaging-lightning-components.git
+    git clone git@git.soma.salesforce.com:commerce/commerce-messaging-lightning-components.git
     cd commerce-messaging-lightning-components
     ```
 
@@ -97,7 +97,7 @@ npm run format
 
 ## Development
 
-Our development workflow is based on working from forks rather than direct branches in the upstream repository. This approach allows each engineer to maintain their own workspace, reduces potential conflicts, and keeps our main repository stable until changes are thoroughly reviewed. We’d like to continue working this way because it provides a clear separation between development and production code while enabling contributors to iterate freely within their own fork before submitting pull requests for integration.
+Our development workflow is based on working from forks rather than direct branches in the upstream repository. This approach allows each engineer to maintain their own workspace, reduces potential conflicts, and keeps our main repository stable until changes are thoroughly reviewed. We'd like to continue working this way because it provides a clear separation between development and production code while enabling contributors to iterate freely within their own fork before submitting pull requests for integration.
 
 If you work from forks and you see [Configuring a Remote For A Fork](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/configuring-a-remote-for-a-fork), then do `git fetch upstream && git merge upstream/main`.
 
@@ -118,9 +118,13 @@ The components you will find here are purely presentational components for vario
 | [`c/commonLink`](force-app/main/default/lwc/commonLink)                                           | Custom `a[href]` control with `button` styling.                    | *                |
 | [`c/commonModal`](force-app/main/default/lwc/commonModal)                                         | Custom `lightning/modal` that exposes two actions.                 | *                |
 | [`c/commonNumberInput`](force-app/main/default/lwc/commonNumberInput)                             | Custom `input[type=number]` control.                               | *                |
-| [`c/productPricing`](force-app/main/default/lwc/productPricing)                       | Displays pricing information for products.                         | PDP                |
-| [`c/productSearchRecommendations`](force-app/main/default/lwc/productSearchRecommendations)                       | Displays the product and category recommendations based off the search results                         | Search                |
-| [`c/dynamicContentRenderer`](force-app/main/default/lwc/dynamicContentRenderer)<br/>`├──`[`c/productSearchRecommendations`](force-app/main/default/lwc/productSearchRecommendations)<br/> | Content renderer component designed to support a variety of rich experiences, depending on the contentType. When no contentType is provided, it defaults to rendering rich text.                         | MIAW Text Messaging Bubble                     |
+| [`c/productPricing`](force-app/main/default/lwc/productPricing)                                   | Displays pricing information for products.                         | PDP                |
+| [`c/productSearchRecommendations`](force-app/main/default/lwc/productSearchRecommendations)       | Displays the product and category recommendations based off the search results | Search                |
+| [`c/dynamicContentRenderer`](force-app/main/default/lwc/dynamicContentRenderer)<br/>`├──`[`c/productSearchRecommendations`](force-app/main/default/lwc/productSearchRecommendations)<br/>`├──`[`c/productVariants`](force-app/main/default/lwc/productVariants)<br/>`├──`[`c/productDetails`](force-app/main/default/lwc/productDetails)<br/>`└──`[`c/cartSummary`](force-app/main/default/lwc/cartSummary) | Content renderer component designed to support a variety of rich experiences, depending on the contentType. When no contentType is provided, it defaults to rendering rich text. | MIAW Text Messaging Bubble |
+| [`c/productVariants`](force-app/main/default/lwc/productVariants)                                 | Displays product variant options and selection interface.          | PDP                |
+| [`c/productDetails`](force-app/main/default/lwc/productDetails)                                   | Displays detailed product information.                             | PDP                |
+| [`c/commerceHeader`](force-app/main/default/lwc/commerceHeader)                                   | Header component for commerce interface.                           | *                |
+| [`c/cartSummary`](force-app/main/default/lwc/cartSummary)                                         | Displays summary of items in the shopping cart.                    | Cart                |
 
 ---
 

@@ -55,7 +55,7 @@ describe('c-commerce-header basic interactions', () => {
     });
 
     it('dispatches MINIMIZE_BUTTON_CLICK when minimize clicked and conversationStatus is OPEN', () => {
-        const btn = element.shadowRoot.querySelector('button.minimizeButton');
+        const btn = element.querySelector('button.minimizeButton');
         btn.click();
 
         expect(dispatchMessagingEvent).toHaveBeenCalledWith(MESSAGING_EVENT.MINIMIZE_BUTTON_CLICK, {});
@@ -64,7 +64,7 @@ describe('c-commerce-header basic interactions', () => {
     it('dispatches CLOSE_CONTAINER when minimize clicked and conversationStatus is not OPEN', () => {
         element.conversationStatus = 'CLOSED'; // switch state
 
-        const btn = element.shadowRoot.querySelector('button.minimizeButton');
+        const btn = element.querySelector('button.minimizeButton');
         btn.click();
 
         expect(dispatchMessagingEvent).toHaveBeenCalledWith(MESSAGING_EVENT.CLOSE_CONTAINER, {});
@@ -81,7 +81,7 @@ describe('c-commerce-header basic interactions', () => {
         // Open the dropdown so the button is rendered
         element.menuClass = 'slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open';
 
-        const endBtn = element.shadowRoot.querySelector('button.slds-text-color_error');
+        const endBtn = element.querySelector('button.slds-text-color_error');
         endBtn.click();
 
         // util.endSession should fire in Auth mode
@@ -97,7 +97,7 @@ describe('c-commerce-header basic interactions', () => {
         // Open the dropdown so the button is rendered
         element.menuClass = 'slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open';
 
-        const endBtn = element.shadowRoot.querySelector('button.slds-text-color_error');
+        const endBtn = element.querySelector('button.slds-text-color_error');
         endBtn.click();
 
         expect(dispatchMessagingEvent).toHaveBeenCalledWith(MESSAGING_EVENT.CLOSE_CONVERSATION, {});
