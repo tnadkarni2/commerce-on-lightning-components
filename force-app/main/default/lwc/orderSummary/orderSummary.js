@@ -16,10 +16,14 @@ import {
     totalLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
+    cartSummaryPrefix,
+    cartSummaryMiddle,
 } from './labels';
 
-export default class OrderConfirmationMessageComponent extends LightningElement {
+export default class OrderSummary extends LightningElement {
+    @api contentType;
     @api orderDetails;
+
     isExpanded = false;
 
     i18n = {
@@ -32,6 +36,8 @@ export default class OrderConfirmationMessageComponent extends LightningElement 
         totalLabel,
         freeShippingLabel,
         defaultDeliveryMessage,
+        cartSummaryPrefix,
+        cartSummaryMiddle,
     };
 
     get formattedCurrency() {
@@ -74,24 +80,36 @@ export default class OrderConfirmationMessageComponent extends LightningElement 
         return this.formatPrice(this.orderDetails?.orderTotal || 0, this.orderDetails?.currencyCode);
     }
 
-    get orderId() {
-        return this.orderDetails?.orderId || '';
+    get id() {
+        return this.orderDetails?.id || '';
     }
 
     get totalItems() {
         return this.orderDetails?.items?.length || 0;
     }
 
-    get deliveryMessage() {
-        return this.orderDetails?.deliveryMessage || this.i18n.defaultDeliveryMessage;
+    get summaryMessage() {
+        return this.orderDetails?.summaryInfo || this.i18n.defaultDeliveryMessage;
     }
 
-    get deliveryInfo() {
-        return this.orderDetails?.deliveryInfo || '';
+    get isCartSummary() {
+        return this.contentType === 'cartSummary';
+    }
+
+    get cartSummaryParts() {
+        if (this.isCartSummary) {
+            return {
+                prefix: this.i18n.cartSummaryPrefix,
+                itemCount: this.totalItems,
+                middle: this.i18n.cartSummaryMiddle,
+                total: this.total,
+            };
+        }
+        return null;
     }
 
     get confirmationTitle() {
-        return this.i18n.confirmationTitle;
+        return this.isCartSummary ? this.orderDetails?.summaryInfo : this.i18n.confirmationTitle;
     }
 
     get caretIconName() {

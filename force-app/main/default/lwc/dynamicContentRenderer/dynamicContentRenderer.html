@@ -26,7 +26,9 @@
                 oncheckout={handleCheckout}></c-cart-summary>
         </template>
         <template lwc:elseif={isOrderConfirmation}>
-            <c-order-confirmation-message order-details={orderDetails}></c-order-confirmation-message>
+            <c-order-summary
+                content-type={contentType}
+                order-details={orderDetails}></c-order-summary>
         </template>
         <template lwc:elseif={isRichTextContent}>
             <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>

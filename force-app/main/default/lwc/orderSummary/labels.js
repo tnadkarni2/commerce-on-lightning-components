@@ -14,6 +14,8 @@ import taxesLabel from '@salesforce/label/c.Order_taxesLabel';
 import totalLabel from '@salesforce/label/c.Order_totalLabel';
 import freeShippingLabel from '@salesforce/label/c.Order_freeShippingLabel';
 import defaultDeliveryMessage from '@salesforce/label/c.Order_defaultDeliveryMessage';
+import cartSummaryPrefix from '@salesforce/label/c.Order_cartSummaryPrefix';
+import cartSummaryMiddle from '@salesforce/label/c.Order_cartSummaryMiddle';
 
 export {
     confirmationTitle,
@@ -25,4 +27,6 @@ export {
     totalLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
+    cartSummaryPrefix,
+    cartSummaryMiddle,
 };

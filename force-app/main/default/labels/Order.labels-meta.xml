@@ -2,7 +2,7 @@
 <CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
     <labels>
         <fullName>Order_confirmationTitle</fullName>
-        <value>Order Confirmed!</value>
+        <value>Congratulations! Your order is confirmed.</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_confirmationTitle</shortDescription>
@@ -62,5 +62,19 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_defaultDeliveryMessage</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_cartSummaryPrefix</fullName>
+        <value>Your cart has</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_cartSummaryPrefix</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_cartSummaryMiddle</fullName>
+        <value>items with a total of</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_cartSummaryMiddle</shortDescription>
     </labels>
 </CustomLabels>

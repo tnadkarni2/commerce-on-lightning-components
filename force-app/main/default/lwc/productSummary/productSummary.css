@@ -94,3 +94,25 @@
     font-weight: 500;
     line-height: 20px; /* 142.857% */
 }
+
+.price-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--dxp-g-spacing-xsmall, 0.5rem);
+}
+
+.original-price {
+    font-size: 12px;
+    color: var(--dxp-g-neutral-4, #666);
+    text-decoration: line-through;
+    font-weight: 400;
+    line-height: 16px;
+}
+
+.current-price {
+    font-size: 14px;
+    color: var(--dxp-g-offline-3, #1c1c1c);
+    font-weight: 500;
+    line-height: 20px;
+}

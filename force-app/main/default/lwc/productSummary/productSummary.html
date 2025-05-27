@@ -29,7 +29,15 @@
                         <span class="item-quantity-value">{quantity}</span>
                     </div>
                 </div>
-                <div class="item-price slds-col slds-no-flex slds-text-align_right">{formattedPrice}</div>
+                <div class="item-price slds-col slds-no-flex slds-text-align_right">
+                    <template if:true={hasOriginalSubtotal}>
+                        <div class="price-container">
+                            <span class="original-price">{formattedOriginalSubtotal}</span>
+                            <span class="current-price">{formattedPrice}</span>
+                        </div>
+                    </template>
+                    <template if:false={hasOriginalSubtotal}>{formattedPrice}</template>
+                </div>
             </div>
         </div>
     </div>

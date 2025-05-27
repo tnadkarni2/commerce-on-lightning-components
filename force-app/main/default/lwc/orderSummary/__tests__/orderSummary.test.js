@@ -6,7 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { createElement } from 'lwc';
-import OrderConfirmationMessageComponent from 'c/orderConfirmationMessage';
+import OrderSummary from 'c/orderSummary';
 
 const mockOrderData = {
     orderId: '12345',
@@ -19,7 +19,7 @@ const mockOrderData = {
     shippingCost: 10.0,
     taxes: 8.0,
     orderTotal: 118.0,
-    deliveryMessage: 'Expected delivery tomorrow.',
+    summaryInfo: 'Expected delivery tomorrow.',
 };
 
 const mockOrderDataFreeShipping = {
@@ -28,7 +28,7 @@ const mockOrderDataFreeShipping = {
     orderTotal: 108.0,
 };
 
-describe('c-order-confirmation-message', () => {
+describe('c-order-summary', () => {
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -42,8 +42,8 @@ describe('c-order-confirmation-message', () => {
      * @returns {Promise<HTMLElement>} A promise that resolves to the component element after it has rendered.
      */
     async function createComponent(config = {}) {
-        const element = createElement('c-order-confirmation-message', {
-            is: OrderConfirmationMessageComponent,
+        const element = createElement('c-order-summary', {
+            is: OrderSummary,
         });
         Object.assign(element, config);
         document.body.appendChild(element);
@@ -91,23 +91,26 @@ describe('c-order-confirmation-message', () => {
         expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
         const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-        expect(deliveryMsgEl.textContent).toBe(mockOrderData.deliveryMessage);
+        expect(deliveryMsgEl.textContent).toBe(mockOrderData.summaryInfo);
 
         // Caret should show up arrow when expanded
         const caretIcon = element.shadowRoot.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevronup');
 
+        // Order info section was removed, so these elements should not exist
         const orderNoEl = element.shadowRoot.querySelector('.order-no-value');
-        expect(orderNoEl.textContent).toBe(mockOrderData.orderId);
+        expect(orderNoEl).toBeNull();
 
         const totalItemsEl = element.shadowRoot.querySelector('.total-items-value');
-        expect(totalItemsEl.textContent).toBe(String(mockOrderData.items.length));
+        expect(totalItemsEl).toBeNull();
 
         const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
         expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
         expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
         expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
-        expect(summaryValues[3].textContent).toBe('$118.00'); // Total
+        // Total row uses different classes now, so check it separately
+        const totalEl = element.shadowRoot.querySelector('.summary-row.total span:last-child');
+        expect(totalEl.textContent).toBe('$118.00'); // Total
 
         const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
         expect(productSummaryEls.length).toBe(mockOrderData.items.length);
@@ -127,7 +130,7 @@ describe('c-order-confirmation-message', () => {
         // Should start collapsed - check caret direction and hidden content
         let caretIcon = element.shadowRoot.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevrondown');
-        expect(element.shadowRoot.querySelector('.order-no-value')).toBeNull();
+        expect(element.shadowRoot.querySelector('.order-items')).toBeNull();
 
         // Click to expand
         clickableEl.click();
@@ -136,7 +139,7 @@ describe('c-order-confirmation-message', () => {
         // Should be expanded - check caret direction and visible content
         caretIcon = element.shadowRoot.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevronup');
-        expect(element.shadowRoot.querySelector('.order-no-value')).not.toBeNull();
+        expect(element.shadowRoot.querySelector('.order-items')).not.toBeNull();
 
         // Click to collapse again
         clickableEl.click();
@@ -145,7 +148,7 @@ describe('c-order-confirmation-message', () => {
         // Should be collapsed again
         caretIcon = element.shadowRoot.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevrondown');
-        expect(element.shadowRoot.querySelector('.order-no-value')).toBeNull();
+        expect(element.shadowRoot.querySelector('.order-items')).toBeNull();
     });
 
     it('displays "Free" for shipping when shippingCost is 0', async () => {
@@ -163,8 +166,11 @@ describe('c-order-confirmation-message', () => {
         expect(summaryValues.length).toBeGreaterThan(1); // Ensure elements exist
         expect(summaryValues[1]).toBeDefined(); // Ensure shipping element exists
         expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping
-        expect(summaryValues[3]).toBeDefined(); // Ensure total element exists
-        expect(summaryValues[3].textContent).toBe('$108.00'); // Total reflects free shipping
+
+        // Total uses different classes now
+        const totalEl = element.shadowRoot.querySelector('.summary-row.total span:last-child');
+        expect(totalEl).toBeDefined(); // Ensure total element exists
+        expect(totalEl.textContent).toBe('$108.00'); // Total reflects free shipping
     });
 
     it('uses default currency (USD) if not provided in orderData', async () => {
@@ -182,8 +188,10 @@ describe('c-order-confirmation-message', () => {
         await Promise.resolve();
 
         const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
-        expect(summaryValues.length).toBeGreaterThan(3); // Ensure elements exist
-        const totalEl = summaryValues[3];
+        expect(summaryValues.length).toBe(3); // We now have 3 summary values (subtotal, shipping, taxes)
+
+        // Total uses different classes now
+        const totalEl = element.shadowRoot.querySelector('.summary-row.total span:last-child');
         expect(totalEl).toBeDefined(); // Ensure total element exists
         expect(totalEl.textContent).toBe('$118.00');
     });

@@ -35,4 +35,22 @@ export default class ProductSummaryComponent extends LightningElement {
     get formattedPrice() {
         return this.item?.formattedPrice;
     }
+
+    get originalSubtotal() {
+        return this.item?.originalSubtotal;
+    }
+
+    get hasOriginalSubtotal() {
+        return this.originalSubtotal && this.originalSubtotal !== this.item?.itemSubtotal;
+    }
+
+    get formattedOriginalSubtotal() {
+        if (!this.hasOriginalSubtotal) return null;
+
+        const currencyCode = this.item?.currencyCode || 'USD';
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: currencyCode,
+        }).format(this.originalSubtotal);
+    }
 }

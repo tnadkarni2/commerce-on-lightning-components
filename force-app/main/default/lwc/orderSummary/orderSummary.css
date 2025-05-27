@@ -6,7 +6,7 @@
     font-size: 14px; /* Base font size */
 }
 
-.order-confirmation {
+.order-summary {
     background-color: #f7f9fa;
     border-radius: var(--dxp-g-spacing-small, 0.75rem); /* Slightly more rounded corners */
     padding: var(--dxp-g-spacing-large, 1rem) var(--dxp-g-spacing-large, 1rem) var(--dxp-g-spacing-small, 0.75rem);
@@ -52,11 +52,13 @@
 }
 
 .confirmation-title {
-    font-size: 16px;
+    font-size: 14px;
     color: var(--dxp-g-offline-3, #1c1c1c);
     margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 24px;
+    padding-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
+    border-bottom: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
 }
 
 .delivery-message {
@@ -67,37 +69,9 @@
     line-height: 20px;
 }
 
-/* Order Info Row */
-.order-info-row {
-    padding-bottom: var(--dxp-g-spacing-large, 1rem);
-}
-
-.order-no,
-.total-items {
-    font-weight: 400;
-    font-size: 14px;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    line-height: 20px; /* 142.857% */
-}
-
-.order-no-value,
-.total-items-value {
-    font-weight: 500;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    margin-left: var(--dxp-g-spacing-xsmall, 0.5rem);
-    line-height: 20px; /* 142.857% */
-}
-
-/* Order Items */
-.order-items {
-    margin-bottom: var(--dxp-g-spacing-large, 1rem); /* Reduced margin */
-    padding-bottom: var(--dxp-g-spacing-xsmall, 0.375rem); /* Reduced padding */
-    border-bottom: 1px solid var(--dxp-g-neutral-1, #e0e0e0); /* Add border below items section */
-}
-
 /* Order Summary */
-.order-summary {
-    margin-bottom: var(--dxp-g-spacing-large, 1rem); /* Keep some margin below summary */
+.order-totals {
+    margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem); /* Keep some margin below summary */
 }
 
 .summary-row {
@@ -117,7 +91,7 @@
 }
 
 .summary-value {
-    font-weight: 500;
+    font-weight: 400;
     color: var(--dxp-g-offline-3, #181818);
     white-space: nowrap;
     font-size: 14px;
@@ -126,7 +100,8 @@
 
 .summary-row.total {
     font-size: 16px;
-    font-weight: 500;
+    color: var(--dxp-g-offline-3, #181818);
+    font-weight: 600;
     line-height: 20px;
     padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
 }
