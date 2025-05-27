@@ -41,7 +41,11 @@ export default class ProductSummaryComponent extends LightningElement {
     }
 
     get hasOriginalSubtotal() {
-        return this.originalSubtotal && this.originalSubtotal !== this.item?.itemSubtotal;
+        return (
+            this.originalSubtotal !== null &&
+            this.originalSubtotal !== undefined &&
+            this.originalSubtotal !== this.item?.itemSubtotal
+        );
     }
 
     get formattedOriginalSubtotal() {

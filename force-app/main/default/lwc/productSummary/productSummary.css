@@ -2,7 +2,7 @@
     background-color: var(--dxp-g-offline-contrast, #fff);
     border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
     padding: 0 var(--dxp-g-spacing-small, 0.75rem) 0 0;
-    margin-bottom: var(--dxp-g-spacing-medium, 0.625rem);
+    margin-bottom: var(--dxp-g-spacing-small, 0.75rem);
 }
 
 .product-summary:last-child {
@@ -69,6 +69,7 @@
 .facet-value {
     font-weight: 500;
     color: var(--dxp-g-offline-3, #1c1c1c);
+    margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
 }
 
 .item-quantity {
@@ -84,6 +85,7 @@
 .item-quantity-value {
     font-weight: 500;
     color: var(--dxp-g-offline-3, #1c1c1c);
+    margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
 }
 
 .item-price {

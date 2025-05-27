@@ -195,4 +195,89 @@ describe('c-order-summary', () => {
         expect(totalEl).toBeDefined(); // Ensure total element exists
         expect(totalEl.textContent).toBe('$118.00');
     });
+
+    describe('Cart Summary behavior', () => {
+        const mockCartData = {
+            orderId: '12345',
+            currencyCode: 'USD',
+            items: [
+                { name: 'Product A', quantity: 1, itemSubtotal: 50.0, imageUrl: 'imgA.jpg' },
+                { name: 'Product B', quantity: 2, itemSubtotal: 25.0, imageUrl: 'imgB.jpg' },
+            ],
+            orderSubtotal: 100.0,
+            shippingCost: 10.0,
+            taxes: 8.0,
+            orderTotal: 118.0,
+            summaryInfo: 'Cart Summary Title',
+        };
+
+        it('displays cart summary format when contentType is cartSummary', async () => {
+            const element = await createComponent({
+                contentType: 'cartSummary',
+                orderDetails: mockCartData,
+            });
+
+            // Check that cart summary message is displayed
+            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+            expect(deliveryMsgEl).not.toBeNull();
+
+            // Check for cart summary parts
+            const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
+            expect(cartTotalsElements.length).toBe(2); // Should have 2 bold elements (item count and total)
+        });
+
+        it('uses summaryInfo as confirmation title when contentType is cartSummary', async () => {
+            const element = await createComponent({
+                contentType: 'cartSummary',
+                orderDetails: mockCartData,
+            });
+
+            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            expect(titleEl.textContent).toBe(mockCartData.summaryInfo);
+        });
+
+        it('applies cart-summary-title class when contentType is cartSummary', async () => {
+            const element = await createComponent({
+                contentType: 'cartSummary',
+                orderDetails: mockCartData,
+            });
+
+            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            expect(titleEl.classList.contains('cart-summary-title')).toBe(true);
+        });
+
+        it('does not apply cart-summary-title class when contentType is not cartSummary', async () => {
+            const element = await createComponent({
+                contentType: 'orderSummary',
+                orderDetails: mockCartData,
+            });
+
+            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            expect(titleEl.classList.contains('cart-summary-title')).toBe(false);
+        });
+
+        it('displays regular delivery message when contentType is not cartSummary', async () => {
+            const element = await createComponent({
+                contentType: 'orderSummary',
+                orderDetails: mockCartData,
+            });
+
+            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+            expect(deliveryMsgEl.textContent).toBe(mockCartData.summaryInfo);
+
+            // Should not have cart-totals elements
+            const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
+            expect(cartTotalsElements.length).toBe(0);
+        });
+
+        it('uses default confirmation title when contentType is not cartSummary', async () => {
+            const element = await createComponent({
+                contentType: 'orderSummary',
+                orderDetails: mockCartData,
+            });
+
+            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
+        });
+    });
 });

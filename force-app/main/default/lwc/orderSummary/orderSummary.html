@@ -3,16 +3,16 @@
         <!-- Header -->
         <div class={headerClasses}>
             <div class="header-content slds-col">
-                <p class="confirmation-title">{confirmationTitle}</p>
+                <p class={confirmationTitleClasses}>{confirmationTitle}</p>
                 <div
                     class="clickable-row slds-grid slds-grid_align-spread"
                     onclick={handleToggleExpanded}>
                     <template if:true={isCartSummary}>
                         <p class="delivery-message slds-col">
                             {cartSummaryParts.prefix}
-                            <strong>{cartSummaryParts.itemCount}</strong>
+                            <strong class="cart-totals">{cartSummaryParts.itemCount}</strong>
                             {cartSummaryParts.middle}
-                            <strong>{cartSummaryParts.total}</strong>
+                            <strong class="cart-totals">{cartSummaryParts.total}</strong>
                         </p>
                     </template>
                     <template if:false={isCartSummary}>

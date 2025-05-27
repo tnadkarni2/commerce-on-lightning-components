@@ -120,6 +120,10 @@ export default class OrderSummary extends LightningElement {
         return `confirmation-header slds-grid slds-grid_vertical-align-center${this.isExpanded ? ' expanded' : ''}`;
     }
 
+    get confirmationTitleClasses() {
+        return `confirmation-title${this.isCartSummary ? ' cart-summary-title' : ''}`;
+    }
+
     handleToggleExpanded() {
         this.isExpanded = !this.isExpanded;
     }

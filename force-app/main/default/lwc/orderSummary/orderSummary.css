@@ -61,12 +61,21 @@
     border-bottom: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
 }
 
+.confirmation-title.cart-summary-title {
+    font-weight: 400;
+}
+
 .delivery-message {
     font-size: 14px;
     color: var(--dxp-g-offline-3, #1c1c1c);
     margin: 0;
     font-weight: 400;
     line-height: 20px;
+}
+
+.cart-totals {
+    margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    margin-right: var(--dxp-g-spacing-xxsmall, 0.25rem);
 }
 
 /* Order Summary */
