@@ -25,6 +25,8 @@ const AUTH_MODE = {
  * - A minimize (X) button
  */
 export default class ChatHeader extends LightningElement {
+    static renderMode = 'light';
+
     /**
      * Messaging deployment configuration
      * @type {object}

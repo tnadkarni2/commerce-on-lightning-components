@@ -1,3 +1,10 @@
+.cart-summary {
+    background-color: #f7f9fa;
+    border-radius: var(--dxp-g-spacing-small, 0.75rem); /* Slightly more rounded corners */
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .cart-summary-header {
     font-size: smaller;
 }
@@ -17,10 +24,6 @@
     --ref-c-common-button-primary-color-border-hover: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color-background-active: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color-border-active: var(--dxp-g-neutral-1);
-    --ref-c-common-link-primary-color: var(--dxp-g-success-contrast-2);
-    --ref-c-common-link-primary-color-hover: var(--dxp-g-success-contrast-2);
-    --ref-c-common-link-primary-color-focus: var(--dxp-g-success-contrast-2);
-    --ref-c-common-link-primary-color-active: var(--dxp-g-success-contrast-2);
 }
 
 .button-view-cart {
@@ -34,8 +37,4 @@
     --ref-c-common-button-secondary-color-border-hover: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-secondary-color-background-active: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-secondary-color-border-active: var(--dxp-g-neutral-1);
-    --ref-c-common-link-secondary-color: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-link-secondary-color-hover: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-link-secondary-color-focus: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-link-secondary-color-active: var(--dxp-g-neutral-contrast-2);
 }

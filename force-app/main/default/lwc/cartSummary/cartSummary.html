@@ -1,15 +1,12 @@
-<template>
-    <div class="slds-grid slds-grid_vertical">
-        <div
-            class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
-            data-id="header">
-            <lightning-formatted-rich-text
-                class="cart-summary-header"
-                value={cartSummary.header}></lightning-formatted-rich-text>
-        </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+<template lwc:render-mode="light">
+    <div class="cart-summary slds-grid slds-grid_vertical">
+        <c-order-summary
+            content-type={contentType}
+            order-details={cartSummary}
+        ></c-order-summary>
+        <!-- <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
             <c-express-payment configuration={configuration} conversation-entry={conversationEntry}></c-express-payment>
-        </div>
+        </div> -->
         <template
             for:each={buttons}
             for:item="button"
@@ -18,10 +15,11 @@
                 key={button.buttonLabel}
                 class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
                 <c-common-button
+                    data-button-class={button.class}
                     class={button.class}
                     variant={button.variant}
                     width="stretch"
-                    onclick={handleClick}>
+                    onclick={handleButtonClick}>
                     {button.buttonLabel}
                 </c-common-button>
             </div>

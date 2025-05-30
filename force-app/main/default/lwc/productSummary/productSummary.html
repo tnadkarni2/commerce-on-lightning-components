@@ -1,0 +1,44 @@
+<template>
+    <div class="product-summary slds-grid">
+        <div class="item-image slds-col slds-no-flex">
+            <img
+                src={imageUrl}
+                alt={name} />
+        </div>
+        <div
+            class="item-details slds-col slds-grid slds-grid_vertical slds-p-top_x-small slds-p-left_small slds-p-bottom_x-small">
+            <div class="item-name slds-col">{name}</div>
+            <div class="item-meta-row slds-col slds-grid slds-grid_align-spread slds-grid_vertical-align-end">
+                <div class="item-meta-left slds-col">
+                    <template if:true={hasFacets}>
+                        <div class="item-variants">
+                            <template
+                                for:each={facets}
+                                for:item="facet">
+                                <div
+                                    key={facet.type}
+                                    class="facet-item">
+                                    {facet.type}
+                                    <span class="facet-value">{facet.value}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <div class="item-quantity">
+                        {i18n.quantityLabel}
+                        <span class="item-quantity-value">{quantity}</span>
+                    </div>
+                </div>
+                <div class="item-price slds-col slds-no-flex slds-text-align_right">
+                    <template if:true={hasOriginalSubtotal}>
+                        <div class="price-container">
+                            <span class="original-price">{formattedOriginalSubtotal}</span>
+                            <span class="current-price">{formattedPrice}</span>
+                        </div>
+                    </template>
+                    <template if:false={hasOriginalSubtotal}>{formattedPrice}</template>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

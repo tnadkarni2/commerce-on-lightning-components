@@ -16,7 +16,7 @@ import END_CHAT from '@salesforce/label/c.CommerceHeader_EndChat';
 import MINIMIZE from '@salesforce/label/c.CommerceHeader_Minimize';
 import MINIMIZE_ASSISTIVE from '@salesforce/label/c.CommerceHeader_MinimizeAssistiveText';
 import LOGO_ALT from '@salesforce/label/c.CommerceHeader_LogoAltText';
-import CLOSE_ASSISTIVE from '@salesforce/label/c.Shared_closeButtonAssistiveText'; // reusing Shared labels
+import CLOSE_ASSISTIVE from '@salesforce/label/c.CommerceHeader_closeButtonAssistiveText';
 
 export const Labels = {
     /** Tooltip & alt text for the menu button */
@@ -31,6 +31,6 @@ export const Labels = {
     minimizeAssistive: MINIMIZE_ASSISTIVE,
     /** Alt text for the logo image */
     logoAlt: LOGO_ALT,
-    /** Assistive text for close button (from Shared.labels) */
+    /** Assistive text for close button */
     closeAssistive: CLOSE_ASSISTIVE,
 };

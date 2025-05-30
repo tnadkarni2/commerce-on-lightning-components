@@ -9,6 +9,16 @@ import { createElement } from 'lwc';
 import ProductVariants from '../productVariants';
 import { mockProductVariants } from './constants';
 
+jest.mock(
+    'experience/styling',
+    () => ({
+        generateButtonSizeClass: jest.fn(() => 'mock-size'),
+        generateButtonStretchClass: jest.fn(() => 'mock-stretch'),
+        generateButtonStyleClass: jest.fn(() => 'mock-style'),
+        generateElementAlignmentClass: jest.fn(() => 'mock-alignment'),
+    }),
+    { virtual: true }
+);
 describe('c-product-variants', () => {
     let element;
 
@@ -28,16 +38,16 @@ describe('c-product-variants', () => {
         expect(element.productVariants).toEqual(mockProductVariants);
     });
 
-    it('should handle variant selection and dispatch event', () => {
+    it('should handle variant selection and dispatch event', async () => {
         // Create a spy for the dispatchEvent method
         const dispatchEventSpy = jest.spyOn(element, 'dispatchEvent');
 
         // Get the first variant button
-        const variantButton = element.shadowRoot.querySelector('.variant-button');
+        const variantButton = element.querySelector('c-common-button');
         const variantValue = variantButton.dataset.value;
 
         // Trigger click event
-        variantButton.click();
+        await variantButton.click();
 
         // Verify the event was dispatched with correct data
         expect(dispatchEventSpy).toHaveBeenCalledWith(
@@ -53,23 +63,27 @@ describe('c-product-variants', () => {
         expect(variantButton.classList.contains('selected')).toBe(true);
     });
 
-    it('should update selected styling when different variant is clicked', () => {
+    it('should update selected styling when different variant is clicked', async () => {
         // Get all variant buttons
-        const variantButtons = element.shadowRoot.querySelectorAll('.variant-button');
+        const variantButtons = element.querySelectorAll('c-common-button');
 
         // Click first button
         variantButtons[0].click();
+        // Wait for the component to update
+        await Promise.resolve();
         expect(variantButtons[0].classList.contains('selected')).toBe(true);
         expect(variantButtons[1].classList.contains('selected')).toBe(false);
 
         // Click second button
         variantButtons[1].click();
+        // Wait for the component to update
+        await Promise.resolve();
         expect(variantButtons[0].classList.contains('selected')).toBe(false);
         expect(variantButtons[1].classList.contains('selected')).toBe(true);
     });
 
     it('should update selectedVariant property when variant is clicked', async () => {
-        const variantButton = element.shadowRoot.querySelector('.variant-button');
+        const variantButton = element.querySelector('.variant-button');
         const variantValue = variantButton['data-value'];
 
         variantButton.click();

@@ -17,6 +17,7 @@ const CONTENT_TYPES = Object.freeze({
     PRODUCT_VARIANTS: 'variant',
     PRODUCT_DETAILS: 'productDetails',
     CART_SUMMARY: 'cartSummary',
+    ORDER_CONFIRMATION: 'orderConfirmation',
 });
 
 /**
@@ -103,7 +104,7 @@ export default class DynamicContentRenderer extends LightningElement {
     cartSummary = {};
 
     /** @type {Array<object>} */
-    orderData = [];
+    orderDetails = [];
 
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
@@ -129,12 +130,19 @@ export default class DynamicContentRenderer extends LightningElement {
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
 
             if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
-                this.parsedText = JSON.parse(this.staticText.text);
+                try {
+                    this.parsedText = JSON.parse(this.staticText.text);
+                    this.contentType = this.parsedText?.contentType || '';
+                    if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
+                        this.parsedText = this.staticText?.text;
+                    }
+                } catch (error) {
+                    console.error('Failed to parse staticText:', error);
+                    this.parsedText = this.staticText?.text;
+                }
             } else {
                 this.parsedText = this.staticText?.text;
             }
-
-            this.contentType = this.parsedText?.contentType || '';
 
             if (this.isProductRecommendations && this.parsedText?.productsDetails) {
                 this.productData = this.parsedText.productsDetails.products;
@@ -158,8 +166,8 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.cartSummary = this.parsedText.details;
             }
 
-            if (this.isOrderConfirmation) {
-                this.orderData = this.parsedText;
+            if (this.isOrderConfirmation && this.parsedText?.details) {
+                this.orderDetails = this.parsedText.details;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -228,7 +236,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'orderConfirmation'; otherwise, false.
      */
     get isOrderConfirmation() {
-        return this.contentType === 'orderConfirmation';
+        return this.contentType === CONTENT_TYPES.ORDER_CONFIRMATION;
     }
 
     /**
@@ -258,6 +266,17 @@ export default class DynamicContentRenderer extends LightningElement {
         const categoryName = event?.detail;
         if (categoryName) {
             this.configuration.util.sendTextMessage(`Show more ${categoryName}`);
+        }
+    }
+
+    /**
+     * Handles the "Show Product" button click by sending a predefined text message.
+     * @param {CustomEvent} event - Event containing the product name.
+     */
+    handleShowProduct(event) {
+        const productName = event?.detail;
+        if (productName) {
+            this.configuration.util.sendTextMessage(`Show ${productName}`);
         }
     }
 

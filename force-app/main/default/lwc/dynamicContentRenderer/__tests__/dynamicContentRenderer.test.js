@@ -1,5 +1,23 @@
+/*
+ * Copyright (c) 2025, salesforce.com, inc.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ * For full license text, see the LICENSE file in the repo
+ * root or https://opensource.org/licenses/apache-2-0/
+ */
 import { createElement } from 'lwc';
 import DynamicContentRenderer from 'c/dynamicContentRenderer';
+
+jest.mock(
+    'experience/styling',
+    () => ({
+        generateButtonSizeClass: jest.fn(() => 'mock-size'),
+        generateButtonStretchClass: jest.fn(() => 'mock-stretch'),
+        generateButtonStyleClass: jest.fn(() => 'mock-style'),
+        generateElementAlignmentClass: jest.fn(() => 'mock-alignment'),
+    }),
+    { virtual: true }
+);
 
 describe('c-dynamic-content-renderer', () => {
     let element;
@@ -8,17 +26,17 @@ describe('c-dynamic-content-renderer', () => {
     beforeEach(async () => {
         mockConfiguration = {
             util: {
-                sendTextMessage: jest.fn()
-            }
+                sendTextMessage: jest.fn(),
+            },
         };
 
         element = createElement('c-dynamic-content-renderer', {
-            is: DynamicContentRenderer
+            is: DynamicContentRenderer,
         });
         element.configuration = mockConfiguration;
-        element.conversationEntry = { 
-            sender: { role: 'EndUser' }, 
-            entryPayload: '' 
+        element.conversationEntry = {
+            sender: { role: 'EndUser' },
+            entryPayload: '',
         };
         document.body.appendChild(element);
     });
@@ -34,10 +52,10 @@ describe('c-dynamic-content-renderer', () => {
             entryPayload: JSON.stringify({
                 abstractMessage: {
                     staticContent: {
-                        text: 'Hello, this is a test message'
-                    }
-                }
-            })
+                        text: 'Hello, this is a test message',
+                    },
+                },
+            }),
         };
 
         element.conversationEntry = conversationEntry;
@@ -54,17 +72,17 @@ describe('c-dynamic-content-renderer', () => {
             productsDetails: {
                 products: [
                     { name: 'Product 1', price: 100 },
-                    { name: 'Product 2', price: 200 }
+                    { name: 'Product 2', price: 200 },
                 ],
-                description: 'Recommended products'
+                description: 'Recommended products',
             },
             categoryDetails: {
                 categories: [
                     { id: '1', name: 'Category 1' },
-                    { id: '2', name: 'Category 2' }
+                    { id: '2', name: 'Category 2' },
                 ],
-                description: 'Available categories'
-            }
+                description: 'Available categories',
+            },
         };
 
         const conversationEntry = {
@@ -72,10 +90,10 @@ describe('c-dynamic-content-renderer', () => {
             entryPayload: JSON.stringify({
                 abstractMessage: {
                     staticContent: {
-                        text: JSON.stringify(productRecommendationsPayload)
-                    }
-                }
-            })
+                        text: JSON.stringify(productRecommendationsPayload),
+                    },
+                },
+            }),
         };
 
         element.conversationEntry = conversationEntry;
@@ -83,8 +101,12 @@ describe('c-dynamic-content-renderer', () => {
 
         const productRecommendationsElement = element.querySelector('c-product-search-recommendations');
         expect(productRecommendationsElement).toBeTruthy();
-        expect(productRecommendationsElement.productData).toEqual(productRecommendationsPayload.productsDetails.products);
-        expect(productRecommendationsElement.categoryData).toEqual(productRecommendationsPayload.categoryDetails.categories);
+        expect(productRecommendationsElement.productData).toEqual(
+            productRecommendationsPayload.productsDetails.products
+        );
+        expect(productRecommendationsElement.categoryData).toEqual(
+            productRecommendationsPayload.categoryDetails.categories
+        );
     });
 
     it('handles addtocart event correctly', async () => {
@@ -92,8 +114,8 @@ describe('c-dynamic-content-renderer', () => {
             contentType: 'productRecommendations',
             productsDetails: {
                 products: [{ id: '1', name: 'Test Product', price: 100 }],
-                description: 'Test products'
-            }
+                description: 'Test products',
+            },
         };
 
         element.conversationEntry = {
@@ -101,16 +123,16 @@ describe('c-dynamic-content-renderer', () => {
             entryPayload: JSON.stringify({
                 abstractMessage: {
                     staticContent: {
-                        text: JSON.stringify(productRecommendationsPayload)
-                    }
-                }
-            })
+                        text: JSON.stringify(productRecommendationsPayload),
+                    },
+                },
+            }),
         };
         await Promise.resolve();
 
         const productRecommendationsElement = element.querySelector('c-product-search-recommendations');
         const event = new CustomEvent('addtocart', {
-            detail: { product: { name: 'Test Product' } }
+            detail: 'Test Product',
         });
 
         productRecommendationsElement.dispatchEvent(event);
@@ -124,8 +146,8 @@ describe('c-dynamic-content-renderer', () => {
             contentType: 'productRecommendations',
             categoryDetails: {
                 categories: [{ id: '1', name: 'Electronics' }],
-                description: 'Test categories'
-            }
+                description: 'Test categories',
+            },
         };
 
         element.conversationEntry = {
@@ -133,16 +155,16 @@ describe('c-dynamic-content-renderer', () => {
             entryPayload: JSON.stringify({
                 abstractMessage: {
                     staticContent: {
-                        text: JSON.stringify(productRecommendationsPayload)
-                    }
-                }
-            })
+                        text: JSON.stringify(productRecommendationsPayload),
+                    },
+                },
+            }),
         };
         await Promise.resolve();
 
         const productRecommendationsElement = element.querySelector('c-product-search-recommendations');
         const event = new CustomEvent('selectcategory', {
-            detail: 'Electronics'
+            detail: 'Electronics',
         });
 
         productRecommendationsElement.dispatchEvent(event);
@@ -151,36 +173,64 @@ describe('c-dynamic-content-renderer', () => {
         expect(mockConfiguration.util.sendTextMessage).toHaveBeenCalledWith('Show more Electronics');
     });
 
-    it('generates correct message bubble classname for supported sender types', async () => {
-        const testCases = [
-            { role: 'EndUser', expected: 'embedded-messaging-message-content EndUser' },
-            { role: 'Agent', expected: 'embedded-messaging-message-content Agent' },
-            { role: 'Chatbot', expected: 'embedded-messaging-message-content Chatbot' }
-        ];
+    it('handles showproduct event correctly', async () => {
+        const productRecommendationsPayload = {
+            contentType: 'productRecommendations',
+            productsDetails: {
+                products: [{ id: '1', name: 'Test Product', price: 100 }],
+                description: 'Test products',
+            },
+        };
 
-        for (const testCase of testCases) {
-            element.conversationEntry = { 
-                sender: { role: testCase.role },
-                entryPayload: ''
-            };
-            await Promise.resolve();
-            const div = element.querySelector('div');
-            expect(div.className).toContain(testCase.expected);
-        }
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(productRecommendationsPayload),
+                    },
+                },
+            }),
+        };
+        await Promise.resolve();
+
+        const productRecommendationsElement = element.querySelector('c-product-search-recommendations');
+        const event = new CustomEvent('showproduct', {
+            detail: 'Test Product',
+        });
+
+        productRecommendationsElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockConfiguration.util.sendTextMessage).toHaveBeenCalledWith('Show Test Product');
+    });
+
+    it.each([
+        { role: 'EndUser', expected: 'embedded-messaging-message-content EndUser' },
+        { role: 'Agent', expected: 'embedded-messaging-message-content Agent' },
+        { role: 'Chatbot', expected: 'embedded-messaging-message-content Chatbot' },
+    ])('generates correct message bubble classname for sender type: $role', async ({ role, expected }) => {
+        element.conversationEntry = {
+            sender: { role },
+            entryPayload: '',
+        };
+        await Promise.resolve();
+        const div = element.querySelector('div');
+        expect(div.className).toContain(expected);
     });
 
     it('processes JSON payload correctly', async () => {
         const jsonPayload = {
             abstractMessage: {
                 staticContent: {
-                    text: 'Test message'
-                }
-            }
+                    text: 'Test message',
+                },
+            },
         };
 
         element.conversationEntry = {
             sender: { role: 'Agent' },
-            entryPayload: JSON.stringify(jsonPayload)
+            entryPayload: JSON.stringify(jsonPayload),
         };
         await Promise.resolve();
 
@@ -188,10 +238,36 @@ describe('c-dynamic-content-renderer', () => {
         expect(richTextElement.value).toBe('Test message');
     });
 
+    it('processes JSON payload with contentType not supported correctly', async () => {
+        const unsupportedContentTypePayload = {
+            contentType: 'unsupported',
+            details: {
+                message: 'Unsupported Content Type',
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(unsupportedContentTypePayload),
+                    },
+                },
+            }),
+        };
+        await Promise.resolve();
+
+        const richTextElement = element.querySelector('lightning-formatted-rich-text');
+        expect(richTextElement.value).toBe(
+            '{"contentType":"unsupported","details":{"message":"Unsupported Content Type"}}'
+        );
+    });
+
     it('handles malformed JSON gracefully', async () => {
         element.conversationEntry = {
             sender: { role: 'Agent' },
-            entryPayload: 'Invalid JSON {'
+            entryPayload: 'Invalid JSON {',
         };
         await Promise.resolve();
 

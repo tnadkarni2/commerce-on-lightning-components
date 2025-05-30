@@ -1,0 +1,65 @@
+<template>
+    <div class="order-summary">
+        <!-- Header -->
+        <div class={headerClasses}>
+            <div class="header-content slds-col">
+                <p class={confirmationTitleClasses}>{confirmationTitle}</p>
+                <div
+                    class="clickable-row slds-grid slds-grid_align-spread"
+                    onclick={handleToggleExpanded}>
+                    <template if:true={isCartSummary}>
+                        <p class="delivery-message slds-col">
+                            {cartSummaryParts.prefix}
+                            <strong class="cart-totals">{cartSummaryParts.itemCount}</strong>
+                            {cartSummaryParts.middle}
+                            <strong class="cart-totals">{cartSummaryParts.total}</strong>
+                        </p>
+                    </template>
+                    <template if:false={isCartSummary}>
+                        <p class="delivery-message slds-col">{summaryMessage}</p>
+                    </template>
+                    <div class="caret-container slds-col slds-no-flex">
+                        <lightning-icon
+                            icon-name={caretIconName}
+                            size="x-small"
+                            class="caret-icon"></lightning-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expandable Content -->
+        <template if:true={isExpanded}>
+            <!-- Items -->
+            <div class="order-items">
+                <template
+                    for:each={items}
+                    for:item="item">
+                    <c-product-summary
+                        key={item.name}
+                        item={item}></c-product-summary>
+                </template>
+            </div>
+
+            <!-- Summary -->
+            <div class="order-totals">
+                <div class="summary-row slds-grid slds-grid_align-spread">
+                    <span class="summary-label slds-col">{i18n.subtotalLabel}</span>
+                    <span class="summary-value slds-col slds-no-flex slds-text-align_right">{subtotal}</span>
+                </div>
+                <div class="summary-row slds-grid slds-grid_align-spread">
+                    <span class="summary-label slds-col">{i18n.shippingLabel}</span>
+                    <span class="summary-value slds-col slds-no-flex slds-text-align_right">{shipping}</span>
+                </div>
+                <div class="summary-row slds-grid slds-grid_align-spread">
+                    <span class="summary-label slds-col">{i18n.taxesLabel}</span>
+                    <span class="summary-value slds-col slds-no-flex slds-text-align_right">{taxes}</span>
+                </div>
+                <div class="summary-row total slds-grid slds-grid_align-spread">
+                    <span class="slds-col">{i18n.totalLabel}</span>
+                    <span class="slds-col slds-no-flex slds-text-align_right">{total}</span>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
