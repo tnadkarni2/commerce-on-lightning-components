@@ -41,68 +41,18 @@ const BUTTON_LABELS = {
 export default class CartSummary extends LightningElement {
     static renderMode = 'light';
 
+    /**
+     * @description Content type from the agent response
+     * @type {string}
+     */
+
     @api contentType = 'cartSummary';
 
     /**
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
      */
-    @api cartSummary = {
-        orderId: '00000703',
-        currencyCode: 'USD',
-        summaryInfo: 'Done! Re-nylon and suede sneakers in beige & brown, size 10 was added to the cart.',
-        items: [
-            {
-                name: 'Apple iPod Classic',
-                quantity: 1,
-                itemSubtotal: 199.0,
-                imageUrl:
-                    'https://zyom-004.unified.demandware.net/on/demandware.static/-/Sites-electronics-m-catalog/default/dwe344e0c6/images/large/ipod-classic-black.jpg',
-                facets: [
-                    { type: 'Size', value: '120 GB' },
-                    { type: 'Color', value: 'Black' },
-                ],
-            },
-            {
-                name: 'Apple iPod Classic',
-                quantity: 1,
-                itemSubtotal: 219.99,
-                imageUrl:
-                    'https://zyom-004.unified.demandware.net/on/demandware.static/-/Sites-electronics-m-catalog/default/dw9c8160b1/images/large/ipod-classic-silver.jpg',
-                facets: [
-                    { type: 'Size', value: '120 GB' },
-                    { type: 'Color', value: 'Silver' },
-                ],
-            },
-            {
-                name: "Men's Leather Luggage Fisherman Bag",
-                quantity: 1,
-                itemSubtotal: 162.0,
-                imageUrl:
-                    'https://zyom-004.unified.demandware.net/on/demandware.static/-/Sites-apparel-m-catalog/default/dw684e0304/images/large/M1355_001.jpg',
-                facets: [
-                    { type: 'Size', value: '12' },
-                    { type: 'Color', value: 'Black' },
-                ],
-            },
-            {
-                name: 'Basic Leg Trousers',
-                quantity: 1,
-                itemSubtotal: 195.0,
-                imageUrl:
-                    'https://zyom-004.unified.demandware.net/on/demandware.static/-/Sites-apparel-m-catalog/default/dwc37a8ae6/images/large/90011212_B9W_0.jpg',
-                facets: [
-                    { type: 'Size', value: '34' },
-                    { type: 'Color', value: 'Silver' },
-                ],
-            },
-        ],
-        orderSubtotal: 775.99,
-        shippingCost: 15.99,
-        taxes: 39.6,
-        orderTotal: 831.58,
-        buttons: [],
-    };
+    @api cartSummary = { buttons: [] };
 
     /**
      * @description Handles button click events
@@ -126,12 +76,14 @@ export default class CartSummary extends LightningElement {
      * @returns {Array} Array of button objects with class and variant properties
      */
     get buttons() {
-        return [
-            {
-                class: 'button-checkout',
-                buttonLabel: 'Checkout',
-                variant: 'secondary',
-            },
-        ];
+        if (!Array.isArray(this.cartSummary?.buttons)) {
+            return [];
+        }
+
+        return this.cartSummary.buttons.map((button) => ({
+            ...button,
+            class: button.buttonLabel === BUTTON_LABELS.CHECKOUT ? BUTTON_CLASSES.CHECKOUT : BUTTON_CLASSES.VIEW_CART,
+            variant: button.buttonLabel === BUTTON_LABELS.CHECKOUT ? 'primary' : 'secondary',
+        }));
     }
 }
