@@ -153,7 +153,7 @@ describe('c-product-summary-component', () => {
             name: 'Discounted Product',
             quantity: 1,
             formattedPrice: '$15.99',
-            originalSubtotal: 19.99,
+            standardPrice: 19.99,
             itemSubtotal: 15.99,
             currencyCode: 'USD',
         };
@@ -172,12 +172,12 @@ describe('c-product-summary-component', () => {
             name: 'Same Price Product',
             quantity: 1,
             formattedPrice: '$15.99',
-            originalSubtotal: 15.99,
+            standardPrice: 15.99,
             itemSubtotal: 15.99,
             currencyCode: 'USD',
         };
 
-        it('displays strikethrough price when originalSubtotal is different from itemSubtotal', async () => {
+        it('displays strikethrough price when standardPrice is different from itemSubtotal', async () => {
             const element = await setupComponent(mockItemWithOriginalPrice);
 
             // Check that price container exists
@@ -199,7 +199,7 @@ describe('c-product-summary-component', () => {
             expect(itemPrice.textContent).not.toBe('$15.99'); // Should contain both prices
         });
 
-        it('displays only current price when no originalSubtotal is provided', async () => {
+        it('displays only current price when no standardPrice is provided', async () => {
             const element = await setupComponent(mockItemWithoutOriginalPrice);
 
             // Check that price container does not exist
@@ -218,7 +218,7 @@ describe('c-product-summary-component', () => {
             expect(itemPrice.textContent).toBe('$15.99');
         });
 
-        it('displays only current price when originalSubtotal equals itemSubtotal', async () => {
+        it('displays only current price when standardPrice equals itemSubtotal', async () => {
             const element = await setupComponent(mockItemWithSamePrices);
 
             // Check that price container does not exist (no discount)
@@ -262,10 +262,10 @@ describe('c-product-summary-component', () => {
             expect(originalPrice.textContent).toBe('$19.99');
         });
 
-        it('handles zero originalSubtotal correctly', async () => {
+        it('handles zero standardPrice correctly', async () => {
             const itemWithZeroOriginal = {
                 ...mockItemWithOriginalPrice,
-                originalSubtotal: 0,
+                standardPrice: 0,
                 itemSubtotal: 15.99,
             };
             const element = await setupComponent(itemWithZeroOriginal);
@@ -279,10 +279,10 @@ describe('c-product-summary-component', () => {
             expect(originalPrice.textContent).toBe('$0.00');
         });
 
-        it('handles null originalSubtotal correctly', async () => {
+        it('handles null standardPrice correctly', async () => {
             const itemWithNullOriginal = {
                 ...mockItemWithOriginalPrice,
-                originalSubtotal: null,
+                standardPrice: null,
             };
             const element = await setupComponent(itemWithNullOriginal);
 

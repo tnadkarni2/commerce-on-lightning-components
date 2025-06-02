@@ -36,25 +36,25 @@ export default class ProductSummaryComponent extends LightningElement {
         return this.item?.formattedPrice;
     }
 
-    get originalSubtotal() {
-        return this.item?.originalSubtotal;
+    get standardPrice() {
+        return this.item?.standardPrice;
     }
 
-    get hasOriginalSubtotal() {
+    get hasStandardPrice() {
         return (
-            this.originalSubtotal !== null &&
-            this.originalSubtotal !== undefined &&
-            this.originalSubtotal !== this.item?.itemSubtotal
+            this.standardPrice !== null &&
+            this.standardPrice !== undefined &&
+            this.standardPrice !== this.item?.itemSubtotal
         );
     }
 
-    get formattedOriginalSubtotal() {
-        if (!this.hasOriginalSubtotal) return null;
+    get formattedStandardPrice() {
+        if (!this.hasStandardPrice) return null;
 
         const currencyCode = this.item?.currencyCode || 'USD';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: currencyCode,
-        }).format(this.originalSubtotal);
+        }).format(this.standardPrice);
     }
 }
