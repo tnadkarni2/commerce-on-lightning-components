@@ -9,10 +9,9 @@
 .order-summary {
     background-color: #f7f9fa;
     border-radius: var(--dxp-g-spacing-small, 0.75rem); /* Slightly more rounded corners */
-    padding: var(--dxp-g-spacing-large, 1rem) var(--dxp-g-spacing-large, 1rem) var(--dxp-g-spacing-small, 0.75rem);
+    padding: var(--dxp-g-spacing-small, 0.75rem) var(--dxp-g-spacing-large, 1.5rem) 0rem;
     width: 100%;
     box-sizing: border-box;
-    box-shadow: 0 var(--dxp-g-spacing-xxsmall, 0.25rem) var(--dxp-g-spacing-small, 0.75rem) rgba(0, 0, 0, 0.08); /* Subtle shadow */
 }
 
 /* Header */
@@ -80,7 +79,7 @@
 
 /* Order Summary */
 .order-totals {
-    margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem); /* Keep some margin below summary */
+    margin-bottom: var(--dxp-g-spacing-small, 0.75rem);
 }
 
 .summary-row {
