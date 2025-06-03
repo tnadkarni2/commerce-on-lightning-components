@@ -13,6 +13,8 @@ export default class ProductDetails extends LightningElement {
 
     @api product;
 
+    quantity = 1;
+
     i18n = { addToCartAssistiveText };
 
     get productImageLinks() {
@@ -60,5 +62,23 @@ export default class ProductDetails extends LightningElement {
                 detail: this.product.title,
             })
         );
+    }
+
+    get quantityAssistiveText() {
+        return 'Quantity';
+    }
+
+    increment() {
+        this.quantity++;
+    }
+
+    decrement() {
+        if (this.quantity > 1) {
+            this.quantity--;
+        }
+    }
+
+    get isDecrementDisabled() {
+        return this.quantity <= 1;
     }
 }

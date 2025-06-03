@@ -91,7 +91,7 @@ describe('c-product-details positive cases', () => {
         const handler = jest.fn();
         element.addEventListener('addtocart', handler);
 
-        const button = element.querySelector('button');
+        const button = element.querySelector('.button-checkout');
         button.click();
 
         expect(handler).toHaveBeenCalled();
@@ -124,5 +124,57 @@ describe('c-product-details negative cases', () => {
     it('handles product with no images', () => {
         const images = element.querySelectorAll('lightning-carousel-image');
         expect(images.length).toBe(0);
+    });
+});
+
+describe('c-product-details quantity buttons', () => {
+    let element;
+
+    beforeEach(() => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        element.product = mockProduct;
+        document.body.appendChild(element);
+    });
+
+    afterEach(() => {
+        document.body.removeChild(element);
+    });
+
+    it('should increment and decrement quantity when increment/decrement is called', async () => {
+        // Increment - Quantity should be incremented to 2
+        let incrementButton = element.querySelector('.quantity-increment-button');
+        incrementButton.click();
+        await Promise.resolve();
+        let incQuantityValue = element.querySelector('.quantity-value');
+        expect(incQuantityValue.textContent).toBe('2');
+
+        // Decrement - Quantity should be decremented to 1
+        let decrementButton = element.querySelector('.quantity-decrement-button');
+        decrementButton.click();
+        await Promise.resolve();
+        let decQuantityValue = element.querySelector('.quantity-value');
+        expect(decQuantityValue.textContent).toBe('1');
+
+        // Decrement again - Quantity should remain at 1
+        decrementButton = element.querySelector('.quantity-decrement-button');
+        decrementButton.click();
+        await Promise.resolve();
+        let decQuantityValueAgain = element.querySelector('.quantity-value');
+        expect(decQuantityValueAgain.textContent).toBe('1');
+
+        // Decrement button should be disabled when quantity is 1
+        decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(true);
+
+        // Decrement button should be enabled when quantity is > 1
+        incrementButton = element.querySelector('.quantity-increment-button');
+        incrementButton.click();
+        await Promise.resolve();
+        incQuantityValue = element.querySelector('.quantity-value');
+        expect(incQuantityValue.textContent).toBe('2');
+        decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(false);
     });
 });
