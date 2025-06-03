@@ -127,7 +127,6 @@ export default class DynamicContentRenderer extends LightningElement {
 
             if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
                 try {
-                    //const cleanedUpText = this.staticText.text.replace(/\\\[/g, "[").replace(/\\\]/g, "]").replace(/\\\_/g, "_");
                     this.parsedText = JSON.parse(this.staticText.text);
                     this.contentType = this.parsedText?.contentType || '';
                     if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
