@@ -126,38 +126,57 @@ describe('c-product-details quantity buttons', () => {
         document.body.removeChild(element);
     });
 
-    it('should initialize with quantity 1 and disable decrement button', () => {
+    it('should initialize with quantity 1, decrement button disabled and increment button enabled', () => {
         const quantityValue = element.querySelector('.quantity-value');
         expect(quantityValue.textContent).toBe('1');
         const decrementButton = element.querySelector('.quantity-decrement-button');
         expect(decrementButton.disabled).toBe(true);
+        const incrementButton = element.querySelector('.quantity-increment-button');
+        expect(incrementButton.disabled).toBe(false);
     });
 
-    it('should increment quantity when increment button is clicked', async () => {
-        const incrementButton = element.querySelector('.quantity-increment-button');
+    it('should increment quantity, enable decrement button and enable increment button when quantity is 1 and increment button is clicked', async () => {
+        element.quantity = 1;
+        let incrementButton = element.querySelector('.quantity-increment-button');
         incrementButton.click();
         await Promise.resolve();
         const quantityValue = element.querySelector('.quantity-value');
         expect(quantityValue.textContent).toBe('2');
+        const decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(false);
+        incrementButton = element.querySelector('.quantity-increment-button');
+        expect(incrementButton.disabled).toBe(false);
     });
 
-    it('should decrement quantity when decrement button is clicked', async () => {
-        const incrementButton = element.querySelector('.quantity-increment-button');
-        incrementButton.click();
+    it('should decrement quantity, enable increment button and disable decrement button when quantity is 2 and decrement button is clicked', async () => {
+        element.quantity = 2;
+        let decrementButton = element.querySelector('.quantity-decrement-button');
+        decrementButton.click();
         await Promise.resolve();
+        const quantityValue = element.querySelector('.quantity-value');
+        expect(quantityValue.textContent).toBe('1');
+        const incrementButton = element.querySelector('.quantity-increment-button');
+        expect(incrementButton.disabled).toBe(false);
+        decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(true);
+    });
+
+    it('should not allow decrement below 1 and disable the button', async () => {
         const decrementButton = element.querySelector('.quantity-decrement-button');
         decrementButton.click();
         await Promise.resolve();
         const quantityValue = element.querySelector('.quantity-value');
         expect(quantityValue.textContent).toBe('1');
+        expect(decrementButton.disabled).toBe(true);
     });
 
-    it('should not allow decrement below 1 and disable the button', async () => {
-        const decrementButton = element.querySelector('.quantity-decrement-button');
-        decrementButton.click(); // Already at 1
+    it('should not allow increment above max quantity and disable the increment button', async () => {
+        element.quantity = 100000;
+        let incrementButton = element.querySelector('.quantity-increment-button');
+        incrementButton.click();
         await Promise.resolve();
         const quantityValue = element.querySelector('.quantity-value');
-        expect(quantityValue.textContent).toBe('1');
-        expect(decrementButton.disabled).toBe(true);
+        expect(quantityValue.textContent).toBe('100000');
+        expect(incrementButton.disabled).toBe(true);
     });
 });
