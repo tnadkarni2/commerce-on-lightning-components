@@ -4,6 +4,7 @@ ul:not(.browser-default) li {
 
 .product-title {
     font-size: small;
+    font-weight: bold;
 }
 
 .product-description {
@@ -15,7 +16,8 @@ ul:not(.browser-default) li {
 }
 
 .product-price {
-    font-size: large;
+    font-size: medium;
+    font-weight: bold;
 }
 
 .button-checkout {
