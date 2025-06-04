@@ -59,4 +59,41 @@ ul:not(.browser-default) li {
     font-size: small;
     font-weight: bold;
     display: inline-block;
+
+/* VARIANTS */
+.variants-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dxp-g-spacing-xsmall, 0.5rem);
+}
+
+.variant-options {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.variant-button {
+    background: var(--dxp-g-root, #fff);
+    border: 0.08rem solid var(--dxp-g-neutral-1, #e2e2e2);
+    border-radius: var(--dxp-s-button-radius-border, 1rem);
+    width: auto;
+    height: 2rem;
+    cursor: pointer;
+    transition: var(--dxp-c-button-neutral-transition, all 0.2s ease);
+    padding: var(--dxp-g-spacing-small, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
+    color: var(--dxp-g-default, black);
+    margin: var(--dxp-g-spacing-xxsmall, 0.25rem);
+}
+
+.variant-button:hover {
+    border-color: var(--dxp-g-neutral-3, #666);
+}
+
+.variant-button.selected {
+    background: var(--dxp-g-neutral-contrast-3, #f3f3f3);
+    border-color: var(--dxp-g-brand-3, #333333);
+}
+
+.disabled {
+    cursor: not-allowed;
 }

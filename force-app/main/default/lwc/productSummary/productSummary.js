@@ -1,0 +1,96 @@
+/*
+ * Copyright (c) 2025, salesforce.com, inc.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ * For full license text, see the LICENSE file in the repo
+ * root or https://opensource.org/licenses/apache-2-0/
+ */
+import { LightningElement, api } from 'lwc';
+import { quantityLabel } from './labels';
+
+export default class ProductSummaryComponent extends LightningElement {
+    i18n = { quantityLabel };
+    @api item;
+
+    /**
+     * Gets the product image URL
+     * @returns {string} URL of the product image
+     */
+    get imageUrl() {
+        return this.item?.imageUrl;
+    }
+
+    /**
+     * Gets the product name
+     * @returns {string} Name of the product
+     */
+    get name() {
+        return this.item?.name;
+    }
+
+    /**
+     * Gets the product facets (attributes/characteristics)
+     * @returns {Array} Array of product facets or empty array
+     */
+    get facets() {
+        return this.item?.facets || [];
+    }
+
+    /**
+     * Determines if the product has facets
+     * @returns {boolean} True if product has facets array with items
+     */
+    get hasFacets() {
+        return Array.isArray(this.item?.facets) && this.item.facets.length > 0;
+    }
+
+    /**
+     * Gets the product quantity
+     * @returns {number} Quantity of the product
+     */
+    get quantity() {
+        return this.item?.quantity;
+    }
+
+    /**
+     * Gets the formatted price of the product
+     * @returns {string} Pre-formatted price string
+     */
+    get formattedPrice() {
+        return this.item?.formattedPrice;
+    }
+
+    /**
+     * Gets the standard price of the product
+     * @returns {number} Standard price amount
+     */
+    get standardPrice() {
+        return this.item?.standardPrice;
+    }
+
+    /**
+     * Determines if the product has a valid standard price different from current price
+     * @returns {boolean} True if standard price exists and differs from item subtotal
+     */
+    get hasStandardPrice() {
+        return (
+            this.standardPrice !== null &&
+            this.standardPrice !== undefined &&
+            this.standardPrice !== this.item?.itemSubtotal
+        );
+    }
+
+    /**
+     * Gets the formatted standard price for display
+     * @returns {string | null} Formatted standard price string or null if not applicable
+     */
+    get formattedStandardPrice() {
+        if (!this.hasStandardPrice) return null;
+
+        const currencyCode = this.item?.currencyCode || 'USD';
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: currencyCode,
+        }).format(this.standardPrice);
+    }
+}
