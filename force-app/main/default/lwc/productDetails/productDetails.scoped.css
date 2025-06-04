@@ -59,6 +59,7 @@ ul:not(.browser-default) li {
     font-size: small;
     font-weight: bold;
     display: inline-block;
+}
 
 /* VARIANTS */
 .variants-list {
