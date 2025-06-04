@@ -6,7 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
-import { addToCartAssistiveText } from './labels';
+import { addToCartAssistiveText, quantityLabelAssistiveText } from './labels';
 
 export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
@@ -15,7 +15,7 @@ export default class ProductDetails extends LightningElement {
 
     @api maxQuantity = 100000;
 
-    i18n = { addToCartAssistiveText };
+    i18n = { addToCartAssistiveText, quantityLabelAssistiveText };
 
     selectedVariants = {};
 
@@ -149,10 +149,6 @@ export default class ProductDetails extends LightningElement {
                 detail: this.product.name,
             })
         );
-    }
-
-    get quantityAssistiveText() {
-        return 'Quantity';
     }
 
     _quantity = 1;

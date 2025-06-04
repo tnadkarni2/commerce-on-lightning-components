@@ -15,10 +15,10 @@
         <shortDescription>Product_addToCartAssistiveText</shortDescription>
     </labels>
     <labels>
-        <fullName>Product_quantityLabel</fullName>
-        <value>Qty</value>
+        <fullName>Product_quantityLabelAssistiveText</fullName>
+        <value>Quantity</value>
         <language>en_US</language>
         <protected>false</protected>
-        <shortDescription>Product_quantityLabel</shortDescription>
+        <shortDescription>Product_quantityLabelAssistiveText</shortDescription>
     </labels>
 </CustomLabels>
