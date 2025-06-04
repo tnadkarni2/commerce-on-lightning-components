@@ -6,4 +6,5 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import addToCartAssistiveText from '@salesforce/label/c.Product_addToCartAssistiveText';
-export { addToCartAssistiveText };
+import quantityLabelAssistiveText from '@salesforce/label/c.Product_quantityLabelAssistiveText';
+export { addToCartAssistiveText, quantityLabelAssistiveText };
