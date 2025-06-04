@@ -49,3 +49,14 @@ ul:not(.browser-default) li {
     --ref-c-common-button-secondary-color-border-active: var(--dxp-g-neutral-1);
     display: inline-block;
 }
+
+.quantity-title {
+    font-size: small;
+    display: inline-block;
+}
+
+.quantity-value {
+    font-size: small;
+    font-weight: bold;
+    display: inline-block;
+}

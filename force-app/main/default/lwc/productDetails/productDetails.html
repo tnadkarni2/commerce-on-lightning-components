@@ -50,11 +50,13 @@
             </strong>
         </div>
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
-            <div class="product-title slds-p-bottom_xx-small">
-                {quantityAssistiveText}
-                <b class="quantity-value">{quantity}</b>
-            </div>
+            <div class="quantity-title slds-p-right_x-small">{quantityAssistiveText}</div>
+            <div class="quantity-value">{quantity}</div>
+        </div>
+        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
             <c-common-button
+                title="Decrease quantity"
+                aria-label="Decrease quantity"
                 variant="secondary"
                 disabled={isDecrementDisabled}
                 class="quantity-decrement-button slds-p-right_xx-small"
@@ -62,6 +64,8 @@
                 -
             </c-common-button>
             <c-common-button
+                title="Increase quantity"
+                aria-label="Increase quantity"
                 variant="secondary"
                 class="quantity-increment-button"
                 onclick={increment}>
