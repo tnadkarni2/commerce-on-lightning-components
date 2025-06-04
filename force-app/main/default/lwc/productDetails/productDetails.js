@@ -13,8 +13,6 @@ export default class ProductDetails extends LightningElement {
 
     @api product;
 
-    @api quantity = 1;
-
     @api maxQuantity = 100000;
 
     i18n = { addToCartAssistiveText };
@@ -157,23 +155,33 @@ export default class ProductDetails extends LightningElement {
         return 'Quantity';
     }
 
+    _quantity = 1;
+
+    @api
+    get quantity() {
+        return this._quantity;
+    }
+    set quantity(value) {
+        this._quantity = Number(value) || 1;
+    }
+
     increment() {
-        if (this.quantity < this.maxQuantity) {
-            this.quantity++;
+        if (this._quantity < this.maxQuantity) {
+            this._quantity++;
         }
     }
 
     decrement() {
-        if (this.quantity > 1) {
-            this.quantity--;
+        if (this._quantity > 1) {
+            this._quantity--;
         }
     }
 
     get isIncrementDisabled() {
-        return this.quantity >= this.maxQuantity;
+        return this._quantity >= this.maxQuantity;
     }
 
     get isDecrementDisabled() {
-        return this.quantity <= 1;
+        return this._quantity <= 1;
     }
 }
