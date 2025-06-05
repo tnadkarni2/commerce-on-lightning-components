@@ -8,10 +8,22 @@
 import { api, LightningElement } from 'lwc';
 import { addToCartAssistiveText, quantityLabelAssistiveText } from './labels';
 
+// Constants
+const SWATCH_IMAGE_URL_PATTERN =
+    'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.{value}.CP.jpg';
 export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
 
-    @api product;
+    _productData;
+
+    @api
+    get product() {
+        return this._productData;
+    }
+
+    set product(value) {
+        this._productData = value;
+    }
 
     @api maxQuantity = 100000;
 
@@ -19,17 +31,25 @@ export default class ProductDetails extends LightningElement {
 
     selectedVariants = {};
 
+    get productImageLinks() {
+        return this.getFilteredImages();
+    }
+
+    get productVariants() {
+        return this._productData?.variationAttributes || [];
+    }
+
     /**
      * Initializes the selected variants object with default values from variationAttributes.
      * If a variant has a 'selected' property, it will be used as the default value.
      * @returns {object} Object containing the initial selected variants
      */
     get initialSelectedVariants() {
-        if (!this.product?.variationAttributes?.length) {
+        if (!this.productVariants?.length) {
             return {};
         }
 
-        return this.product.variationAttributes.reduce((accSelectedVariants, variant) => {
+        return this.productVariants.reduce((accSelectedVariants, variant) => {
             if (variant?.selected) {
                 accSelectedVariants[variant.id] = variant.selected;
             }
@@ -37,14 +57,44 @@ export default class ProductDetails extends LightningElement {
         }, {});
     }
 
-    get productImageLinks() {
-        return Array.isArray(this.product?.productImageGroups) && this.product?.productImageGroups.length > 0
-            ? this.product.productImageGroups[0].images
-            : [];
+    /**
+     * Filters the variant matrix to find variants that match all currently selected variant values.
+     * Used to determine available combinations and their prices.
+     * @returns {Array} Array of matching variants from the variant matrix
+     */
+    getFilteredVariants() {
+        if (!this._productData?.variationMatrix?.length || !Object.keys(this.selectedVariants).length) {
+            return [];
+        }
+
+        return this._productData.variationMatrix.filter((variant) => {
+            return Object.entries(this.selectedVariants).every(([key, value]) => {
+                return variant?.variationAttributeValues?.[key] === value;
+            });
+        });
     }
 
-    get productVariants() {
-        return this.product?.variationAttributes || [];
+    /**
+     * Filters product images based on the selected color variant.
+     * If a color is selected, returns images for that color variant.
+     * If no color is selected or no matching images found, returns default images.
+     * @returns {Array} Array of image objects for the selected color variant
+     */
+    getFilteredImages() {
+        if (!this._productData?.productImageGroups?.length) {
+            return [];
+        }
+
+        if (this.selectedVariants?.color) {
+            const filteredGroups = this._productData.productImageGroups.filter((imageGroup) => {
+                return imageGroup?.variationAttributes?.some(
+                    (attr) =>
+                        attr?.id === 'color' && attr?.values?.some((val) => val?.value === this.selectedVariants.color)
+                );
+            });
+            return filteredGroups?.[0]?.images || this._productData.productImageGroups[0]?.images || [];
+        }
+        return this._productData.productImageGroups[0]?.images || [];
     }
 
     connectedCallback() {
@@ -59,7 +109,9 @@ export default class ProductDetails extends LightningElement {
      * @returns {string} CSS class string for the variant button
      */
     getVariantClass(variant, option) {
-        return `variant-button ${this.selectedVariants[variant.id] === option.value ? 'selected' : ''}`;
+        return `variant-button ${variant.id === 'color' ? 'color-button' : ''} ${
+            this.selectedVariants[variant.id] === option.value ? 'selected' : ''
+        }`;
     }
 
     /**
@@ -70,14 +122,15 @@ export default class ProductDetails extends LightningElement {
      * @returns {boolean} True if the variant option is orderable, false otherwise
      */
     isVariantOrderable(variantId, optionValue) {
-        if (!this.product?.variantMatrix?.length || !variantId || !optionValue) {
+        if (!this._productData?.variationMatrix?.length || !variantId || !optionValue) {
             return false;
         }
-        return this.product.variantMatrix.some((matrixVariant) => {
-            if (matrixVariant?.[variantId] === optionValue && matrixVariant?.orderable) {
-                return true;
-            }
-            return false;
+
+        return this._productData.variationMatrix.some((matrixVariant) => {
+            return (
+                matrixVariant?.variationAttributeValues?.[variantId] === optionValue &&
+                matrixVariant?.orderable === true
+            );
         });
     }
 
@@ -102,14 +155,30 @@ export default class ProductDetails extends LightningElement {
                           {
                               ...option,
                               disabled: !isOrderable,
+                              isColor: variant.id === 'color',
                               ariaPressed: this.selectedVariants[variant.id] === option.value,
                               ariaLabel: `Select ${option.label} for ${variant.name}`,
                               class: this.getVariantClass(variant, { ...option }),
+                              style: `background-image: url(${SWATCH_IMAGE_URL_PATTERN.replace(
+                                  '{value}',
+                                  option.value
+                              )})`,
                           },
                       ];
                   }, [])
                 : [],
         }));
+    }
+
+    handleVariantClick(event) {
+        const variantName = event.currentTarget.dataset.variantName;
+        const variantValue = event.currentTarget.dataset.value;
+        this.selectedVariants[variantName] = variantValue;
+        const filteredVariants = this.getFilteredVariants();
+        this._productData = {
+            ...this._productData,
+            price: filteredVariants[0].price,
+        };
     }
 
     renderedCallback() {
@@ -146,7 +215,7 @@ export default class ProductDetails extends LightningElement {
     handleAddToCart() {
         this.dispatchEvent(
             new CustomEvent('addtocart', {
-                detail: this.product.name,
+                detail: this._productData.name,
             })
         );
     }
