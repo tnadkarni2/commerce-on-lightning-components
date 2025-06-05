@@ -30,13 +30,13 @@
                     </div>
                 </div>
                 <div class="item-price slds-col slds-no-flex slds-text-align_right">
-                    <template if:true={hasOriginalSubtotal}>
+                    <template if:true={hasStandardPrice}>
                         <div class="price-container">
-                            <span class="original-price">{formattedOriginalSubtotal}</span>
+                            <span class="original-price">{formattedStandardPrice}</span>
                             <span class="current-price">{formattedPrice}</span>
                         </div>
                     </template>
-                    <template if:false={hasOriginalSubtotal}>{formattedPrice}</template>
+                    <template if:false={hasStandardPrice}>{formattedPrice}</template>
                 </div>
             </div>
         </div>

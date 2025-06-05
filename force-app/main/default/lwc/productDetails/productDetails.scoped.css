@@ -4,6 +4,7 @@ ul:not(.browser-default) li {
 
 .product-title {
     font-size: small;
+    font-weight: bold;
 }
 
 .product-description {
@@ -15,7 +16,8 @@ ul:not(.browser-default) li {
 }
 
 .product-price {
-    font-size: large;
+    font-size: medium;
+    font-weight: bold;
 }
 
 .button-checkout {
@@ -33,4 +35,68 @@ ul:not(.browser-default) li {
     --ref-c-common-link-primary-color-hover: var(--dxp-g-success-contrast-2);
     --ref-c-common-link-primary-color-focus: var(--dxp-g-success-contrast-2);
     --ref-c-common-link-primary-color-active: var(--dxp-g-success-contrast-2);
+}
+
+.quantity-increment-button,
+.quantity-decrement-button {
+    --ref-c-common-button-color: var(--dxp-g-success-contrast);
+    --ref-c-common-button-secondary-color: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-active: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-background: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-secondary-color-background-hover: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-secondary-color-border: var(--dxp-g-neutral-1);
+    --ref-c-common-button-secondary-color-border-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-background-active: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-secondary-color-border-active: var(--dxp-g-neutral-1);
+    display: inline-block;
+}
+
+.quantity-title {
+    font-size: small;
+    display: inline-block;
+}
+
+.quantity-value {
+    font-size: small;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* VARIANTS */
+.variants-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dxp-g-spacing-xsmall, 0.5rem);
+}
+
+.variant-options {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.variant-button {
+    background: var(--dxp-g-root, #fff);
+    border: 0.08rem solid var(--dxp-g-neutral-1, #e2e2e2);
+    border-radius: var(--dxp-s-button-radius-border, 1rem);
+    width: auto;
+    height: 2rem;
+    cursor: pointer;
+    transition: var(--dxp-c-button-neutral-transition, all 0.2s ease);
+    padding: var(--dxp-g-spacing-small, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
+    color: var(--dxp-g-default, black);
+    margin: var(--dxp-g-spacing-xxsmall, 0.25rem);
+}
+
+.variant-button:hover {
+    border-color: var(--dxp-g-neutral-3, #666);
+}
+
+.variant-button.selected {
+    background: var(--dxp-g-neutral-contrast-3, #f3f3f3);
+    border-color: var(--dxp-g-brand-3, #333333);
+}
+
+.disabled {
+    cursor: not-allowed;
 }

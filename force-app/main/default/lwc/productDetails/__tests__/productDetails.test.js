@@ -7,6 +7,7 @@
  */
 import { createElement } from 'lwc';
 import ProductDetails from 'c/productDetails';
+import { mockProduct as productData } from '../data/mockData';
 
 jest.mock(
     'experience/styling',
@@ -19,24 +20,7 @@ jest.mock(
     { virtual: true }
 );
 
-const mockProduct = {
-    title: 'Pleated Jacket',
-    description:
-        'Time to update your assortment with this great suit jacket. You will love its easy fit and classic look.',
-    images: {
-        Black: [
-            'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwc841dfa6/images/large/PG.10245334.JJ169XX.PZ.jpg',
-            'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwc431d9a7/images/large/PG.10245334.JJ169XX.BZ.jpg',
-        ],
-        White: [
-            'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7e687d4f/images/large/PG.10245334.JJI15XX.PZ.jpg',
-            'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw59f523a2/images/large/PG.10245334.JJI15XX.BZ.jpg',
-        ],
-    },
-    features: ['Easy fit', 'Classic look', 'Great suit jacket'],
-    price: '$139.00',
-    currencyCode: 'USD',
-};
+const mockProduct = productData;
 
 describe('c-product-details positive cases', () => {
     let element;
@@ -67,10 +51,10 @@ describe('c-product-details positive cases', () => {
         expect(description.value).toBe(mockProduct.description);
 
         // Price
-        const price = element.querySelector('.product-price');
-        expect(price).not.toBeNull();
-        expect(price.value).toBe(mockProduct.price);
-        expect(price.currencyCode).toBe(mockProduct.currencyCode);
+        const productPrice = element.querySelector('.product-price');
+        expect(productPrice).not.toBeNull();
+        expect(productPrice.value).toBe(mockProduct.price.current);
+        expect(productPrice.currencyCode).toBe(mockProduct.price.currencyCode);
 
         // Features
         const features = element.querySelectorAll('.product-feature');
@@ -82,7 +66,7 @@ describe('c-product-details positive cases', () => {
 
     it('renders all product images in the carousel', () => {
         // The getter flattens all images
-        const expectedImageCount = Object.values(mockProduct.images).reduce((acc, arr) => acc + arr.length, 0);
+        const expectedImageCount = mockProduct.productImageGroups[0].images.length;
         const images = element.querySelectorAll('lightning-carousel-image');
         expect(images.length).toBe(expectedImageCount);
     });
@@ -91,11 +75,11 @@ describe('c-product-details positive cases', () => {
         const handler = jest.fn();
         element.addEventListener('addtocart', handler);
 
-        const button = element.querySelector('button');
+        const button = element.querySelector('.button-checkout');
         button.click();
 
         expect(handler).toHaveBeenCalled();
-        expect(handler.mock.calls[0][0].detail).toBe(mockProduct.title);
+        expect(handler.mock.calls[0][0].detail).toBe(mockProduct.name);
     });
 });
 
@@ -104,7 +88,7 @@ describe('c-product-details negative cases', () => {
 
     const mockProductWithNoImages = {
         ...mockProduct,
-        images: null,
+        productImageGroups: null,
     };
 
     beforeEach(() => {
@@ -124,5 +108,75 @@ describe('c-product-details negative cases', () => {
     it('handles product with no images', () => {
         const images = element.querySelectorAll('lightning-carousel-image');
         expect(images.length).toBe(0);
+    });
+});
+
+describe('c-product-details quantity buttons', () => {
+    let element;
+
+    beforeEach(() => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        element.product = mockProduct;
+        document.body.appendChild(element);
+    });
+
+    afterEach(() => {
+        document.body.removeChild(element);
+    });
+
+    it('should initialize with quantity 1, decrement button disabled and increment button enabled', () => {
+        const quantityValue = element.querySelector('.quantity-value');
+        expect(quantityValue.textContent).toBe('1');
+        const decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(true);
+        const incrementButton = element.querySelector('.quantity-increment-button');
+        expect(incrementButton.disabled).toBe(false);
+    });
+
+    it('should increment quantity, enable decrement button and enable increment button when quantity is 1 and increment button is clicked', async () => {
+        element.quantity = 1;
+        let incrementButton = element.querySelector('.quantity-increment-button');
+        incrementButton.click();
+        await Promise.resolve();
+        const quantityValue = element.querySelector('.quantity-value');
+        expect(quantityValue.textContent).toBe('2');
+        const decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(false);
+        incrementButton = element.querySelector('.quantity-increment-button');
+        expect(incrementButton.disabled).toBe(false);
+    });
+
+    it('should decrement quantity, enable increment button and disable decrement button when quantity is 2 and decrement button is clicked', async () => {
+        element.quantity = 2;
+        let decrementButton = element.querySelector('.quantity-decrement-button');
+        decrementButton.click();
+        await Promise.resolve();
+        const quantityValue = element.querySelector('.quantity-value');
+        expect(quantityValue.textContent).toBe('1');
+        const incrementButton = element.querySelector('.quantity-increment-button');
+        expect(incrementButton.disabled).toBe(false);
+        decrementButton = element.querySelector('.quantity-decrement-button');
+        expect(decrementButton.disabled).toBe(true);
+    });
+
+    it('should not allow decrement below 1 and disable the button', async () => {
+        const decrementButton = element.querySelector('.quantity-decrement-button');
+        decrementButton.click();
+        await Promise.resolve();
+        const quantityValue = element.querySelector('.quantity-value');
+        expect(quantityValue.textContent).toBe('1');
+        expect(decrementButton.disabled).toBe(true);
+    });
+
+    it('should not allow increment above max quantity and disable the increment button', async () => {
+        element.quantity = 100000;
+        let incrementButton = element.querySelector('.quantity-increment-button');
+        incrementButton.click();
+        await Promise.resolve();
+        const quantityValue = element.querySelector('.quantity-value');
+        expect(quantityValue.textContent).toBe('100000');
+        expect(incrementButton.disabled).toBe(true);
     });
 });

@@ -6,21 +6,110 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
-import { addToCartAssistiveText } from './labels';
+import { addToCartAssistiveText, quantityLabelAssistiveText } from './labels';
 
 export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
 
     @api product;
 
-    i18n = { addToCartAssistiveText };
+    @api maxQuantity = 100000;
 
-    get productImageLinks() {
-        if (!this.product?.images) {
-            return [];
+    i18n = { addToCartAssistiveText, quantityLabelAssistiveText };
+
+    selectedVariants = {};
+
+    /**
+     * Initializes the selected variants object with default values from variationAttributes.
+     * If a variant has a 'selected' property, it will be used as the default value.
+     * @returns {object} Object containing the initial selected variants
+     */
+    get initialSelectedVariants() {
+        if (!this.product?.variationAttributes?.length) {
+            return {};
         }
 
-        return Object.values(this.product.images).flat();
+        return this.product.variationAttributes.reduce((accSelectedVariants, variant) => {
+            if (variant?.selected) {
+                accSelectedVariants[variant.id] = variant.selected;
+            }
+            return accSelectedVariants;
+        }, {});
+    }
+
+    get productImageLinks() {
+        return Array.isArray(this.product?.productImageGroups) && this.product?.productImageGroups.length > 0
+            ? this.product.productImageGroups[0].images
+            : [];
+    }
+
+    get productVariants() {
+        return this.product?.variationAttributes || [];
+    }
+
+    connectedCallback() {
+        this.selectedVariants = this.initialSelectedVariants;
+    }
+
+    /**
+     * Generates the CSS class string for variant buttons based on their state.
+     * Includes classes for color variants, selected state, and disabled state.
+     * @param {object} variant - The variant object containing id and other properties
+     * @param {object} option - The option object containing value and isOrderable status
+     * @returns {string} CSS class string for the variant button
+     */
+    getVariantClass(variant, option) {
+        return `variant-button ${this.selectedVariants[variant.id] === option.value ? 'selected' : ''}`;
+    }
+
+    /**
+     * Checks if a specific variant option is available for ordering.
+     * Verifies if the variant exists in the matrix and is marked as orderable.
+     * @param {string} variantId - The ID of the variant type (e.g., 'color', 'size')
+     * @param {string} optionValue - The value of the specific option to check
+     * @returns {boolean} True if the variant option is orderable, false otherwise
+     */
+    isVariantOrderable(variantId, optionValue) {
+        if (!this.product?.variantMatrix?.length || !variantId || !optionValue) {
+            return false;
+        }
+        return this.product.variantMatrix.some((matrixVariant) => {
+            if (matrixVariant?.[variantId] === optionValue && matrixVariant?.orderable) {
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /**
+     * Generates the variant options for the product.
+     * @returns {Array} Array of variant options
+     */
+    get variantOptions() {
+        if (!this.productVariants?.length) {
+            return [];
+        }
+        return this.productVariants.map((variant) => ({
+            ...variant,
+            options: Array.isArray(variant?.options)
+                ? variant.options.reduce((acc, option) => {
+                      if (!option?.value) {
+                          return acc;
+                      }
+                      const isOrderable = this.isVariantOrderable(variant.id, option.value);
+                      return [
+                          ...acc,
+                          {
+                              ...option,
+                              disabled: !isOrderable,
+                              ariaPressed: this.selectedVariants[variant.id] === option.value,
+                              ariaLabel: `Select ${option.label} for ${variant.name}`,
+                              class: this.getVariantClass(variant, { ...option }),
+                          },
+                      ];
+                  }, [])
+                : [],
+        }));
     }
 
     renderedCallback() {
@@ -57,8 +146,38 @@ export default class ProductDetails extends LightningElement {
     handleAddToCart() {
         this.dispatchEvent(
             new CustomEvent('addtocart', {
-                detail: this.product.title,
+                detail: this.product.name,
             })
         );
+    }
+
+    _quantity = 1;
+
+    @api
+    get quantity() {
+        return this._quantity;
+    }
+    set quantity(value) {
+        this._quantity = Number(value) || 1;
+    }
+
+    increment() {
+        if (this._quantity < this.maxQuantity) {
+            this._quantity++;
+        }
+    }
+
+    decrement() {
+        if (this._quantity > 1) {
+            this._quantity--;
+        }
+    }
+
+    get isIncrementDisabled() {
+        return this._quantity >= this.maxQuantity;
+    }
+
+    get isDecrementDisabled() {
+        return this._quantity <= 1;
     }
 }

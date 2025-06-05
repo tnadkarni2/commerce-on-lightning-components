@@ -7,6 +7,7 @@
  */
 import { createElement } from 'lwc';
 import ProductSummaryComponent from 'c/productSummary';
+import { quantityLabel } from '../labels';
 
 const mockItemWithDetails = {
     imageUrl: 'testImageUrl.jpg',
@@ -49,6 +50,35 @@ describe('c-product-summary-component', () => {
         return element;
     }
 
+    it('renders component details correctly with minimal item data (no facets)', async () => {
+        const element = await setupComponent(mockItemMinimal);
+
+        // Check image
+        const img = element.shadowRoot.querySelector('img');
+        expect(img).not.toBeNull();
+        expect(img.src).toContain(mockItemMinimal.imageUrl);
+        expect(img.alt).toBe(mockItemMinimal.name);
+
+        // Check name
+        const nameDiv = element.shadowRoot.querySelector('.item-name');
+        expect(nameDiv).not.toBeNull();
+        expect(nameDiv.textContent).toBe(mockItemMinimal.name);
+
+        // Check facets (should not be rendered)
+        const facetsContainer = element.shadowRoot.querySelector('.item-variants');
+        expect(facetsContainer).toBeNull(); // Check the container itself
+
+        // Check quantity
+        const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
+        expect(quantityDiv).not.toBeNull();
+        expect(quantityDiv.textContent).toBe(`${quantityLabel}${mockItemMinimal.quantity}`);
+
+        // Check price
+        const priceDiv = element.shadowRoot.querySelector('.item-price');
+        expect(priceDiv).not.toBeNull();
+        expect(priceDiv.textContent).toBe(mockItemMinimal.formattedPrice);
+    });
+
     it('renders component details correctly with full item data', async () => {
         const element = await setupComponent(mockItemWithDetails);
 
@@ -76,41 +106,12 @@ describe('c-product-summary-component', () => {
         // Check quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`c.Product_quantityLabel${mockItemWithDetails.quantity}`);
+        expect(quantityDiv.textContent).toBe(`${quantityLabel}${mockItemWithDetails.quantity}`);
 
         // Check price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
         expect(priceDiv.textContent).toBe(mockItemWithDetails.formattedPrice);
-    });
-
-    it('renders component details correctly with minimal item data (no facets)', async () => {
-        const element = await setupComponent(mockItemMinimal);
-
-        // Check image
-        const img = element.shadowRoot.querySelector('img');
-        expect(img).not.toBeNull();
-        expect(img.src).toContain(mockItemMinimal.imageUrl);
-        expect(img.alt).toBe(mockItemMinimal.name);
-
-        // Check name
-        const nameDiv = element.shadowRoot.querySelector('.item-name');
-        expect(nameDiv).not.toBeNull();
-        expect(nameDiv.textContent).toBe(mockItemMinimal.name);
-
-        // Check facets (should not be rendered)
-        const facetsContainer = element.shadowRoot.querySelector('.item-variants');
-        expect(facetsContainer).toBeNull(); // Check the container itself
-
-        // Check quantity
-        const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
-        expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`c.Product_quantityLabel${mockItemMinimal.quantity}`);
-
-        // Check price
-        const priceDiv = element.shadowRoot.querySelector('.item-price');
-        expect(priceDiv).not.toBeNull();
-        expect(priceDiv.textContent).toBe(mockItemMinimal.formattedPrice);
     });
 
     it('handles null or undefined item gracefully', async () => {
@@ -131,7 +132,7 @@ describe('c-product-summary-component', () => {
 
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe('c.Product_quantityLabel'); // Quantity is undefined
+        expect(quantityDiv.textContent).toBe(`${quantityLabel}`);
 
         const priceDiv = element.shadowRoot.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
@@ -153,7 +154,7 @@ describe('c-product-summary-component', () => {
             name: 'Discounted Product',
             quantity: 1,
             formattedPrice: '$15.99',
-            originalSubtotal: 19.99,
+            standardPrice: 19.99,
             itemSubtotal: 15.99,
             currencyCode: 'USD',
         };
@@ -172,12 +173,12 @@ describe('c-product-summary-component', () => {
             name: 'Same Price Product',
             quantity: 1,
             formattedPrice: '$15.99',
-            originalSubtotal: 15.99,
+            standardPrice: 15.99,
             itemSubtotal: 15.99,
             currencyCode: 'USD',
         };
 
-        it('displays strikethrough price when originalSubtotal is different from itemSubtotal', async () => {
+        it('displays strikethrough price when standardPrice is different from itemSubtotal', async () => {
             const element = await setupComponent(mockItemWithOriginalPrice);
 
             // Check that price container exists
@@ -199,7 +200,7 @@ describe('c-product-summary-component', () => {
             expect(itemPrice.textContent).not.toBe('$15.99'); // Should contain both prices
         });
 
-        it('displays only current price when no originalSubtotal is provided', async () => {
+        it('displays only current price when no standardPrice is provided', async () => {
             const element = await setupComponent(mockItemWithoutOriginalPrice);
 
             // Check that price container does not exist
@@ -218,7 +219,7 @@ describe('c-product-summary-component', () => {
             expect(itemPrice.textContent).toBe('$15.99');
         });
 
-        it('displays only current price when originalSubtotal equals itemSubtotal', async () => {
+        it('displays only current price when standardPrice equals itemSubtotal', async () => {
             const element = await setupComponent(mockItemWithSamePrices);
 
             // Check that price container does not exist (no discount)
@@ -262,10 +263,10 @@ describe('c-product-summary-component', () => {
             expect(originalPrice.textContent).toBe('$19.99');
         });
 
-        it('handles zero originalSubtotal correctly', async () => {
+        it('handles zero standardPrice correctly', async () => {
             const itemWithZeroOriginal = {
                 ...mockItemWithOriginalPrice,
-                originalSubtotal: 0,
+                standardPrice: 0,
                 itemSubtotal: 15.99,
             };
             const element = await setupComponent(itemWithZeroOriginal);
@@ -279,10 +280,10 @@ describe('c-product-summary-component', () => {
             expect(originalPrice.textContent).toBe('$0.00');
         });
 
-        it('handles null originalSubtotal correctly', async () => {
+        it('handles null standardPrice correctly', async () => {
             const itemWithNullOriginal = {
                 ...mockItemWithOriginalPrice,
-                originalSubtotal: null,
+                standardPrice: null,
             };
             const element = await setupComponent(itemWithNullOriginal);
 

@@ -7,9 +7,9 @@
 }
 
 .order-summary {
-    background-color: #f7f9fa;
+    background-color: #f2f2f3;
     border-radius: var(--dxp-g-spacing-small, 0.75rem); /* Slightly more rounded corners */
-    padding: var(--dxp-g-spacing-small, 0.75rem) var(--dxp-g-spacing-large, 1.5rem) 0rem;
+    padding: var(--dxp-g-spacing-xsmall, 0.5rem) var(--dxp-g-spacing-xsmall, 0.5rem) 0rem;
     width: 100%;
     box-sizing: border-box;
 }
@@ -79,7 +79,7 @@
 
 /* Order Summary */
 .order-totals {
-    margin-bottom: var(--dxp-g-spacing-small, 0.75rem);
+    padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
 }
 
 .summary-row {
