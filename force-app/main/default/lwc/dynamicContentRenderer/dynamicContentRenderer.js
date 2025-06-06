@@ -20,6 +20,42 @@ const CONTENT_TYPES = Object.freeze({
     ORDER_CONFIRMATION: 'orderConfirmation',
 });
 
+// Dynamic component mapping - easily extensible for new content types
+const CONTENT_TYPE_COMPONENT_MAP = Object.freeze({
+    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
+        componentName: 'c-product-search-recommendations',
+        dataProcessor: 'processProductRecommendations',
+        eventHandlers: ['onaddtocart', 'onselectcategory', 'onshowproduct'],
+    },
+    [CONTENT_TYPES.PRODUCT_DETAILS]: {
+        componentName: 'c-product-details',
+        dataProcessor: 'processProductDetails',
+        eventHandlers: ['onaddtocart'],
+    },
+    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
+        componentName: 'c-product-variants',
+        dataProcessor: 'processProductVariants',
+        eventHandlers: ['onvariantselect'],
+    },
+    [CONTENT_TYPES.CART_SUMMARY]: {
+        componentName: 'c-cart-summary',
+        dataProcessor: 'processCartSummary',
+        eventHandlers: ['oncheckout'],
+    },
+    [CONTENT_TYPES.ORDER_CONFIRMATION]: {
+        componentName: 'c-order-summary',
+        dataProcessor: 'processOrderConfirmation',
+        eventHandlers: [],
+    },
+});
+
+// Default fallback for rich text content
+const DEFAULT_RICH_TEXT_CONFIG = {
+    componentName: 'lightning-formatted-rich-text',
+    dataProcessor: null, // Rich text content doesn't need data processing
+    eventHandlers: [],
+};
+
 /**
  * A Lightning Web Component (LWC) that renders dynamic content within a commerce messaging interface.
  *
@@ -106,6 +142,9 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {Array<object>} */
     orderDetails = [];
 
+    /** @type {object} */
+    componentData = {};
+
     /**
      * Processes the raw entry payload to extract contentType, static text, and product data.
      * Parses JSON content if applicable.
@@ -134,6 +173,7 @@ export default class DynamicContentRenderer extends LightningElement {
                     this.parsedText = JSON.parse(this.staticText.text);
                     this.contentType = this.parsedText?.contentType || '';
                     if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
+                        this.contentType = ''; // Reset to empty for unsupported content types
                         this.parsedText = this.staticText?.text;
                     }
                 } catch (error) {
@@ -188,7 +228,78 @@ export default class DynamicContentRenderer extends LightningElement {
         this.cartSummary = {};
         this.entryPayload = {};
         this.staticText = undefined;
-        this.parsedText = '';
+        this.parsedText = {};
+        this.componentData = {};
+        this.currentComponentConfig = null;
+    }
+
+    /**
+     * Gets the component configuration based on the current contentType.
+     * @returns {object} The component configuration object.
+     */
+    getComponentConfig() {
+        return CONTENT_TYPE_COMPONENT_MAP[this.contentType] || DEFAULT_RICH_TEXT_CONFIG;
+    }
+
+    /**
+     * Processes product recommendations data.
+     * @returns {object} The processed component data.
+     */
+    processProductRecommendations() {
+        if (this.parsedText?.productsDetails) {
+            this.componentData.productData = this.parsedText.productsDetails.products;
+            this.componentData.productsDescription = this.parsedText.productsDetails.description;
+        }
+        if (this.parsedText?.categoryDetails) {
+            this.componentData.categoryData = this.parsedText.categoryDetails.categories;
+            this.componentData.categoriesDescription = this.parsedText.categoryDetails.description;
+        }
+        return this.componentData;
+    }
+
+    /**
+     * Processes product details data.
+     * @returns {object} The processed component data.
+     */
+    processProductDetails() {
+        if (this.parsedText?.details) {
+            this.componentData.product = this.parsedText.details;
+        }
+        return this.componentData;
+    }
+
+    /**
+     * Processes product variants data.
+     * @returns {object} The processed component data.
+     */
+    processProductVariants() {
+        if (this.parsedText?.details) {
+            this.componentData.productVariants = this.parsedText.details;
+        }
+        return this.componentData;
+    }
+
+    /**
+     * Processes cart summary data.
+     * @returns {object} The processed component data.
+     */
+    processCartSummary() {
+        if (this.parsedText?.details) {
+            this.componentData.cartSummary = this.parsedText.details;
+        }
+        return this.componentData;
+    }
+
+    /**
+     * Processes order confirmation data.
+     * @returns {object} The processed component data.
+     */
+    processOrderConfirmation() {
+        if (this.parsedText?.details) {
+            this.componentData.orderDetails = this.parsedText.details;
+            this.componentData.contentType = this.contentType;
+        }
+        return this.componentData;
     }
 
     /**
@@ -248,9 +359,60 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Determines if the content has structured data (non-empty contentType).
+     * @returns {boolean} True if contentType is not empty; otherwise, false.
+     */
+    get hasStructuredContent() {
+        return this.contentType !== '';
+    }
+
+    /**
+     * Gets the current content type.
+     * @returns {string} The current content type.
+     */
+    getCurrentContentType() {
+        return this.contentType;
+    }
+
+    /**
+     * Gets the current component configuration.
+     * @returns {object} The component configuration for the current content type.
+     */
+    getCurrentComponentConfiguration() {
+        return this.getComponentConfig();
+    }
+
+    /**
+     * Gets the current component name.
+     * @returns {string} The component name for the current content type.
+     */
+    get componentName() {
+        return this.getComponentConfig().componentName;
+    }
+
+    /**
+     * Gets the dynamic component data for the current content type.
+     * @returns {object} The processed component data.
+     */
+    get dynamicComponentData() {
+        // Check if componentData is empty (no processed data yet)
+        if (!this.componentData || Object.keys(this.componentData).length === 0) {
+            this.componentData = {};
+
+            // Process data using the appropriate processor
+            const config = this.getComponentConfig();
+            if (config.dataProcessor && this[config.dataProcessor]) {
+                this[config.dataProcessor]();
+            }
+        }
+        return this.componentData;
+    }
+
+    /**
      * Handles the "Add to Cart" button click by sending a predefined text message.
      * @param {CustomEvent} event - Event containing the product name.
      */
+    @api
     handleAddToCart(event) {
         const productName = event?.detail;
         if (productName) {
@@ -262,6 +424,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * Handles the "Select Category" button click by sending a predefined text message.
      * @param {CustomEvent} event - Event containing the category name.
      */
+    @api
     handleSelectCategory(event) {
         const categoryName = event?.detail;
         if (categoryName) {
@@ -273,6 +436,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * Handles the "Show Product" button click by sending a predefined text message.
      * @param {CustomEvent} event - Event containing the product name.
      */
+    @api
     handleShowProduct(event) {
         const productName = event?.detail;
         if (productName) {
@@ -284,6 +448,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * Handles Variant selection button click by sending a predefined text message.
      * @param {CustomEvent} event - Event containing the variant details
      */
+    @api
     handleVariantSelection(event) {
         const { name, option } = event?.detail || {};
         if (name && option) {

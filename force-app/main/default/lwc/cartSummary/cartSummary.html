@@ -2,7 +2,8 @@
     <div class="slds-grid slds-grid_vertical">
         <div
             class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
-            data-id="header">
+            data-id="header"
+            lwc:if={cartSummary}>
             <lightning-formatted-rich-text
                 class="cart-summary-header"
                 value={cartSummary.header}></lightning-formatted-rich-text>
@@ -26,7 +27,8 @@
         </template>
         <div
             class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
-            data-id="footer">
+            data-id="footer"
+            lwc:if={cartSummary}>
             <lightning-formatted-rich-text
                 class="cart-summary-footer"
                 value={cartSummary.footer}></lightning-formatted-rich-text>

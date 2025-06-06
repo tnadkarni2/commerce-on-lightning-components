@@ -14,44 +14,56 @@
                 </template>
             </lightning-carousel>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
+        <div
+            class="slds-col slds-p-left_xx-small slds-p-right_xx-small"
+            lwc:if={product}>
             <lightning-formatted-rich-text
                 class="product-title"
                 value={product.title}></lightning-formatted-rich-text>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
-            <strong>
-                <lightning-formatted-number
-                    class="product-price"
-                    value={product.price.currentPrice}
-                    format-style="currency"
-                    currency-code={product.price.currencyCode}></lightning-formatted-number>
-            </strong>
-            <lightning-formatted-number
-                class="strikethrough-price"
-                value={product.price.originalPrice}
-                format-style="currency"
-                currency-code={product.price.currencyCode}></lightning-formatted-number>
-        </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small">
+        <template lwc:if={product}>
+            <template lwc:if={product.price}>
+                <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+                    <strong>
+                        <lightning-formatted-number
+                            class="product-price"
+                            value={product.price.currentPrice}
+                            format-style="currency"
+                            currency-code={product.price.currencyCode}></lightning-formatted-number>
+                    </strong>
+                    <lightning-formatted-number
+                        class="strikethrough-price"
+                        value={product.price.originalPrice}
+                        format-style="currency"
+                        currency-code={product.price.currencyCode}></lightning-formatted-number>
+                </div>
+            </template>
+        </template>
+        <div
+            class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
+            lwc:if={product}>
             <lightning-formatted-rich-text
                 class="product-description"
                 value={product.description}></lightning-formatted-rich-text>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
-            <ul class="slds-list_dotted">
-                <template
-                    for:each={product.features}
-                    for:item="feature"
-                    for:index="index">
-                    <li key={feature}>
-                        <lightning-formatted-rich-text
-                            class="product-feature"
-                            value={feature}></lightning-formatted-rich-text>
-                    </li>
-                </template>
-            </ul>
-        </div>
+        <template lwc:if={product}>
+            <template lwc:if={product.features}>
+                <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
+                    <ul class="slds-list_dotted">
+                        <template
+                            for:each={product.features}
+                            for:item="feature"
+                            for:index="index">
+                            <li key={feature}>
+                                <lightning-formatted-rich-text
+                                    class="product-feature"
+                                    value={feature}></lightning-formatted-rich-text>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </template>
         <!-- VARIANTS SELECTION -->
         <div class="variants-container slds-var-p-around_xxsmall">
             <div class="variants-list">

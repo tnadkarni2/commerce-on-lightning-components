@@ -21,9 +21,7 @@
                 onvariantselect={handleVariantSelection}></c-product-variants>
         </template>
         <template lwc:elseif={isCartSummary}>
-            <c-cart-summary
-                cart-summary={cartSummary}
-                oncheckout={handleCheckout}></c-cart-summary>
+            <c-cart-summary cart-summary={cartSummary}></c-cart-summary>
         </template>
         <template lwc:elseif={isOrderConfirmation}>
             <c-order-summary
