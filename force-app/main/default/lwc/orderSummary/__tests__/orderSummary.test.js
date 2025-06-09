@@ -9,22 +9,22 @@ import { createElement } from 'lwc';
 import OrderSummary from 'c/orderSummary';
 
 const mockOrderData = {
-    orderId: '12345',
+    orderNumber: '12345',
     currencyCode: 'USD',
-    items: [
-        { name: 'Product A', quantity: 1, itemSubtotal: 50.0, imageUrl: 'imgA.jpg' },
-        { name: 'Product B', quantity: 2, itemSubtotal: 25.0, imageUrl: 'imgB.jpg' },
+    orderLineItems: [
+        { productName: 'Product A', quantity: 1, productSubtotal: 50.0, imageUrl: 'imgA.jpg' },
+        { productName: 'Product B', quantity: 2, productSubtotal: 25.0, imageUrl: 'imgB.jpg' },
     ],
     orderSubtotal: 100.0,
-    shippingCost: 10.0,
-    taxes: 8.0,
+    shippingTotal: 10.0,
+    taxTotal: 8.0,
     orderTotal: 118.0,
-    summaryInfo: 'Expected delivery tomorrow.',
+    deliveryInfo: 'Expected delivery tomorrow.',
 };
 
 const mockOrderDataFreeShipping = {
     ...mockOrderData,
-    shippingCost: 0,
+    shippingTotal: 0,
     orderTotal: 108.0,
 };
 
@@ -91,7 +91,7 @@ describe('c-order-summary', () => {
         expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
         const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-        expect(deliveryMsgEl.textContent).toBe(mockOrderData.summaryInfo);
+        expect(deliveryMsgEl.textContent).toBe(mockOrderData.deliveryInfo);
 
         // Caret should show up arrow when expanded
         const caretIcon = element.shadowRoot.querySelector('lightning-icon');
@@ -113,12 +113,14 @@ describe('c-order-summary', () => {
         expect(totalEl.textContent).toBe('$118.00'); // Total
 
         const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
-        expect(productSummaryEls.length).toBe(mockOrderData.items.length);
+        expect(productSummaryEls.length).toBe(mockOrderData.orderLineItems.length);
 
         productSummaryEls.forEach((comp, index) => {
             expect(comp.item).toEqual({
-                ...mockOrderData.items[index],
-                formattedPrice: `$${mockOrderData.items[index].itemSubtotal.toFixed(2)}`,
+                ...mockOrderData.orderLineItems[index],
+                name: mockOrderData.orderLineItems[index].productName,
+                itemSubtotal: mockOrderData.orderLineItems[index].productSubtotal,
+                formattedPrice: `$${mockOrderData.orderLineItems[index].productSubtotal.toFixed(2)}`,
             });
         });
     });
@@ -198,17 +200,18 @@ describe('c-order-summary', () => {
 
     describe('Cart Summary behavior', () => {
         const mockCartData = {
-            orderId: '12345',
+            orderNumber: '12345',
             currencyCode: 'USD',
-            items: [
-                { name: 'Product A', quantity: 1, itemSubtotal: 50.0, imageUrl: 'imgA.jpg' },
-                { name: 'Product B', quantity: 2, itemSubtotal: 25.0, imageUrl: 'imgB.jpg' },
+            orderLineItems: [
+                { productName: 'Product A', quantity: 1, productSubtotal: 50.0, imageUrl: 'imgA.jpg' },
+                { productName: 'Product B', quantity: 2, productSubtotal: 25.0, imageUrl: 'imgB.jpg' },
             ],
             orderSubtotal: 100.0,
-            shippingCost: 10.0,
-            taxes: 8.0,
+            shippingTotal: 10.0,
+            taxTotal: 8.0,
             orderTotal: 118.0,
             summaryInfo: 'Cart Summary Title',
+            deliveryInfo: 'Cart Summary Title',
         };
 
         it('displays cart summary format when contentType is cartSummary', async () => {
@@ -232,8 +235,9 @@ describe('c-order-summary', () => {
                 orderDetails: mockCartData,
             });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
-            expect(titleEl.textContent).toBe(mockCartData.summaryInfo);
+            const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
+            expect(richTextEl).not.toBeNull();
+            expect(richTextEl.value).toBe(mockCartData.summaryInfo);
         });
 
         it('applies cart-summary-title class when contentType is cartSummary', async () => {
@@ -263,7 +267,7 @@ describe('c-order-summary', () => {
             });
 
             const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-            expect(deliveryMsgEl.textContent).toBe(mockCartData.summaryInfo);
+            expect(deliveryMsgEl.textContent).toBe(mockCartData.deliveryInfo);
 
             // Should not have cart-totals elements
             const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
@@ -278,6 +282,218 @@ describe('c-order-summary', () => {
 
             const titleEl = element.shadowRoot.querySelector('.confirmation-title');
             expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
+        });
+    });
+
+    describe('Conditional display logic', () => {
+        const mockDataWithPromotionsAndDiscounts = {
+            taxTotal: 98.3,
+            status: 'created',
+            shippingTotal: 15.99,
+            shippingDiscount: 10.0,
+            promotionsAmount: 25.0,
+            orderTotal: 2064.21,
+            orderSubtotal: 1949.92,
+            orderNumber: '00000601',
+            orderLineItems: [
+                {
+                    variationValues: {},
+                    standardPrice: 1199.97,
+                    quantity: 1,
+                    productSubtotal: 1199.97,
+                    productName: 'Sony Playstation 3 Game Console',
+                    productId: 'sony-ps3-consoleM',
+                    imageUrl: 'https://example.com/image.jpg',
+                },
+            ],
+            deliveryInfo: 'Order received within 7-10 business days',
+            currencyCode: 'USD',
+        };
+
+        const mockDataNoPromotionsOrDiscounts = {
+            ...mockDataWithPromotionsAndDiscounts,
+            shippingDiscount: 0,
+            promotionsAmount: 0,
+        };
+
+        const mockDataWithTBDValues = {
+            ...mockDataWithPromotionsAndDiscounts,
+            taxTotal: null,
+            shippingTotal: undefined,
+            shippingDiscount: 0,
+            promotionsAmount: 0,
+        };
+
+        it('displays promotions row when promotions amount is greater than 0', async () => {
+            const element = await createComponent({ orderDetails: mockDataWithPromotionsAndDiscounts });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that promotions row is displayed
+            const promotionsLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const promotionsValues = element.shadowRoot.querySelectorAll('.summary-value');
+
+            const promotionsLabelFound = Array.from(promotionsLabels).some(
+                (label) => label.textContent === 'c.Order_promotionsLabel'
+            );
+            const promotionsValueFound = Array.from(promotionsValues).some((value) => value.textContent === '-$25.00');
+
+            expect(promotionsLabelFound).toBe(true);
+            expect(promotionsValueFound).toBe(true);
+        });
+
+        it('hides promotions row when promotions amount is 0', async () => {
+            const element = await createComponent({ orderDetails: mockDataNoPromotionsOrDiscounts });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that promotions row is not displayed
+            const promotionsLabels = element.shadowRoot.querySelectorAll('.summary-label');
+
+            const promotionsLabelFound = Array.from(promotionsLabels).some(
+                (label) => label.textContent === 'c.Order_promotionsLabel'
+            );
+
+            expect(promotionsLabelFound).toBe(false);
+        });
+
+        it('displays shipping discount row when shipping discount amount is greater than 0', async () => {
+            const element = await createComponent({ orderDetails: mockDataWithPromotionsAndDiscounts });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that shipping discount row is displayed
+            const shippingDiscountLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const shippingDiscountValues = element.shadowRoot.querySelectorAll('.summary-value');
+
+            const shippingDiscountLabelFound = Array.from(shippingDiscountLabels).some(
+                (label) => label.textContent === 'c.Order_shippingDiscountLabel'
+            );
+            const shippingDiscountValueFound = Array.from(shippingDiscountValues).some(
+                (value) => value.textContent === '-$10.00'
+            );
+
+            expect(shippingDiscountLabelFound).toBe(true);
+            expect(shippingDiscountValueFound).toBe(true);
+        });
+
+        it('hides shipping discount row when shipping discount amount is 0', async () => {
+            const element = await createComponent({ orderDetails: mockDataNoPromotionsOrDiscounts });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that shipping discount row is not displayed
+            const shippingDiscountLabels = element.shadowRoot.querySelectorAll('.summary-label');
+
+            const shippingDiscountLabelFound = Array.from(shippingDiscountLabels).some(
+                (label) => label.textContent === 'c.Order_shippingDiscountLabel'
+            );
+
+            expect(shippingDiscountLabelFound).toBe(false);
+        });
+
+        it('displays "TBD" for taxes when taxTotal is null or undefined', async () => {
+            const element = await createComponent({ orderDetails: mockDataWithTBDValues });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that taxes shows TBD
+            const taxesLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const taxesValues = element.shadowRoot.querySelectorAll('.summary-value');
+
+            const taxesLabelIndex = Array.from(taxesLabels).findIndex(
+                (label) => label.textContent === 'c.Order_taxesLabel'
+            );
+
+            expect(taxesLabelIndex).toBeGreaterThan(-1);
+            expect(taxesValues[taxesLabelIndex].textContent).toBe('c.Order_tbdLabel');
+        });
+
+        it('displays "TBD" for shipping when shippingTotal is null or undefined', async () => {
+            const element = await createComponent({ orderDetails: mockDataWithTBDValues });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that shipping shows TBD
+            const shippingLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const shippingValues = element.shadowRoot.querySelectorAll('.summary-value');
+
+            const shippingLabelIndex = Array.from(shippingLabels).findIndex(
+                (label) => label.textContent === 'c.Order_shippingLabel'
+            );
+
+            expect(shippingLabelIndex).toBeGreaterThan(-1);
+            expect(shippingValues[shippingLabelIndex].textContent).toBe('c.Order_tbdLabel');
+        });
+
+        it('displays correct order summary structure with all conditional elements', async () => {
+            const element = await createComponent({ orderDetails: mockDataWithPromotionsAndDiscounts });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check the order of summary rows
+            const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const expectedOrder = [
+                'c.Order_subtotalLabel',
+                'c.Order_promotionsLabel',
+                'c.Order_shippingLabel',
+                'c.Order_shippingDiscountLabel',
+                'c.Order_taxesLabel',
+            ];
+
+            expectedOrder.forEach((expectedLabel, index) => {
+                expect(summaryLabels[index].textContent).toBe(expectedLabel);
+            });
+
+            // Check that total is displayed separately
+            const totalRow = element.shadowRoot.querySelector('.summary-row.total');
+            expect(totalRow).not.toBeNull();
+
+            const totalLabel = totalRow.querySelector('span:first-child');
+            expect(totalLabel.textContent).toBe('c.Order_totalLabel');
+        });
+
+        it('displays minimal summary structure when no promotions or discounts', async () => {
+            const element = await createComponent({ orderDetails: mockDataNoPromotionsOrDiscounts });
+
+            // Expand to see summary values
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check the order of summary rows (should exclude promotions and shipping discount)
+            const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const expectedOrder = ['c.Order_subtotalLabel', 'c.Order_shippingLabel', 'c.Order_taxesLabel'];
+
+            expectedOrder.forEach((expectedLabel, index) => {
+                expect(summaryLabels[index].textContent).toBe(expectedLabel);
+            });
+
+            // Verify promotions and shipping discount rows are not present
+            const allLabels = Array.from(summaryLabels).map((label) => label.textContent);
+            expect(allLabels).not.toContain('c.Order_promotionsLabel');
+            expect(allLabels).not.toContain('c.Order_shippingDiscountLabel');
         });
     });
 });

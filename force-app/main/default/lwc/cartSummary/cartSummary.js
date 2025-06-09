@@ -5,7 +5,7 @@
  * For full license text, see the LICENSE file in the repo
  * root or https://opensource.org/licenses/apache-2-0/
  */
-import { api, LightningElement } from 'lwc';
+import { api, LightningElement, track } from 'lwc';
 
 // Button class constants
 const BUTTON_CLASSES = {
@@ -52,7 +52,53 @@ export default class CartSummary extends LightningElement {
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
      */
-    @api cartSummary = { buttons: [] };
+    @api cartSummary = {
+        buttons: [
+            {
+                buttonLabel: 'Checkout',
+                buttonLink: '/checkout',
+                variant: 'secondary',
+            },
+        ],
+        footer: 'Shipping and taxes calculated at checkout',
+    };
+
+    /**
+     * @description Conversation entry ID needed for express button generation
+     * @type {string} Entry ID
+     */
+    @api entryId = '';
+
+    /**
+     * @description Tracks whether the express payment component has finished loading
+     * @type {boolean}
+     */
+    @track isExpressLoaded = false;
+
+    /**
+     * @description Handles the expressLoaded event from c-express-payment component
+     */
+    handleExpressLoaded() {
+        this.isExpressLoaded = true;
+    }
+
+    /**
+     * @description Gets the CSS classes for the loading container
+     * @returns {string} CSS classes based on loading state
+     */
+    get loadingContainerClass() {
+        return `loading-container slds-is-relative${this.isExpressLoaded ? ' loaded' : ''}`;
+    }
+
+    /**
+     * @description Gets the CSS classes for the express container
+     * @returns {string} CSS classes based on loading state
+     */
+    get expressContainerClass() {
+        const baseClasses =
+            'express-container slds-col slds-p-left_medium slds-p-right_medium slds-p-top_x-small slds-p-top_x-small';
+        return this.isExpressLoaded ? `${baseClasses} slds-p-bottom_x-small` : baseClasses;
+    }
 
     /**
      * @description Handles button click events

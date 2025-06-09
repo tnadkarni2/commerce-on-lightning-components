@@ -4,28 +4,52 @@
             content-type={contentType}
             order-details={cartSummary}
         ></c-order-summary>
-        <!-- <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
-            <c-express-payment configuration={configuration} conversation-entry={conversationEntry}></c-express-payment>
-        </div> -->
-        <template
-            for:each={buttons}
-            for:item="button"
-            for:index="index">
-            <div
-                key={button.buttonLabel}
-                class="slds-col slds-p-left_medium slds-p-right_medium">
-                <c-common-button
-                    data-button-class={button.class}
-                    class={button.class}
-                    variant={button.variant}
-                    width="stretch"
-                    onclick={handleButtonClick}>
-                    {button.buttonLabel}
-                </c-common-button>
+        
+        <!-- Container for express payment and buttons with spinner overlay -->
+        <div class={loadingContainerClass}>
+            <!-- Loading spinner -->
+            <template if:false={isExpressLoaded}>
+                <div class="spinner-overlay slds-is-absolute">
+                    <lightning-spinner 
+                        variant="brand"
+                        alternative-text="Loading..."
+                        size="x-small">
+                    </lightning-spinner>
+                </div>
+            </template>
+            
+            <!-- Express payment component - always rendered so it can fire events -->
+            <div class={expressContainerClass}>
+                <c-express-payment 
+                    entry-id={entryId}
+                    onexpressloaded={handleExpressLoaded}>
+                </c-express-payment>
             </div>
-        </template>
+            
+            <!-- Buttons - only shown after express payment loads -->
+            <template if:true={isExpressLoaded}>
+                <template
+                    for:each={buttons}
+                    for:item="button"
+                    for:index="index">
+                    <div
+                        key={button.buttonLabel}
+                        class="slds-col slds-p-left_medium slds-p-right_medium">
+                        <c-common-button
+                            data-button-class={button.class}
+                            class={button.class}
+                            variant={button.variant}
+                            width="stretch"
+                            onclick={handleButtonClick}>
+                            {button.buttonLabel}
+                        </c-common-button>
+                    </div>
+                </template>
+            </template>
+        </div>
+        
         <div
-            class="slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_small"
+            class="slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_xx-small"
             data-id="footer">
             <lightning-formatted-rich-text
                 class="cart-summary-footer"

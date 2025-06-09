@@ -18,31 +18,17 @@ export default class ExpressPayment extends LightningElement {
     windowMessageListener = null;
 
     /**
-     * Deployment configuration data.
-     * @type {Object}
-     */
-    @api configuration;
-
-    /**
      * Conversation entry data.
-     * @type {Object}
+     * @type {object}
      */
-    @api conversationEntry;
-
-    get entryPayload() {
-        return JSON.parse(this.conversationEntry.entryPayload) ?? null;
-    }
-
-    get entryId() {
-        return this.entryPayload.id;
-    }
+    @api entryId;
 
     /**
      * Returns the URL for the express iframe
-     * @returns {string}
+     * @returns {string} URL for iframe
      */
     get expressUrl() {
-        return `${DOMAIN}/on/demandware.store/Sites-RefArch-Site/en_US/AgentPayments-Express?id=${this.entryId}`;
+        return `https://agentforce-checkout-production.mrt-storefront-staging.com/RefArch/en-US/express?id=${this.entryId}`;
     }
 
     connectedCallback() {
@@ -68,12 +54,21 @@ export default class ExpressPayment extends LightningElement {
         if (evt.origin !== DOMAIN || evt.data.id !== this.entryId) {
             return;
         }
+
         if (evt.data.success === true) {
-            this.configuration.util.sendTextMessage(
-                `I paid for order ${evt.data.payload.orderID} with Apple Pay using email ${evt.data.payload.email}`
+            this.dispatchEvent(
+                new CustomEvent('payment', {
+                    bubbles: true,
+                    detail: evt.data.payload.orderID,
+                })
             );
         } else if (evt.data.success === false) {
-            this.configuration.util.sendTextMessage('I canceled Apple Pay');
+            this.dispatchEvent(
+                new CustomEvent('payment', {
+                    bubbles: true,
+                    detail: null,
+                })
+            );
         }
     }
 }

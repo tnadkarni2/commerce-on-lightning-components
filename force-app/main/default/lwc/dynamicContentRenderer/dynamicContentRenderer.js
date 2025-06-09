@@ -79,6 +79,9 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {object} */
     entryPayload = {};
 
+    /** @type {string} */
+    entryId = '';
+
     /** @type {object|string|undefined} */
     staticText;
 
@@ -128,10 +131,17 @@ export default class DynamicContentRenderer extends LightningElement {
             }
 
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
+            this.entryId = this.entryPayload.id;
 
             if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
                 try {
-                    this.parsedText = JSON.parse(this.staticText.text);
+                    this.parsedText = JSON.parse(
+                        this.staticText.text
+                            .replace('```json', '')
+                            .replace('```', '')
+                            .replaceAll('\\[', '[')
+                            .replaceAll('\\]', ']')
+                    );
                     this.contentType = this.parsedText?.contentType || '';
                     if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
                         this.parsedText = this.staticText?.text;
@@ -289,6 +299,20 @@ export default class DynamicContentRenderer extends LightningElement {
         if (name && option) {
             this.configuration.util.sendTextMessage(option);
         }
+    }
+
+    /**
+     * Handles successful completion or failture of express payemnt
+     * @param {CustomEvent} event - Event containing the order details
+     */
+    handlePayment(event) {
+        const { name, option } = event?.detail || {};
+        if (name && option) {
+            this.configuration.util.sendTextMessage('Payment complete' + option);
+        }
+
+        // `I paid for order ${evt.data.payload.orderID} with Apple Pay using email ${evt.data.payload.email}`]
+        // 'I canceled Apple Pay'
     }
 
     /**

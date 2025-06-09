@@ -11,13 +11,18 @@ import {
     orderNoLabel,
     totalItemsLabel,
     subtotalLabel,
+    promotionsLabel,
     shippingLabel,
+    shippingDiscountLabel,
     taxesLabel,
     totalLabel,
+    tbdLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
     cartSummaryPrefix,
     cartSummaryMiddle,
+    itemSingular,
+    itemPlural,
 } from './labels';
 
 export default class OrderSummary extends LightningElement {
@@ -31,13 +36,18 @@ export default class OrderSummary extends LightningElement {
         orderNoLabel,
         totalItemsLabel,
         subtotalLabel,
+        promotionsLabel,
         shippingLabel,
+        shippingDiscountLabel,
         taxesLabel,
         totalLabel,
+        tbdLabel,
         freeShippingLabel,
         defaultDeliveryMessage,
         cartSummaryPrefix,
         cartSummaryMiddle,
+        itemSingular,
+        itemPlural,
     };
 
     /**
@@ -56,9 +66,11 @@ export default class OrderSummary extends LightningElement {
      * @returns {Array} Array of items with added formattedPrice property
      */
     get items() {
-        return (this.orderDetails?.items || []).map((item) => ({
+        return (this.orderDetails?.orderLineItems || []).map((item) => ({
             ...item,
-            formattedPrice: this.formatPrice(item.itemSubtotal, this.orderDetails?.currencyCode),
+            name: item.productName,
+            itemSubtotal: item.productSubtotal,
+            formattedPrice: this.formatPrice(item.productSubtotal, this.orderDetails?.currencyCode),
         }));
     }
 
@@ -78,22 +90,69 @@ export default class OrderSummary extends LightningElement {
     }
 
     /**
-     * Gets the formatted shipping cost or free shipping label
-     * @returns {string} Formatted shipping cost or "Free Shipping" label
+     * Gets the formatted promotions amount
+     * @returns {string} Formatted currency string for promotions
+     */
+    get promotions() {
+        const promotions = this.orderDetails?.promotionsAmount || 0;
+        return promotions === 0
+            ? this.formatPrice(0, this.orderDetails?.currencyCode)
+            : `-${this.formatPrice(Math.abs(promotions), this.orderDetails?.currencyCode)}`;
+    }
+
+    /**
+     * Gets the formatted shipping cost, TBD, or free shipping label
+     * @returns {string} Formatted shipping cost, "TBD", or "Free Shipping" label
      */
     get shipping() {
-        const shipping = this.orderDetails?.shippingCost || 0;
+        const shipping = this.orderDetails?.shippingTotal;
+        if (shipping === null || shipping === undefined) {
+            return this.i18n.tbdLabel;
+        }
         return shipping === 0
             ? this.i18n.freeShippingLabel
             : this.formatPrice(shipping, this.orderDetails?.currencyCode);
     }
 
     /**
-     * Gets the formatted tax amount
-     * @returns {string} Formatted currency string for taxes
+     * Gets the formatted shipping discount amount
+     * @returns {string} Formatted currency string for shipping discount
+     */
+    get shippingDiscount() {
+        const discount = this.orderDetails?.shippingDiscount || 0;
+        return discount === 0
+            ? this.formatPrice(0, this.orderDetails?.currencyCode)
+            : `-${this.formatPrice(Math.abs(discount), this.orderDetails?.currencyCode)}`;
+    }
+
+    /**
+     * Gets the formatted tax amount or TBD
+     * @returns {string} Formatted currency string for taxes or "TBD"
      */
     get taxes() {
-        return this.formatPrice(this.orderDetails?.taxes || 0, this.orderDetails?.currencyCode);
+        const taxes = this.orderDetails?.taxTotal;
+        if (taxes === null || taxes === undefined) {
+            return this.i18n.tbdLabel;
+        }
+        return this.formatPrice(taxes, this.orderDetails?.currencyCode);
+    }
+
+    /**
+     * Determines if promotions should be displayed
+     * @returns {boolean} True if promotions amount is greater than 0
+     */
+    get hasPromotions() {
+        const promotions = this.orderDetails?.promotionsAmount || 0;
+        return promotions > 0;
+    }
+
+    /**
+     * Determines if shipping discount should be displayed
+     * @returns {boolean} True if shipping discount amount is greater than 0
+     */
+    get hasShippingDiscount() {
+        const discount = this.orderDetails?.shippingDiscount || 0;
+        return discount > 0;
     }
 
     /**
@@ -109,7 +168,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Order identifier
      */
     get id() {
-        return this.orderDetails?.id || '';
+        return this.orderDetails?.orderNumber || '';
     }
 
     /**
@@ -117,7 +176,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {number} Total count of items
      */
     get totalItems() {
-        return this.orderDetails?.items?.length || 0;
+        return this.orderDetails?.orderLineItems?.length || 0;
     }
 
     /**
@@ -125,7 +184,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Summary information or default delivery message
      */
     get summaryMessage() {
-        return this.orderDetails?.summaryInfo || this.i18n.defaultDeliveryMessage;
+        return this.orderDetails?.deliveryInfo || this.i18n.defaultDeliveryMessage;
     }
 
     /**
@@ -134,6 +193,14 @@ export default class OrderSummary extends LightningElement {
      */
     get isCartSummary() {
         return this.contentType === 'cartSummary';
+    }
+
+    /**
+     * Determines if there is only one item in the cart
+     * @returns {boolean} True if there is exactly one item
+     */
+    get isSingleItem() {
+        return this.totalItems === 1;
     }
 
     /**
@@ -157,7 +224,16 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Cart summary info or default confirmation title
      */
     get confirmationTitle() {
-        return this.isCartSummary ? this.orderDetails?.summaryInfo : this.i18n.confirmationTitle;
+        if (this.isCartSummary) {
+            const summaryInfo = this.orderDetails?.summaryInfo;
+            if (summaryInfo) {
+                // Extract content up to the first <br> tag
+                const brIndex = summaryInfo.indexOf('<br');
+                return brIndex !== -1 ? summaryInfo.substring(0, brIndex) : summaryInfo;
+            }
+            return '';
+        }
+        return this.i18n.confirmationTitle;
     }
 
     /**

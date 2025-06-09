@@ -24,9 +24,8 @@
             <c-cart-summary
                 conten-type={contentType}
                 cart-summary={cartSummary}
-                configuration={configuration}
-                conversation-entry={conversationEntry}
-                oncheckout={handleCheckout}></c-cart-summary>
+                entry-id={entryId}
+                onpayment={handlePayment}></c-cart-summary>
         </template>
         <template lwc:elseif={isOrderConfirmation}>
             <c-order-summary
