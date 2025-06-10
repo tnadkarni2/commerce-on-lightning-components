@@ -5,5 +5,5 @@
  * For full license text, see the LICENSE file in the repo
  * root or https://opensource.org/licenses/apache-2-0/
  */
-import quantityLabel from '@salesforce/label/c.Product_quantityLabel';
-export { quantityLabel };
+import quantityLabelAssistiveText from '@salesforce/label/c.Product_quantityLabelAssistiveText';
+export { quantityLabelAssistiveText };
