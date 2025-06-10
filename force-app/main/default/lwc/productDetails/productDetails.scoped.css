@@ -86,6 +86,7 @@ ul:not(.browser-default) li {
     padding: var(--dxp-g-spacing-small, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
     color: var(--dxp-g-default, black);
     margin: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    margin-left: 0rem;
 }
 
 .variant-button:hover {
@@ -129,4 +130,23 @@ ul:not(.browser-default) li {
 
 .disabled {
     cursor: not-allowed;
+}
+.color-button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--dxp-g-neutral-1, #e2e2e2);
+    padding: 1px;
+}
+
+.variant-button.color-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border: 2px dashed #ccc;
+}
+
+.strikethrough-price {
+    text-decoration: line-through;
+    color: var(--dxp-g-neutral-2);
+    margin-left: 10px;
 }

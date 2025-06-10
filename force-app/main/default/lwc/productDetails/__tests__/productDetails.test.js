@@ -53,7 +53,7 @@ describe('c-product-details positive cases', () => {
         // Price
         const productPrice = element.querySelector('.product-price');
         expect(productPrice).not.toBeNull();
-        expect(productPrice.value).toBe(mockProduct.price.current);
+        expect(productPrice.value).toBe(mockProduct.price.currentPrice);
         expect(productPrice.currencyCode).toBe(mockProduct.price.currencyCode);
 
         // Features
