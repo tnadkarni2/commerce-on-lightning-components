@@ -172,7 +172,7 @@ export const mockProduct = {
         {
             id: 'color',
             label: 'Color',
-            selected: 'JJI15XX',
+            selected: 'JJ169XX',
             options: [
                 {
                     name: 'Black & White',
@@ -189,7 +189,6 @@ export const mockProduct = {
         {
             id: 'size',
             label: 'Size',
-            selected: '006',
             options: [
                 { name: '4', orderable: true, value: '004' },
                 { name: '6', orderable: true, value: '006' },

@@ -15,7 +15,6 @@ export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
 
     _productData;
-
     @api
     get product() {
         return this._productData;
@@ -99,6 +98,25 @@ export default class ProductDetails extends LightningElement {
 
     connectedCallback() {
         this.selectedVariants = this.initialSelectedVariants;
+        this.ensureOrderableSelection();
+    }
+
+    /**
+     * Ensures that selected variants represent an orderable combination.
+     * If a variant has no selection, picks the first orderable option.
+     */
+    ensureOrderableSelection() {
+        this.productVariants.forEach((variant) => {
+            if (!this.selectedVariants[variant.id] && variant?.options?.length) {
+                for (const option of variant.options) {
+                    const isOrderable = this.isVariantOrderable(variant.id, option.value);
+                    if (isOrderable && !this.selectedVariants[variant.id]) {
+                        this.selectedVariants[variant.id] = option.value;
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     /**
@@ -125,7 +143,6 @@ export default class ProductDetails extends LightningElement {
         if (!this._productData?.variationMatrix?.length || !variantId || !optionValue) {
             return false;
         }
-
         return this._productData.variationMatrix.some((matrixVariant) => {
             return (
                 matrixVariant?.variationAttributeValues?.[variantId] === optionValue &&
@@ -142,32 +159,35 @@ export default class ProductDetails extends LightningElement {
         if (!this.productVariants?.length) {
             return [];
         }
-        return this.productVariants.map((variant) => ({
-            ...variant,
-            options: Array.isArray(variant?.options)
-                ? variant.options.reduce((acc, option) => {
-                      if (!option?.value) {
-                          return acc;
-                      }
-                      const isOrderable = this.isVariantOrderable(variant.id, option.value);
-                      return [
-                          ...acc,
-                          {
-                              ...option,
-                              disabled: !isOrderable,
-                              isColor: variant.id === 'color',
-                              ariaPressed: this.selectedVariants[variant.id] === option.value,
-                              ariaLabel: `Select ${option.label} for ${variant.name}`,
-                              class: this.getVariantClass(variant, { ...option }),
-                              style: `background-image: url(${SWATCH_IMAGE_URL_PATTERN.replace(
-                                  '{value}',
-                                  option.value
-                              )})`,
-                          },
-                      ];
-                  }, [])
-                : [],
-        }));
+        return this.productVariants.map((variant) => {
+            return {
+                ...variant,
+                selectedValue: this.selectedVariants[variant.id] || '',
+                options: Array.isArray(variant?.options)
+                    ? variant.options.reduce((acc, option) => {
+                          if (!option?.value) {
+                              return acc;
+                          }
+                          const isOrderable = this.isVariantOrderable(variant.id, option.value);
+                          return [
+                              ...acc,
+                              {
+                                  ...option,
+                                  disabled: !isOrderable,
+                                  isColor: variant.id === 'color',
+                                  ariaPressed: this.selectedVariants[variant.id] === option.value,
+                                  ariaLabel: `Select ${option.label} for ${variant.name}`,
+                                  class: this.getVariantClass(variant, { ...option }),
+                                  style: `background-image: url(${SWATCH_IMAGE_URL_PATTERN.replace(
+                                      '{value}',
+                                      option.value
+                                  )})`,
+                              },
+                          ];
+                      }, [])
+                    : [],
+            };
+        });
     }
 
     handleVariantClick(event) {

@@ -65,14 +65,19 @@
             </template>
         </template>
         <!-- VARIANTS SELECTION -->
-        <div class="variants-container slds-var-p-around_xxsmall">
+        <div class="variants-container slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xx-small">
             <div class="variants-list">
                 <template
                     for:each={variantOptions}
                     for:item="variant">
                     <div key={variant.id}>
-                        <p class="variant-message">{variant.name}</p>
-                        <div class="variant-options">
+                        <div class="variant-message">
+                            <lightning-formatted-rich-text value={variant.label}></lightning-formatted-rich-text>
+                            <lightning-formatted-rich-text
+                                class="variant-selected-value"
+                                value={variant.selectedValue}></lightning-formatted-rich-text>
+                        </div>
+                        <div class="variant-options slds-p-top_xx-small">
                             <template
                                 for:each={variant.options}
                                 for:item="option">

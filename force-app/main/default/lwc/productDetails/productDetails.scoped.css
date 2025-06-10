@@ -86,6 +86,7 @@ ul:not(.browser-default) li {
     padding: var(--dxp-g-spacing-small, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
     color: var(--dxp-g-default, black);
     margin: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    margin-left: 0rem;
 }
 
 .variant-button:hover {
