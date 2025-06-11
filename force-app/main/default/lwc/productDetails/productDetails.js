@@ -24,8 +24,6 @@ export default class ProductDetails extends LightningElement {
         this._productData = value;
     }
 
-    @api maxQuantity = 100000;
-
     i18n = { addToCartAssistiveText, quantityLabelAssistiveText };
 
     selectedVariants = {};
@@ -240,33 +238,43 @@ export default class ProductDetails extends LightningElement {
         );
     }
 
-    _quantity = 1;
+    get quantityConfig() {
+        return {
+            minQuantity: Number(this.product?.quantity?.minQuantity) || 1,
+            increment: Number(this.product?.quantity?.increment) || 1,
+            maxQuantity: Number(this.product?.quantity?.maxQuantity) || 100000,
+        };
+    }
 
+    _quantity;
     @api
     get quantity() {
+        if (!this._quantity) {
+            this._quantity = this.quantityConfig.minQuantity;
+        }
         return this._quantity;
     }
     set quantity(value) {
-        this._quantity = Number(value) || 1;
+        this._quantity = Number(value) || this.quantityConfig.minQuantity;
     }
 
     increment() {
-        if (this._quantity < this.maxQuantity) {
-            this._quantity++;
+        if (this._quantity < this.quantityConfig.maxQuantity) {
+            this._quantity = Number(this._quantity) + this.quantityConfig.increment;
         }
     }
 
     decrement() {
-        if (this._quantity > 1) {
-            this._quantity--;
+        if (this._quantity > this.quantityConfig.minQuantity) {
+            this._quantity = Number(this._quantity) - this.quantityConfig.increment;
         }
     }
 
     get isIncrementDisabled() {
-        return this._quantity >= this.maxQuantity;
+        return this._quantity >= this.quantityConfig.maxQuantity;
     }
 
     get isDecrementDisabled() {
-        return this._quantity <= 1;
+        return this._quantity <= this.quantityConfig.minQuantity;
     }
 }

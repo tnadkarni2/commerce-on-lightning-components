@@ -212,4 +212,9 @@ export const mockProduct = {
         'Premium quality fabric construction',
         'Available in multiple sizes and colors',
     ],
+    quantity: {
+        minQuantity: '0.5',
+        maxQuantity: '10.0',
+        increment: '0.5',
+    },
 };
