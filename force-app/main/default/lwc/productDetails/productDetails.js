@@ -87,8 +87,7 @@ export default class ProductDetails extends LightningElement {
         if (this.selectedVariants?.color) {
             const filteredGroups = this._productData.productImageGroups.filter((imageGroup) => {
                 return imageGroup?.variationAttributes?.some(
-                    (attr) =>
-                        attr?.id === 'color' && attr?.values?.some((val) => val?.value === this.selectedVariants.color)
+                    (attr) => attr?.id === 'color' && attr?.values?.some((val) => val === this.selectedVariants.color)
                 );
             });
             return filteredGroups?.[0]?.images || this._productData.productImageGroups[0]?.images || [];
@@ -98,25 +97,6 @@ export default class ProductDetails extends LightningElement {
 
     connectedCallback() {
         this.selectedVariants = this.initialSelectedVariants;
-        this.ensureOrderableSelection();
-    }
-
-    /**
-     * Ensures that selected variants represent an orderable combination.
-     * If a variant has no selection, picks the first orderable option.
-     */
-    ensureOrderableSelection() {
-        this.productVariants.forEach((variant) => {
-            if (!this.selectedVariants[variant.id] && variant?.options?.length) {
-                for (const option of variant.options) {
-                    const isOrderable = this.isVariantOrderable(variant.id, option.value);
-                    if (isOrderable && !this.selectedVariants[variant.id]) {
-                        this.selectedVariants[variant.id] = option.value;
-                        break;
-                    }
-                }
-            }
-        });
     }
 
     /**
@@ -268,5 +248,9 @@ export default class ProductDetails extends LightningElement {
 
     get isDecrementDisabled() {
         return this._quantity <= 1;
+    }
+
+    get isAddToCartDisabled() {
+        return Object.keys(this.selectedVariants).length !== this.productVariants.length;
     }
 }
