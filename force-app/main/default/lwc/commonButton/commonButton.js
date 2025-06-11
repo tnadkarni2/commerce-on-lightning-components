@@ -18,6 +18,13 @@ export default class CommonButton extends LightningElement {
     disabled = false;
 
     /**
+     * The label text for the button.
+     * @type {?string}
+     */
+    @api
+    label;
+
+    /**
      * The assistive text for the button.
      * @type {?string}
      */

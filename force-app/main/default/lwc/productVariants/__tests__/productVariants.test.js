@@ -82,12 +82,30 @@ describe('c-product-variants', () => {
         expect(variantButtons[1].classList.contains('selected')).toBe(true);
     });
 
-    it('should update selectedVariant property when variant is clicked', async () => {
-        const variantButton = element.querySelector('.variant-button');
-        const variantValue = variantButton['data-value'];
+    it('should maintain correct selection state and dispatch events when variant is clicked', async () => {
+        // Create a spy for the dispatchEvent method
+        const dispatchEventSpy = jest.spyOn(element, 'dispatchEvent');
 
+        // Get the first variant button
+        const variantButton = element.querySelector('c-common-button');
+        const variantValue = variantButton.dataset.value;
+        const variantName = variantButton.dataset.variantName;
+
+        // Click the variant button
         variantButton.click();
+        await Promise.resolve();
 
-        expect(element.selectedVariant).toBe(variantValue);
+        // Verify the event was dispatched with correct data (tests the selection behavior)
+        expect(dispatchEventSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                detail: {
+                    name: variantName,
+                    option: variantValue,
+                },
+            })
+        );
+
+        // Verify the button shows as selected (tests the visual feedback)
+        expect(variantButton.classList.contains('selected')).toBe(true);
     });
 });
