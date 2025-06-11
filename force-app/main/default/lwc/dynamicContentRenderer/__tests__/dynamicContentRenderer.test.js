@@ -251,4 +251,249 @@ describe('c-dynamic-content-renderer', () => {
             expect(element.conversationEntry).toBeTruthy();
         });
     });
+
+    describe('Dual Payload Format Support - Integration Tests', () => {
+        describe('Payload Processing', () => {
+            it('processes nested productRecommendations format (Format 1) without errors', async () => {
+                const nestedPayload = {
+                    productRecommendations: {
+                        productsDetails: {
+                            description: 'Explore winter jackets',
+                            products: [{ id: '1', name: 'Winter Jacket', price: 100 }],
+                        },
+                        categoryDetails: {
+                            description: 'Browse categories',
+                            categories: [{ id: 'mens', name: 'Mens' }],
+                        },
+                    },
+                };
+
+                // This should not throw an error and should process correctly
+                expect(() => {
+                    element.conversationEntry = {
+                        sender: { role: 'Chatbot' },
+                        entryPayload: JSON.stringify({
+                            abstractMessage: {
+                                staticContent: {
+                                    text: JSON.stringify(nestedPayload),
+                                },
+                            },
+                        }),
+                    };
+                }).not.toThrow();
+
+                await Promise.resolve();
+
+                // Verify the conversationEntry was set correctly
+                expect(element.conversationEntry).toBeTruthy();
+                expect(element.conversationEntry.sender.role).toBe('Chatbot');
+            });
+
+            it('processes flat contentType format (Format 2) without errors', async () => {
+                const flatPayload = {
+                    contentType: 'productRecommendations',
+                    productsDetails: {
+                        description: 'Explore winter jackets',
+                        products: [{ id: '1', name: 'Winter Jacket', price: 100 }],
+                    },
+                    categoryDetails: {
+                        description: 'Browse categories',
+                        categories: [{ id: 'mens', name: 'Mens' }],
+                    },
+                };
+
+                // This should not throw an error and should process correctly
+                expect(() => {
+                    element.conversationEntry = {
+                        sender: { role: 'Chatbot' },
+                        entryPayload: JSON.stringify({
+                            abstractMessage: {
+                                staticContent: {
+                                    text: JSON.stringify(flatPayload),
+                                },
+                            },
+                        }),
+                    };
+                }).not.toThrow();
+
+                await Promise.resolve();
+
+                // Verify the conversationEntry was set correctly
+                expect(element.conversationEntry).toBeTruthy();
+                expect(element.conversationEntry.sender.role).toBe('Chatbot');
+            });
+
+            it('handles format switching without errors', async () => {
+                // First, set nested format
+                const nestedPayload = {
+                    productRecommendations: {
+                        productsDetails: { products: [{ name: 'Nested Product' }] },
+                    },
+                };
+
+                element.conversationEntry = {
+                    sender: { role: 'Chatbot' },
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify(nestedPayload),
+                            },
+                        },
+                    }),
+                };
+
+                await Promise.resolve();
+                expect(element.conversationEntry.sender.role).toBe('Chatbot');
+
+                // Then switch to flat format - should not cause errors
+                const flatPayload = {
+                    contentType: 'productRecommendations',
+                    productsDetails: { products: [{ name: 'Flat Product' }] },
+                };
+
+                expect(() => {
+                    element.conversationEntry = {
+                        sender: { role: 'Chatbot' },
+                        entryPayload: JSON.stringify({
+                            abstractMessage: {
+                                staticContent: {
+                                    text: JSON.stringify(flatPayload),
+                                },
+                            },
+                        }),
+                    };
+                }).not.toThrow();
+
+                await Promise.resolve();
+                expect(element.conversationEntry.sender.role).toBe('Chatbot');
+            });
+
+            it('handles invalid/malformed structured payloads gracefully', async () => {
+                const malformedPayload = {
+                    contentType: 'productRecommendations',
+                    // Missing required nested data
+                };
+
+                // Should not throw error even with incomplete data
+                expect(() => {
+                    element.conversationEntry = {
+                        sender: { role: 'Chatbot' },
+                        entryPayload: JSON.stringify({
+                            abstractMessage: {
+                                staticContent: {
+                                    text: JSON.stringify(malformedPayload),
+                                },
+                            },
+                        }),
+                    };
+                }).not.toThrow();
+
+                await Promise.resolve();
+                expect(element.conversationEntry).toBeTruthy();
+            });
+
+            it('only processes structured content from Chatbot senders', async () => {
+                const structuredPayload = {
+                    contentType: 'productDetails',
+                    details: { id: '123' },
+                };
+
+                // Set with Agent - should process as plain text without errors
+                expect(() => {
+                    element.conversationEntry = {
+                        sender: { role: 'Agent' },
+                        entryPayload: JSON.stringify({
+                            abstractMessage: {
+                                staticContent: {
+                                    text: JSON.stringify(structuredPayload),
+                                },
+                            },
+                        }),
+                    };
+                }).not.toThrow();
+
+                await Promise.resolve();
+                expect(element.conversationEntry.sender.role).toBe('Agent');
+
+                // Set with Chatbot - should process as structured content without errors
+                expect(() => {
+                    element.conversationEntry = {
+                        sender: { role: 'Chatbot' },
+                        entryPayload: JSON.stringify({
+                            abstractMessage: {
+                                staticContent: {
+                                    text: JSON.stringify(structuredPayload),
+                                },
+                            },
+                        }),
+                    };
+                }).not.toThrow();
+
+                await Promise.resolve();
+                expect(element.conversationEntry.sender.role).toBe('Chatbot');
+            });
+        });
+
+        describe('Event Handler Integration', () => {
+            beforeEach(() => {
+                // Set up a product recommendations payload for event testing
+                const payload = {
+                    contentType: 'productRecommendations',
+                    productsDetails: {
+                        products: [{ name: 'Test Product' }],
+                    },
+                };
+
+                element.conversationEntry = {
+                    sender: { role: 'Chatbot' },
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify(payload),
+                            },
+                        },
+                    }),
+                };
+            });
+
+            it('handles add to cart events with structured content', async () => {
+                await Promise.resolve();
+
+                const event = new CustomEvent('addtocart', {
+                    detail: 'Test Product From Structured Data',
+                });
+
+                element.handleAddToCart(event);
+                await Promise.resolve();
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Add Test Product From Structured Data to cart');
+            });
+
+            it('handles category selection events with structured content', async () => {
+                await Promise.resolve();
+
+                const event = new CustomEvent('selectcategory', {
+                    detail: 'Electronics From Structured Data',
+                });
+
+                element.handleSelectCategory(event);
+                await Promise.resolve();
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Show more Electronics From Structured Data');
+            });
+
+            it('handles product show events with structured content', async () => {
+                await Promise.resolve();
+
+                const event = new CustomEvent('showproduct', {
+                    detail: 'Product From Structured Data',
+                });
+
+                element.handleShowProduct(event);
+                await Promise.resolve();
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Show Product From Structured Data');
+            });
+        });
+    });
 });

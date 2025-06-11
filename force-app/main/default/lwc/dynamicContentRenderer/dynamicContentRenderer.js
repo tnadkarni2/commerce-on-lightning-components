@@ -168,46 +168,60 @@ export default class DynamicContentRenderer extends LightningElement {
 
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
 
-            if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
+            if (typeof this.staticText?.text === 'string' && this._conversationEntry?.sender?.role === CHATBOT) {
                 try {
                     this.parsedText = JSON.parse(this.staticText.text);
-                    this.contentType = this.parsedText?.contentType || '';
+                    this.contentType = this.parsedText?.contentType || Object.keys(this.parsedText)[0] || '';
                     if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
                         this.contentType = ''; // Reset to empty for unsupported content types
                         this.parsedText = this.staticText?.text;
                     }
                 } catch (error) {
-                    console.error('Failed to parse staticText:', error);
+                    // Silently handle non-JSON text content
                     this.parsedText = this.staticText?.text;
                 }
             } else {
                 this.parsedText = this.staticText?.text;
             }
 
-            if (this.isProductRecommendations && this.parsedText?.productsDetails) {
-                this.productData = this.parsedText.productsDetails.products;
-                this.productsDescription = this.parsedText.productsDetails.description;
+            if (
+                this.isProductRecommendations &&
+                (this.parsedText?.productsDetails || this.parsedText?.productRecommendations?.productsDetails)
+            ) {
+                this.productData =
+                    this.parsedText?.productsDetails?.products ||
+                    this.parsedText?.productRecommendations?.productsDetails?.products;
+                this.productsDescription =
+                    this.parsedText?.productsDetails?.description ||
+                    this.parsedText?.productRecommendations?.productsDetails?.description;
             }
 
-            if (this.isProductRecommendations && this.parsedText?.categoryDetails) {
-                this.categoryData = this.parsedText.categoryDetails.categories;
-                this.categoriesDescription = this.parsedText.categoryDetails.description;
+            if (
+                this.isProductRecommendations &&
+                (this.parsedText?.categoryDetails || this.parsedText?.productRecommendations?.categoryDetails)
+            ) {
+                this.categoryData =
+                    this.parsedText?.categoryDetails?.categories ||
+                    this.parsedText?.productRecommendations?.categoryDetails?.categories;
+                this.categoriesDescription =
+                    this.parsedText?.categoryDetails?.description ||
+                    this.parsedText?.productRecommendations?.categoryDetails?.description;
             }
 
-            if (this.isProductVariants && this.parsedText?.details) {
-                this.productVariants = this.parsedText.details;
+            if (this.isProductVariants && (this.parsedText?.details || this.parsedText?.productVariants?.details)) {
+                this.productVariants = this.parsedText?.details || this.parsedText?.productVariants?.details;
             }
 
-            if (this.isProductDetails && this.parsedText?.details) {
-                this.productDetails = this.parsedText.details;
+            if (this.isProductDetails && (this.parsedText?.details || this.parsedText?.productDetails?.details)) {
+                this.productDetails = this.parsedText?.details || this.parsedText?.productDetails?.details;
             }
 
-            if (this.isCartSummary && this.parsedText?.details) {
-                this.cartSummary = this.parsedText.details;
+            if (this.isCartSummary && (this.parsedText?.details || this.parsedText?.cartSummary?.details)) {
+                this.cartSummary = this.parsedText?.details || this.parsedText?.cartSummary?.details;
             }
 
-            if (this.isOrderConfirmation && this.parsedText?.details) {
-                this.orderDetails = this.parsedText.details;
+            if (this.isOrderConfirmation && (this.parsedText?.details || this.parsedText?.orderConfirmation?.details)) {
+                this.orderDetails = this.parsedText?.details || this.parsedText?.orderConfirmation?.details;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -246,13 +260,21 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {object} The processed component data.
      */
     processProductRecommendations() {
-        if (this.parsedText?.productsDetails) {
-            this.componentData.productData = this.parsedText.productsDetails.products;
-            this.componentData.productsDescription = this.parsedText.productsDetails.description;
+        if (this.parsedText?.productsDetails || this.parsedText?.productRecommendations?.productsDetails) {
+            this.componentData.productData =
+                this.parsedText?.productsDetails?.products ||
+                this.parsedText?.productRecommendations?.productsDetails?.products;
+            this.componentData.productsDescription =
+                this.parsedText?.productsDetails?.description ||
+                this.parsedText?.productRecommendations?.productsDetails?.description;
         }
-        if (this.parsedText?.categoryDetails) {
-            this.componentData.categoryData = this.parsedText.categoryDetails.categories;
-            this.componentData.categoriesDescription = this.parsedText.categoryDetails.description;
+        if (this.parsedText?.categoryDetails || this.parsedText?.productRecommendations?.categoryDetails) {
+            this.componentData.categoryData =
+                this.parsedText?.categoryDetails?.categories ||
+                this.parsedText?.productRecommendations?.categoryDetails?.categories;
+            this.componentData.categoriesDescription =
+                this.parsedText?.categoryDetails?.description ||
+                this.parsedText?.productRecommendations?.categoryDetails?.description;
         }
         return this.componentData;
     }
@@ -262,8 +284,8 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {object} The processed component data.
      */
     processProductDetails() {
-        if (this.parsedText?.details) {
-            this.componentData.product = this.parsedText.details;
+        if (this.parsedText?.details || this.parsedText?.productDetails?.details) {
+            this.componentData.product = this.parsedText?.details || this.parsedText?.productDetails?.details;
         }
         return this.componentData;
     }
@@ -273,8 +295,8 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {object} The processed component data.
      */
     processProductVariants() {
-        if (this.parsedText?.details) {
-            this.componentData.productVariants = this.parsedText.details;
+        if (this.parsedText?.details || this.parsedText?.productVariants?.details) {
+            this.componentData.productVariants = this.parsedText?.details || this.parsedText?.productVariants?.details;
         }
         return this.componentData;
     }
@@ -284,8 +306,8 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {object} The processed component data.
      */
     processCartSummary() {
-        if (this.parsedText?.details) {
-            this.componentData.cartSummary = this.parsedText.details;
+        if (this.parsedText?.details || this.parsedText?.cartSummary?.details) {
+            this.componentData.cartSummary = this.parsedText?.details || this.parsedText?.cartSummary?.details;
         }
         return this.componentData;
     }
@@ -295,8 +317,8 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {object} The processed component data.
      */
     processOrderConfirmation() {
-        if (this.parsedText?.details) {
-            this.componentData.orderDetails = this.parsedText.details;
+        if (this.parsedText?.details || this.parsedText?.orderConfirmation?.details) {
+            this.componentData.orderDetails = this.parsedText?.details || this.parsedText?.orderConfirmation?.details;
             this.componentData.contentType = this.contentType;
         }
         return this.componentData;
