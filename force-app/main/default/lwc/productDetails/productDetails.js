@@ -260,13 +260,13 @@ export default class ProductDetails extends LightningElement {
 
     increment() {
         if (this._quantity < this.quantityConfig.maxQuantity) {
-            this._quantity = Number(this._quantity) + this.quantityConfig.increment;
+            this._quantity = this._quantity + this.quantityConfig.increment;
         }
     }
 
     decrement() {
         if (this._quantity > this.quantityConfig.minQuantity) {
-            this._quantity = Number(this._quantity) - this.quantityConfig.increment;
+            this._quantity = this._quantity - this.quantityConfig.increment;
         }
     }
 
