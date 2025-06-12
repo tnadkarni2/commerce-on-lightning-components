@@ -55,6 +55,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {Intl.NumberFormat} Currency formatter instance
      */
     get formattedCurrency() {
+        console.log('order details from order', this.orderDetails);
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: this.orderDetails?.currencyCode || 'USD',
@@ -66,11 +67,14 @@ export default class OrderSummary extends LightningElement {
      * @returns {Array} Array of items with added formattedPrice property
      */
     get items() {
-        return (this.orderDetails?.orderLineItems || []).map((item) => ({
+        return (this.orderDetails?.orderLineItems || this.orderDetails?.items || []).map((item) => ({
             ...item,
-            name: item.productName,
-            itemSubtotal: item.productSubtotal,
-            formattedPrice: this.formatPrice(item.productSubtotal, this.orderDetails?.currencyCode),
+            name: item.name || item.productName,
+            itemSubtotal: item.itemSubtotal || item.productSubtotal,
+            formattedPrice: this.formatPrice(
+                item.itemSubtotal || item.productSubtotal,
+                this.orderDetails?.currencyCode
+            ),
         }));
     }
 
@@ -176,7 +180,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {number} Total count of items
      */
     get totalItems() {
-        return this.orderDetails?.orderLineItems?.length || 0;
+        return this.orderDetails?.orderLineItems?.length || this.orderDetails?.items?.length || 0;
     }
 
     /**

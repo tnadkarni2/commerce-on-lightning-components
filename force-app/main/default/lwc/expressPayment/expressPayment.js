@@ -12,8 +12,6 @@ import { api, LightningElement } from 'lwc';
 // const CHATBOT = 'Chatbot';
 // const PARTICIPANT_TYPES = [ENDUSER, AGENT, CHATBOT];
 
-const DOMAIN = 'https://zyom-004.unified.demandware.net';
-
 export default class ExpressPayment extends LightningElement {
     windowMessageListener = null;
 
@@ -45,24 +43,33 @@ export default class ExpressPayment extends LightningElement {
         this.windowMessageListener = null;
     }
 
-    handleWindowMessage(evt) {
-        if (evt.data.type === 'express.dimensions') {
-            const iframe = this.template.querySelector('iframe');
-            iframe.style.height = 500 + 'px';
+    handleWindowMessage(event) {
+        if (event.data.type === 'express.payment.available') {
+            console.log('express.payment.available');
+            this.dispatchEvent(
+                new CustomEvent('expressloaded', {
+                    detail: { available: true },
+                })
+            );
         }
 
-        if (evt.origin !== DOMAIN || evt.data.id !== this.entryId) {
-            return;
+        if (event.data.type === 'express.payment.unavailable') {
+            console.log('express.payment.unavailable');
+            this.dispatchEvent(
+                new CustomEvent('expressloaded', {
+                    detail: { available: false },
+                })
+            );
         }
 
-        if (evt.data.success === true) {
+        if (event.data.type === 'express.payment.success') {
             this.dispatchEvent(
                 new CustomEvent('payment', {
                     bubbles: true,
-                    detail: evt.data.payload.orderID,
+                    detail: event.data.payload.orderId,
                 })
             );
-        } else if (evt.data.success === false) {
+        } else if (event.data.type === 'express.payment.failure') {
             this.dispatchEvent(
                 new CustomEvent('payment', {
                     bubbles: true,

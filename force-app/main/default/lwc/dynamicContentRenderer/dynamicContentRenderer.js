@@ -133,7 +133,7 @@ export default class DynamicContentRenderer extends LightningElement {
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
             this.entryId = this.entryPayload.id;
 
-            if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
+            if (typeof this.staticText?.text === 'string') {
                 try {
                     this.parsedText = JSON.parse(
                         this.staticText.text
@@ -176,8 +176,8 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.cartSummary = this.parsedText.details;
             }
 
-            if (this.isOrderConfirmation && this.parsedText?.details) {
-                this.orderDetails = this.parsedText.details;
+            if (this.isOrderConfirmation) {
+                this.orderDetails = JSON.parse(this.parsedText).b2cOrderConfirmationDetailsActionResult;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -246,7 +246,23 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'orderConfirmation'; otherwise, false.
      */
     get isOrderConfirmation() {
-        return this.contentType === CONTENT_TYPES.ORDER_CONFIRMATION;
+        try {
+            return !!JSON.parse(this.parsedText).b2cOrderConfirmationDetailsActionResult;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    /**
+     * Determines if the content type is order completed.
+     * @returns {boolean} True if it is for a completed order; otherwise, false.
+     */
+    get isOrderCompleted() {
+        try {
+            return !!JSON.parse(this.parsedText).paymentConfirmed;
+        } catch (error) {
+            return false;
+        }
     }
 
     /**
@@ -306,9 +322,10 @@ export default class DynamicContentRenderer extends LightningElement {
      * @param {CustomEvent} event - Event containing the order details
      */
     handlePayment(event) {
-        const { name, option } = event?.detail || {};
-        if (name && option) {
-            this.configuration.util.sendTextMessage('Payment complete' + option);
+        if (event.detail) {
+            this.configuration.util.sendTextMessage(`{"paymentConfirmed": {"orderNumber": "${event.detail}"}}`);
+        } else {
+            this.configuration.util.sendTextMessage('Apple Pay failed');
         }
 
         // `I paid for order ${evt.data.payload.orderID} with Apple Pay using email ${evt.data.payload.email}`]
@@ -341,5 +358,13 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get textContent() {
         return this.parsedText;
+    }
+
+    /**
+     * Returns the succesfully completed order text.
+     * @returns {string} The order completion text.
+     */
+    get orderCompletedText() {
+        return 'Paid with Apple Pay';
     }
 }

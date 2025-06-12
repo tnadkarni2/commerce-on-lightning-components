@@ -34,7 +34,7 @@
     align-items: center;
     z-index: 10;
     border-radius: var(--ref-c-common-button-radius-border, var(--dxp-s-button-radius-border));
-    margin: var(--dxp-g-spacing-xsmall, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
+    margin: 0 var(--dxp-g-spacing-medium, 1rem) var(--dxp-g-spacing-xsmall, 0.5rem);
 }
 
 .express-container {
@@ -42,7 +42,10 @@
 }
 
 .button-checkout {
-    --ref-c-common-button-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-color: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-color-border: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-color-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-color-border-hover: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color-active: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color-hover: var(--dxp-g-success-contrast-2);

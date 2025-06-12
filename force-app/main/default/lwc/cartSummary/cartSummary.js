@@ -7,6 +7,9 @@
  */
 import { api, LightningElement, track } from 'lwc';
 
+// Global button type configuration - set to 'checkout' or 'cart'
+const BUTTON_TYPE = 'checkout';
+
 // Button class constants
 const BUTTON_CLASSES = {
     VIEW_CART: 'button-view-cart',
@@ -16,6 +19,7 @@ const BUTTON_CLASSES = {
 // Button label constants
 const BUTTON_LABELS = {
     CHECKOUT: 'Checkout',
+    VIEW_CART: 'View Cart',
 };
 
 /**
@@ -28,7 +32,6 @@ const BUTTON_LABELS = {
 
 /**
  * @typedef {object} CartSummaryData
- * @property {CartButton[]} buttons - Array of buttons
  * @property {string} header - Rich text content for the header
  * @property {string} footer - Rich text content for the footer
  */
@@ -52,16 +55,7 @@ export default class CartSummary extends LightningElement {
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
      */
-    @api cartSummary = {
-        buttons: [
-            {
-                buttonLabel: 'Checkout',
-                buttonLink: '/checkout',
-                variant: 'secondary',
-            },
-        ],
-        footer: 'Shipping and taxes calculated at checkout',
-    };
+    @api cartSummary = {};
 
     /**
      * @description Conversation entry ID needed for express button generation
@@ -76,10 +70,18 @@ export default class CartSummary extends LightningElement {
     @track isExpressLoaded = false;
 
     /**
-     * @description Handles the expressLoaded event from c-express-payment component
+     * @description Tracks whether the express payment is available
+     * @type {boolean}
      */
-    handleExpressLoaded() {
+    @track isExpressAvailable = false;
+
+    /**
+     * @description Handles the expressLoaded event from c-express-payment component
+     * @param {CustomEvent} event - The expressloaded event containing availability detail
+     */
+    handleExpressLoaded(event) {
         this.isExpressLoaded = true;
+        this.isExpressAvailable = event.detail?.available || false;
     }
 
     /**
@@ -87,6 +89,7 @@ export default class CartSummary extends LightningElement {
      * @returns {string} CSS classes based on loading state
      */
     get loadingContainerClass() {
+        console.log('isExpressLoaded', this.cartSummary);
         return `loading-container slds-is-relative${this.isExpressLoaded ? ' loaded' : ''}`;
     }
 
@@ -95,9 +98,17 @@ export default class CartSummary extends LightningElement {
      * @returns {string} CSS classes based on loading state
      */
     get expressContainerClass() {
-        const baseClasses =
-            'express-container slds-col slds-p-left_medium slds-p-right_medium slds-p-top_x-small slds-p-top_x-small';
+        const baseClasses = 'express-container slds-col slds-p-left_medium slds-p-right_medium';
         return this.isExpressLoaded ? `${baseClasses} slds-p-bottom_x-small` : baseClasses;
+    }
+
+    /**
+     * @description Gets the inline styles for the express container
+     * @returns {string} CSS styles to hide/show the express container
+     */
+    get expressContainerStyle() {
+        // Hide the express container if it's loaded but not available
+        return this.isExpressLoaded && !this.isExpressAvailable ? 'display: none;' : '';
     }
 
     /**
@@ -111,25 +122,24 @@ export default class CartSummary extends LightningElement {
             return;
         }
 
-        const button = this.buttons.find((btn) => btn.class === buttonClass);
+        const button = this.button;
         if (button?.buttonLink) {
             window.open(button.buttonLink, '_blank');
         }
     }
 
     /**
-     * @description Computed property that returns formatted button data
-     * @returns {Array} Array of button objects with class and variant properties
+     * @description Computed property that returns the single button configuration
+     * @returns {object} Button object with class and variant properties
      */
-    get buttons() {
-        if (!Array.isArray(this.cartSummary?.buttons)) {
-            return [];
-        }
+    get button() {
+        const isCheckout = BUTTON_TYPE === 'checkout';
 
-        return this.cartSummary.buttons.map((button) => ({
-            ...button,
-            class: button.buttonLabel === BUTTON_LABELS.CHECKOUT ? BUTTON_CLASSES.CHECKOUT : BUTTON_CLASSES.VIEW_CART,
-            variant: button.buttonLabel === BUTTON_LABELS.CHECKOUT ? 'primary' : 'secondary',
-        }));
+        return {
+            buttonLabel: isCheckout ? BUTTON_LABELS.CHECKOUT : BUTTON_LABELS.VIEW_CART,
+            buttonLink: isCheckout ? '/checkout' : '/cart',
+            class: isCheckout ? BUTTON_CLASSES.CHECKOUT : BUTTON_CLASSES.VIEW_CART,
+            variant: this.isExpressAvailable ? 'secondary' : 'primary',
+        };
     }
 }
