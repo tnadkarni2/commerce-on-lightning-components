@@ -126,6 +126,22 @@ export const mockProduct = {
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
+                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7b33c762/images/large/PG.10215243.JJDS0XX.PZ.jpg',
+                    title: 'Mini Print Jacket, Black & White',
+                },
+                {
+                    alt: 'Mini Print Jacket, Black & White, large',
+                    disBaseLink: null,
+                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
+                    title: 'Mini Print Jacket, Black & White',
+                },
+            ],
+        },
+        {
+            images: [
+                {
+                    alt: 'Mini Print Jacket, Black & White, large',
+                    disBaseLink: null,
                     link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd85244e4/images/large/PG.10232592.JJ0DDXX.PZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
@@ -158,11 +174,7 @@ export const mockProduct = {
             variationAttributes: [
                 {
                     id: 'color',
-                    values: [
-                        {
-                            value: 'JJ169XX',
-                        },
-                    ],
+                    values: ['JJ169XX'],
                 },
             ],
             viewType: 'large',
