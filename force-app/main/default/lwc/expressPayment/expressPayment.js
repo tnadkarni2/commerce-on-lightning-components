@@ -45,7 +45,6 @@ export default class ExpressPayment extends LightningElement {
 
     handleWindowMessage(event) {
         if (event.data.type === 'express.payment.available') {
-            console.log('express.payment.available');
             this.dispatchEvent(
                 new CustomEvent('expressloaded', {
                     detail: { available: true },
@@ -54,7 +53,6 @@ export default class ExpressPayment extends LightningElement {
         }
 
         if (event.data.type === 'express.payment.unavailable') {
-            console.log('express.payment.unavailable');
             this.dispatchEvent(
                 new CustomEvent('expressloaded', {
                     detail: { available: false },
@@ -69,7 +67,9 @@ export default class ExpressPayment extends LightningElement {
                     detail: event.data.payload.orderId,
                 })
             );
-        } else if (event.data.type === 'express.payment.failure') {
+        }
+
+        if (event.data.type === 'express.payment.failure') {
             this.dispatchEvent(
                 new CustomEvent('payment', {
                     bubbles: true,

@@ -89,7 +89,6 @@ export default class CartSummary extends LightningElement {
      * @returns {string} CSS classes based on loading state
      */
     get loadingContainerClass() {
-        console.log('isExpressLoaded', this.cartSummary);
         return `loading-container slds-is-relative${this.isExpressLoaded ? ' loaded' : ''}`;
     }
 
