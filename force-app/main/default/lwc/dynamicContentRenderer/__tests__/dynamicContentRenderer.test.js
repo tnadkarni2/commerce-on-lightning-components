@@ -274,4 +274,108 @@ describe('c-dynamic-content-renderer', () => {
         const richTextElement = element.querySelector('lightning-formatted-rich-text');
         expect(richTextElement.value).toBe('Invalid JSON {');
     });
+
+    it('handles successful payment event correctly', async () => {
+        const cartSummaryPayload = {
+            contentType: 'cartSummary',
+            details: {
+                header: 'Your Cart',
+                footer: 'Total: $50.00',
+                items: [{ name: 'Test Product', price: 50 }],
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(cartSummaryPayload),
+                    },
+                },
+            }),
+        };
+        await Promise.resolve();
+
+        const cartSummaryElement = element.querySelector('c-cart-summary');
+        expect(cartSummaryElement).toBeTruthy();
+
+        const event = new CustomEvent('payment', {
+            detail: 'ORDER-123456',
+        });
+
+        cartSummaryElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockConfiguration.util.sendTextMessage).toHaveBeenCalledWith(
+            '{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "ORDER-123456"}}'
+        );
+    });
+
+    it('handles failed payment event correctly', async () => {
+        const cartSummaryPayload = {
+            contentType: 'cartSummary',
+            details: {
+                header: 'Your Cart',
+                footer: 'Total: $50.00',
+                items: [{ name: 'Test Product', price: 50 }],
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(cartSummaryPayload),
+                    },
+                },
+            }),
+        };
+        await Promise.resolve();
+
+        const cartSummaryElement = element.querySelector('c-cart-summary');
+        expect(cartSummaryElement).toBeTruthy();
+
+        const event = new CustomEvent('payment', {
+            detail: null, // Failed payment
+        });
+
+        cartSummaryElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockConfiguration.util.sendTextMessage).toHaveBeenCalledWith('Apple Pay failed');
+    });
+
+    it('handles payment event with undefined detail correctly', async () => {
+        const cartSummaryPayload = {
+            contentType: 'cartSummary',
+            details: {
+                header: 'Your Cart',
+                footer: 'Total: $50.00',
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(cartSummaryPayload),
+                    },
+                },
+            }),
+        };
+        await Promise.resolve();
+
+        const cartSummaryElement = element.querySelector('c-cart-summary');
+        const event = new CustomEvent('payment', {
+            detail: undefined, // Failed payment
+        });
+
+        cartSummaryElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockConfiguration.util.sendTextMessage).toHaveBeenCalledWith('Apple Pay failed');
+    });
 });

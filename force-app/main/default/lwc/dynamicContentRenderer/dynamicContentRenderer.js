@@ -18,6 +18,7 @@ const CONTENT_TYPES = Object.freeze({
     PRODUCT_DETAILS: 'productDetails',
     CART_SUMMARY: 'cartSummary',
     ORDER_CONFIRMATION: 'orderConfirmation',
+    ORDER_COMPLETED: 'orderCompleted',
 });
 
 /**
@@ -133,15 +134,9 @@ export default class DynamicContentRenderer extends LightningElement {
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
             this.entryId = this.entryPayload.id;
 
-            if (typeof this.staticText?.text === 'string') {
+            if (typeof this.staticText?.text === 'string' && this.staticText?.text.includes('contentType')) {
                 try {
-                    this.parsedText = JSON.parse(
-                        this.staticText.text
-                            .replace('```json', '')
-                            .replace('```', '')
-                            .replaceAll('\\[', '[')
-                            .replaceAll('\\]', ']')
-                    );
+                    this.parsedText = JSON.parse(this.staticText.text);
                     this.contentType = this.parsedText?.contentType || '';
                     if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
                         this.parsedText = this.staticText?.text;
@@ -176,8 +171,8 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.cartSummary = this.parsedText.details;
             }
 
-            if (this.isOrderConfirmation) {
-                this.orderDetails = JSON.parse(this.parsedText).b2cOrderConfirmationDetailsActionResult;
+            if (this.isOrderConfirmation && this.parsedText?.details) {
+                this.orderDetails = this.parsedText.details;
             }
         } catch (error) {
             console.error('Failed to process entryPayload:', error);
@@ -246,11 +241,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if the content type is 'orderConfirmation'; otherwise, false.
      */
     get isOrderConfirmation() {
-        try {
-            return !!JSON.parse(this.parsedText).b2cOrderConfirmationDetailsActionResult;
-        } catch (error) {
-            return false;
-        }
+        return this.contentType === CONTENT_TYPES.ORDER_CONFIRMATION;
     }
 
     /**
@@ -258,11 +249,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} True if it is for a completed order; otherwise, false.
      */
     get isOrderCompleted() {
-        try {
-            return !!JSON.parse(this.parsedText).paymentConfirmed;
-        } catch (error) {
-            return false;
-        }
+        return this.contentType === CONTENT_TYPES.ORDER_COMPLETED;
     }
 
     /**
@@ -323,13 +310,12 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     handlePayment(event) {
         if (event.detail) {
-            this.configuration.util.sendTextMessage(`{"paymentConfirmed": {"orderNumber": "${event.detail}"}}`);
+            this.configuration.util.sendTextMessage(
+                `{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "${event.detail}"}}`
+            );
         } else {
             this.configuration.util.sendTextMessage('Apple Pay failed');
         }
-
-        // `I paid for order ${evt.data.payload.orderID} with Apple Pay using email ${evt.data.payload.email}`]
-        // 'I canceled Apple Pay'
     }
 
     /**
