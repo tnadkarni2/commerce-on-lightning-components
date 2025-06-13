@@ -45,13 +45,6 @@ export default class CartSummary extends LightningElement {
     static renderMode = 'light';
 
     /**
-     * @description Content type from the agent response
-     * @type {string}
-     */
-
-    @api contentType = 'cartSummary';
-
-    /**
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
      */
@@ -121,9 +114,8 @@ export default class CartSummary extends LightningElement {
             return;
         }
 
-        const button = this.button;
-        if (button?.buttonLink) {
-            window.open(button.buttonLink, '_blank');
+        if (this.button?.buttonLink) {
+            window.open(this.button.buttonLink, '_blank');
         }
     }
 

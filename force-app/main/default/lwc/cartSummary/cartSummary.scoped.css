@@ -55,7 +55,7 @@
     --ref-c-common-button-primary-color-border-hover: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color-background-active: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color-border-active: var(--dxp-g-neutral-1);
-    height: 32px;
+    height: 32px; /* Matching height to exact express button height */
 }
 
 .button-view-cart {

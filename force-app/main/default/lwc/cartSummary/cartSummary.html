@@ -1,10 +1,9 @@
 <template lwc:render-mode="light">
     <div class="cart-summary slds-grid slds-grid_vertical">
         <c-order-summary
-            content-type={contentType}
             order-details={cartSummary}
-        ></c-order-summary>
-        
+            is-cart-summary></c-order-summary>
+
         <!-- Container for express payment and buttons with spinner overlay -->
         <div class={loadingContainerClass}>
             <!-- Loading spinner -->
@@ -12,19 +11,19 @@
                 <div class="spinner-overlay slds-is-absolute">
                     <lightning-spinner
                         alternative-text="Loading..."
-                        size="x-small">
-                    </lightning-spinner>
+                        size="x-small"></lightning-spinner>
                 </div>
             </template>
-            
+
             <!-- Express payment component - always rendered so it can fire events but hidden when not available -->
-            <div class={expressContainerClass} style={expressContainerStyle}>
-                <c-express-payment 
+            <div
+                class={expressContainerClass}
+                style={expressContainerStyle}>
+                <c-express-payment
                     entry-id={entryId}
-                    onexpressloaded={handleExpressLoaded}>
-                </c-express-payment>
+                    onexpressloaded={handleExpressLoaded}></c-express-payment>
             </div>
-            
+
             <!-- Buttons - only shown after express payment loads -->
             <template if:true={isExpressLoaded}>
                 <div class="slds-col slds-p-left_medium slds-p-right_medium">
@@ -39,7 +38,7 @@
                 </div>
             </template>
         </div>
-        
+
         <div
             class="slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_xx-small"
             data-id="footer">

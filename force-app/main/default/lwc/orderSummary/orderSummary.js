@@ -26,8 +26,8 @@ import {
 } from './labels';
 
 export default class OrderSummary extends LightningElement {
-    @api contentType;
     @api orderDetails;
+    @api isCartSummary = false;
 
     isExpanded = false;
 
@@ -183,14 +183,6 @@ export default class OrderSummary extends LightningElement {
      */
     get summaryMessage() {
         return this.orderDetails?.footerMessage || this.i18n.defaultDeliveryMessage;
-    }
-
-    /**
-     * Determines if this is a cart summary view
-     * @returns {boolean} True if content type is 'cartSummary'
-     */
-    get isCartSummary() {
-        return this.contentType === 'cartSummary';
     }
 
     /**

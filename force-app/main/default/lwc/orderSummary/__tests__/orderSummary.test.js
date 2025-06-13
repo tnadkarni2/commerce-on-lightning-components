@@ -216,7 +216,7 @@ describe('c-order-summary', () => {
 
         it('displays cart summary format when contentType is cartSummary', async () => {
             const element = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: mockCartData,
             });
 
@@ -231,7 +231,7 @@ describe('c-order-summary', () => {
 
         it('uses headerMessage as confirmation title when contentType is cartSummary', async () => {
             const element = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: mockCartData,
             });
 
@@ -242,7 +242,7 @@ describe('c-order-summary', () => {
 
         it('applies cart-summary-title class when contentType is cartSummary', async () => {
             const element = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: mockCartData,
             });
 
@@ -291,7 +291,7 @@ describe('c-order-summary', () => {
             };
 
             const element = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: mockDataWithBrTag,
             });
 
@@ -306,7 +306,7 @@ describe('c-order-summary', () => {
             delete mockDataWithoutHeader.headerMessage;
 
             const element = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: mockDataWithoutHeader,
             });
 
@@ -322,7 +322,7 @@ describe('c-order-summary', () => {
             };
 
             const elementSingle = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: singleItemData,
             });
 
@@ -334,7 +334,7 @@ describe('c-order-summary', () => {
 
             // Test with multiple items
             const elementMultiple = await createComponent({
-                contentType: 'cartSummary',
+                isCartSummary: true,
                 orderDetails: mockCartData,
             });
 

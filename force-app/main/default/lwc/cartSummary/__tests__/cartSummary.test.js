@@ -53,13 +53,11 @@ describe('c-cart-summary', () => {
         it('should set cart summary correctly', () => {
             expect(element.cartSummary).toEqual(mockCartSummary);
             expect(element.entryId).toBe('test-entry-123');
-            expect(element.contentType).toBe('cartSummary');
         });
 
         it('should render c-order-summary with correct props', () => {
             const orderSummary = element.querySelector('c-order-summary');
             expect(orderSummary).not.toBeNull();
-            expect(orderSummary.contentType).toBe('cartSummary');
             expect(orderSummary.orderDetails).toEqual(mockCartSummary);
         });
 
@@ -130,7 +128,6 @@ describe('c-cart-summary', () => {
 
     describe('Component property validation', () => {
         it('should have default values for component properties', () => {
-            expect(element.contentType).toBe('cartSummary');
             expect(element.cartSummary).toEqual(mockCartSummary);
             expect(element.entryId).toBe('test-entry-123');
         });
