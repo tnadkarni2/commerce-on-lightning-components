@@ -6,7 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { createElement } from 'lwc';
-import OrderSummary from 'c/orderSummary';
+import SummaryDetails from 'c/summaryDetails';
 
 const mockOrderData = {
     orderNumber: '12345',
@@ -28,7 +28,7 @@ const mockOrderDataFreeShipping = {
     total: 108.0,
 };
 
-describe('c-order-summary', () => {
+describe('c-summary-details', () => {
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -37,13 +37,13 @@ describe('c-order-summary', () => {
     });
 
     /**
-     * Creates and appends the c-order-confirmation-message to the DOM.
+     * Creates and appends the c-summary-details to the DOM.
      * @param {object} [config] - Configuration object to assign to the component element.
      * @returns {Promise<HTMLElement>} A promise that resolves to the component element after it has rendered.
      */
     async function createComponent(config = {}) {
-        const element = createElement('c-order-summary', {
-            is: OrderSummary,
+        const element = createElement('c-summary-details', {
+            is: SummaryDetails,
         });
         Object.assign(element, config);
         document.body.appendChild(element);
@@ -700,4 +700,4 @@ describe('c-order-summary', () => {
             expect(headerEl.classList.contains('expanded')).toBe(false);
         });
     });
-});
+}); 

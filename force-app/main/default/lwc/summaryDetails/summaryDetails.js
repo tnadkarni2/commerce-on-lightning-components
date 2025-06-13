@@ -25,7 +25,7 @@ import {
     itemPlural,
 } from './labels';
 
-export default class OrderSummary extends LightningElement {
+export default class SummaryDetails extends LightningElement {
     @api orderDetails;
     @api isCartSummary = false;
 
@@ -214,16 +214,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Cart summary info or default confirmation title
      */
     get confirmationTitle() {
-        if (this.isCartSummary) {
-            const headerMessage = this.orderDetails?.headerMessage;
-            if (headerMessage) {
-                // Extract content up to the first <br> tag
-                const brIndex = headerMessage.indexOf('<br');
-                return brIndex !== -1 ? headerMessage.substring(0, brIndex) : headerMessage;
-            }
-            return '';
-        }
-        return this.i18n.confirmationTitle;
+        return this.isCartSummary ? this.orderDetails?.headerMessage : this.i18n.confirmationTitle;
     }
 
     /**
@@ -253,4 +244,4 @@ export default class OrderSummary extends LightningElement {
     handleToggleExpanded() {
         this.isExpanded = !this.isExpanded;
     }
-}
+} 

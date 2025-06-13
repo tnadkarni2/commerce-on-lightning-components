@@ -8,6 +8,12 @@
 import { createElement } from 'lwc';
 import DynamicContentRenderer from 'c/dynamicContentRenderer';
 
+// Mock the labels
+jest.mock('../labels', () => ({
+    applePayFailedLabel: 'Apple Pay failed',
+    applePayCompletedLabel: 'Paid with Apple Pay',
+}), { virtual: true });
+
 jest.mock(
     'experience/styling',
     () => ({

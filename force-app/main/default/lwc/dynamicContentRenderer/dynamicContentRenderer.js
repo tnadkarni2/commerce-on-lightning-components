@@ -6,6 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
+import { applePayFailedLabel, applePayCompletedLabel } from './labels';
 
 const MESSAGE_CONTENT_CLASS = 'embedded-messaging-message-content';
 const ENDUSER = 'EndUser';
@@ -314,7 +315,7 @@ export default class DynamicContentRenderer extends LightningElement {
                 `{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "${event.detail}"}}`
             );
         } else {
-            this.configuration.util.sendTextMessage('Apple Pay failed');
+            this.configuration.util.sendTextMessage(applePayFailedLabel);
         }
     }
 
@@ -351,6 +352,6 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {string} The order completion text.
      */
     get orderCompletedText() {
-        return 'Paid with Apple Pay';
+        return applePayCompletedLabel;
     }
 }

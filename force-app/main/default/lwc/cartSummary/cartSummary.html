@@ -1,8 +1,8 @@
 <template lwc:render-mode="light">
     <div class="cart-summary slds-grid slds-grid_vertical">
-        <c-order-summary
+        <c-summary-details
             order-details={cartSummary}
-            is-cart-summary></c-order-summary>
+            is-cart-summary></c-summary-details>
 
         <!-- Container for express payment and buttons with spinner overlay -->
         <div class={loadingContainerClass}>
@@ -21,6 +21,7 @@
                 style={expressContainerStyle}>
                 <c-express-payment
                     entry-id={entryId}
+                    express-payment-url={cartSummary.expressPaymentUrl}
                     onexpressloaded={handleExpressLoaded}></c-express-payment>
             </div>
 

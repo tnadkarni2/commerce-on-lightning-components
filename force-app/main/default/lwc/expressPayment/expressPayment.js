@@ -7,23 +7,30 @@
  */
 import { api, LightningElement } from 'lwc';
 
-const DOMAIN = 'https://agentforce-checkout-production.mrt-storefront-staging.com';
-
 export default class ExpressPayment extends LightningElement {
     windowMessageListener = null;
 
     /**
      * Conversation entry data.
-     * @type {object}
+     * @type {string}
      */
     @api entryId;
+
+    /**
+     * Express payment URL domain.
+     * @type {string}
+     */
+    @api expressPaymentUrl;
 
     /**
      * Returns the URL for the express iframe
      * @returns {string} URL for iframe
      */
     get expressUrl() {
-        return `${DOMAIN}/RefArch/en-US/express?id=${this.entryId}`;
+        if (!this.expressPaymentUrl || !this.entryId) {
+            return '';
+        }
+        return `${this.expressPaymentUrl}?id=${this.entryId}`;
     }
 
     connectedCallback() {

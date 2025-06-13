@@ -28,6 +28,8 @@ const mockCartSummary = {
     ],
     subtotal: 100.0,
     total: 118.0,
+    checkoutButtonUrl: 'https://example.com/checkout',
+    expressPaymentUrl: 'https://example.com/express',
 };
 
 describe('c-cart-summary', () => {
@@ -55,16 +57,17 @@ describe('c-cart-summary', () => {
             expect(element.entryId).toBe('test-entry-123');
         });
 
-        it('should render c-order-summary with correct props', () => {
-            const orderSummary = element.querySelector('c-order-summary');
-            expect(orderSummary).not.toBeNull();
-            expect(orderSummary.orderDetails).toEqual(mockCartSummary);
+        it('should render c-summary-details with correct props', () => {
+            const summaryDetails = element.querySelector('c-summary-details');
+            expect(summaryDetails).not.toBeNull();
+            expect(summaryDetails.orderDetails).toEqual(mockCartSummary);
         });
 
-        it('should render c-express-payment with correct entry-id', () => {
+        it('should render c-express-payment with correct entry-id and express-payment-url', () => {
             const expressPayment = element.querySelector('c-express-payment');
             expect(expressPayment).not.toBeNull();
             expect(expressPayment.entryId).toBe('test-entry-123');
+            expect(expressPayment.expressPaymentUrl).toBe('https://example.com/express');
         });
 
         it('should render footer with correct content', () => {
@@ -81,7 +84,7 @@ describe('c-cart-summary', () => {
         });
 
         it('should contain all required child components', () => {
-            expect(element.querySelector('c-order-summary')).not.toBeNull();
+            expect(element.querySelector('c-summary-details')).not.toBeNull();
             expect(element.querySelector('c-express-payment')).not.toBeNull();
             expect(element.querySelector('lightning-formatted-rich-text')).not.toBeNull();
             expect(element.querySelector('lightning-spinner')).not.toBeNull();
@@ -104,7 +107,7 @@ describe('c-cart-summary', () => {
             expect(spinner.size).toBe('x-small');
         });
 
-        it('should hide button when express payment is not loaded', () => {
+        it('should hide checkout button when express payment is not loaded', () => {
             const button = element.querySelector('c-common-button');
             expect(button).toBeNull();
         });
@@ -126,6 +129,106 @@ describe('c-cart-summary', () => {
         });
     });
 
+    describe('Checkout button functionality', () => {
+        beforeEach(() => {
+            // Simulate express payment loaded by setting the tracked properties
+            // Note: In LWC, we can't directly set @track properties in tests
+            // Instead we need to trigger the event that would set these properties
+            const mockEvent = {
+                detail: { available: false },
+            };
+            element.handleExpressLoaded(mockEvent);
+        });
+
+        it('should show checkout button when express payment is loaded', () => {
+            // After handleExpressLoaded is called, the button should be visible
+            return Promise.resolve().then(() => {
+                const button = element.querySelector('c-common-button');
+                expect(button).not.toBeNull();
+            });
+        });
+
+        it('should configure checkout button with correct properties when express is not available', () => {
+            // Test the getter directly through the component's computed property
+            expect(element.cartSummary.checkoutButtonUrl).toBe('https://example.com/checkout');
+
+            // Verify the button configuration through the DOM
+            return Promise.resolve().then(() => {
+                const button = element.querySelector('c-common-button');
+                expect(button).not.toBeNull();
+                expect(button.getAttribute('variant')).toBe('primary');
+                expect(button.getAttribute('width')).toBe('stretch');
+            });
+        });
+
+        it('should set button variant to secondary when express payment is available', () => {
+            // Mock express available
+            const mockEvent = {
+                detail: { available: true },
+            };
+            element.handleExpressLoaded(mockEvent);
+
+            return Promise.resolve().then(() => {
+                const button = element.querySelector('c-common-button');
+                expect(button).not.toBeNull();
+                expect(button.getAttribute('variant')).toBe('secondary');
+            });
+        });
+
+        it('should set button variant to primary when express payment is not available', () => {
+            // Mock express not available (already set in beforeEach)
+            return Promise.resolve().then(() => {
+                const button = element.querySelector('c-common-button');
+                expect(button).not.toBeNull();
+                expect(button.getAttribute('variant')).toBe('primary');
+            });
+        });
+
+        it('should handle button click with correct URL', () => {
+            const mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => {});
+
+            return Promise.resolve().then(() => {
+                const button = element.querySelector('c-common-button');
+                expect(button).not.toBeNull();
+
+                // Simulate button click
+                button.click();
+
+                // In a real scenario, the click would be handled by the component
+                // For testing, we can directly call the handler with the expected data
+                const mockEvent = {
+                    currentTarget: {
+                        dataset: {
+                            buttonClass: 'button-checkout',
+                        },
+                    },
+                };
+
+                element.handleButtonClick(mockEvent);
+                expect(mockWindowOpen).toHaveBeenCalledWith('https://example.com/checkout', '_blank');
+
+                mockWindowOpen.mockRestore();
+            });
+        });
+
+        it('should not handle click for invalid button class', () => {
+            const mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => {});
+
+            const mockEvent = {
+                currentTarget: {
+                    dataset: {
+                        buttonClass: 'invalid-button',
+                    },
+                },
+            };
+
+            element.handleButtonClick(mockEvent);
+            expect(mockWindowOpen).not.toHaveBeenCalled();
+
+            mockWindowOpen.mockRestore();
+        });
+    });
+
     describe('Component property validation', () => {
         it('should have default values for component properties', () => {
             expect(element.cartSummary).toEqual(mockCartSummary);
@@ -140,9 +243,12 @@ describe('c-cart-summary', () => {
             document.body.appendChild(newElement);
 
             // Should not throw an error
-            const orderSummary = newElement.querySelector('c-order-summary');
-            expect(orderSummary).not.toBeNull();
-            expect(orderSummary.orderDetails).toEqual({});
+            const summaryDetails = newElement.querySelector('c-summary-details');
+            expect(summaryDetails).not.toBeNull();
+            expect(summaryDetails.orderDetails).toEqual({});
+
+            // Button should handle missing checkoutButtonUrl
+            expect(newElement.cartSummary.checkoutButtonUrl).toBeUndefined();
 
             document.body.removeChild(newElement);
         });
@@ -155,7 +261,7 @@ describe('c-cart-summary', () => {
 
             // Verify all child components are present
             const childComponents = [
-                'c-order-summary',
+                'c-summary-details',
                 'c-express-payment',
                 'lightning-formatted-rich-text',
                 'lightning-spinner',

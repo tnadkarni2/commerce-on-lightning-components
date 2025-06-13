@@ -6,21 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement, track } from 'lwc';
-
-// Global button type configuration - set to 'checkout' or 'cart'
-const BUTTON_TYPE = 'checkout';
-
-// Button class constants
-const BUTTON_CLASSES = {
-    VIEW_CART: 'button-view-cart',
-    CHECKOUT: 'button-checkout',
-};
-
-// Button label constants
-const BUTTON_LABELS = {
-    CHECKOUT: 'Checkout',
-    VIEW_CART: 'View Cart',
-};
+import CHECKOUT_BUTTON_LABEL from '@salesforce/label/c.Cart_checkoutButtonLabel';
 
 /**
  * @typedef {object} CartButton
@@ -34,10 +20,12 @@ const BUTTON_LABELS = {
  * @typedef {object} CartSummaryData
  * @property {string} header - Rich text content for the header
  * @property {string} footer - Rich text content for the footer
+ * @property {string} checkoutButtonUrl - URL for the checkout button
+ * @property {string} expressPaymentUrl - URL for the express payment domain
  */
 
 /**
- * @description CartSummary component displays cart summary information with action buttons
+ * @description CartSummary component displays cart summary information with checkout button
  * @example
  * <c-cart-summary cart-summary={cartSummaryData}></c-cart-summary>
  */
@@ -104,13 +92,13 @@ export default class CartSummary extends LightningElement {
     }
 
     /**
-     * @description Handles button click events
+     * @description Handles checkout button click events
      * @param {Event} event - The click event
      */
     handleButtonClick(event) {
         const buttonClass = event.currentTarget.dataset.buttonClass;
 
-        if (!buttonClass || (buttonClass !== BUTTON_CLASSES.CHECKOUT && buttonClass !== BUTTON_CLASSES.VIEW_CART)) {
+        if (!buttonClass || buttonClass !== 'button-checkout') {
             return;
         }
 
@@ -120,16 +108,14 @@ export default class CartSummary extends LightningElement {
     }
 
     /**
-     * @description Computed property that returns the single button configuration
+     * @description Computed property that returns the checkout button configuration
      * @returns {object} Button object with class and variant properties
      */
     get button() {
-        const isCheckout = BUTTON_TYPE === 'checkout';
-
         return {
-            buttonLabel: isCheckout ? BUTTON_LABELS.CHECKOUT : BUTTON_LABELS.VIEW_CART,
-            buttonLink: isCheckout ? '/checkout' : '/cart',
-            class: isCheckout ? BUTTON_CLASSES.CHECKOUT : BUTTON_CLASSES.VIEW_CART,
+            buttonLabel: CHECKOUT_BUTTON_LABEL,
+            buttonLink: this.cartSummary.checkoutButtonUrl,
+            class: 'button-checkout',
             variant: this.isExpressAvailable ? 'secondary' : 'primary',
         };
     }
