@@ -6,11 +6,8 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
-// const MESSAGE_CONTENT_CLASS = 'embedded-messaging-message-payments-content';
-// const ENDUSER = 'EndUser';
-// const AGENT = 'Agent';
-// const CHATBOT = 'Chatbot';
-// const PARTICIPANT_TYPES = [ENDUSER, AGENT, CHATBOT];
+
+const DOMAIN = 'https://agentforce-checkout-production.mrt-storefront-staging.com';
 
 export default class ExpressPayment extends LightningElement {
     windowMessageListener = null;
@@ -26,7 +23,7 @@ export default class ExpressPayment extends LightningElement {
      * @returns {string} URL for iframe
      */
     get expressUrl() {
-        return `https://agentforce-checkout-production.mrt-storefront-staging.com/RefArch/en-US/express?id=${this.entryId}`;
+        return `${DOMAIN}/RefArch/en-US/express?id=${this.entryId}`;
     }
 
     connectedCallback() {

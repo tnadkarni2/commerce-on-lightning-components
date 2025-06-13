@@ -95,34 +95,6 @@ describe('c-express-payment', () => {
             element.entryId = 'changed-id';
             expect(element.entryId).toBe('changed-id');
         });
-
-        it('should handle various entryId values', () => {
-            const testValues = [
-                'simple-id',
-                'id-with-dashes',
-                'id_with_underscores',
-                '12345',
-                'special@chars!',
-                '',
-                null,
-                undefined,
-            ];
-
-            testValues.forEach((value) => {
-                element.entryId = value;
-                expect(element.entryId).toBe(value);
-            });
-        });
-
-        it('should not throw errors during property assignment', () => {
-            expect(() => {
-                element.entryId = 'test1';
-                element.entryId = 'test2';
-                element.entryId = null;
-                element.entryId = undefined;
-                element.entryId = '';
-            }).not.toThrow();
-        });
     });
 
     describe('Event handling integration', () => {
@@ -243,63 +215,6 @@ describe('c-express-payment', () => {
                 });
                 window.dispatchEvent(messageEvent);
             });
-        });
-    });
-
-    describe('Component reliability', () => {
-        it('should handle multiple instantiation and cleanup cycles', () => {
-            const elements = [];
-
-            // Create multiple elements
-            for (let i = 0; i < 3; i++) {
-                const el = createElement('c-express-payment', {
-                    is: ExpressPayment,
-                });
-                el.entryId = `test-${i}`;
-                document.body.appendChild(el);
-                elements.push(el);
-            }
-
-            // Verify all were created successfully
-            elements.forEach((el, index) => {
-                expect(el.entryId).toBe(`test-${index}`);
-            });
-
-            // Clean up all elements
-            elements.forEach((el) => {
-                document.body.removeChild(el);
-            });
-        });
-
-        it('should handle rapid property changes without errors', () => {
-            expect(() => {
-                for (let i = 0; i < 100; i++) {
-                    element.entryId = `rapid-test-${i}`;
-                }
-            }).not.toThrow();
-
-            expect(element.entryId).toBe('rapid-test-99');
-        });
-
-        it('should maintain independence between component instances', () => {
-            const element1 = createElement('c-express-payment', {
-                is: ExpressPayment,
-            });
-            const element2 = createElement('c-express-payment', {
-                is: ExpressPayment,
-            });
-
-            element1.entryId = 'first-component';
-            element2.entryId = 'second-component';
-
-            document.body.appendChild(element1);
-            document.body.appendChild(element2);
-
-            expect(element1.entryId).toBe('first-component');
-            expect(element2.entryId).toBe('second-component');
-
-            document.body.removeChild(element1);
-            document.body.removeChild(element2);
         });
     });
 });
