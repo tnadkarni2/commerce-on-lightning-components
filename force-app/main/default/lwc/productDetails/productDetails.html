@@ -14,71 +14,106 @@
                 </template>
             </lightning-carousel>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
+        <div
+            class="slds-col slds-p-left_xx-small slds-p-right_xx-small"
+            lwc:if={product}>
             <lightning-formatted-rich-text
                 class="product-title"
                 value={product.title}></lightning-formatted-rich-text>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
-            <lightning-formatted-number
-                class="product-price"
-                value={product.price}
-                format-style="currency"
-                currency-code={product.currencyCode}></lightning-formatted-number>
-        </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small">
+        <template lwc:if={product}>
+            <template lwc:if={product.price}>
+                <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
+                    <strong>
+                        <lightning-formatted-number
+                            class="product-price"
+                            value={product.price.currentPrice}
+                            format-style="currency"
+                            currency-code={product.price.currencyCode}></lightning-formatted-number>
+                    </strong>
+                    <lightning-formatted-number
+                        class="strikethrough-price"
+                        value={product.price.originalPrice}
+                        format-style="currency"
+                        currency-code={product.price.currencyCode}></lightning-formatted-number>
+                </div>
+            </template>
+        </template>
+        <div
+            class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
+            lwc:if={product}>
             <lightning-formatted-rich-text
                 class="product-description"
                 value={product.description}></lightning-formatted-rich-text>
         </div>
-        <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
-            <ul class="slds-list_dotted">
-                <template
-                    for:each={product.features}
-                    for:item="feature"
-                    for:index="index">
-                    <li key={feature}>
-                        <lightning-formatted-rich-text
-                            class="product-feature"
-                            value={feature}></lightning-formatted-rich-text>
-                    </li>
-                </template>
-            </ul>
-        </div>
+        <template lwc:if={product}>
+            <template lwc:if={product.features}>
+                <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small">
+                    <ul class="slds-list_dotted">
+                        <template
+                            for:each={product.features}
+                            for:item="feature"
+                            for:index="index">
+                            <li key={feature}>
+                                <lightning-formatted-rich-text
+                                    class="product-feature"
+                                    value={feature}></lightning-formatted-rich-text>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </template>
         <!-- VARIANTS SELECTION -->
-        <div class="variants-container slds-var-p-around_xxsmall">
+        <div class="variants-container slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xx-small">
             <div class="variants-list">
                 <template
                     for:each={variantOptions}
                     for:item="variant">
                     <div key={variant.id}>
-                        <p class="variant-message">{variant.name}</p>
-                        <div class="variant-options">
+                        <div class="variant-message">
+                            <lightning-formatted-rich-text value={variant.label}></lightning-formatted-rich-text>
+                            <lightning-formatted-rich-text
+                                class="variant-selected-value"
+                                value={variant.selectedValue}></lightning-formatted-rich-text>
+                        </div>
+                        <div class="variant-options slds-p-top_xx-small">
                             <template
                                 for:each={variant.options}
                                 for:item="option">
-                                <div key={option.value}>
-                                    <c-common-button
-                                        label={option.value}
-                                        variant="neutral"
-                                        class={option.class}
-                                        data-variant-name={variant.id}
-                                        data-value={option.value}
-                                        onclick={handleVariantClick}
-                                        disabled={option.disabled}
-                                        aria-disabled={option.disabled}
-                                        aria-pressed={option.ariaPressed}
-                                        aria-label={option.ariaLabel}>
-                                        {option.label}
-                                    </c-common-button>
-                                </div>
+                                <button
+                                    key={option.value}
+                                    class={option.class}
+                                    data-variant-name={variant.id}
+                                    data-value={option.value}
+                                    onclick={handleVariantClick}
+                                    style={option.style}
+                                    disabled={option.disabled}
+                                    aria-disabled={option.disabled}
+                                    aria-pressed={option.ariaPressed}
+                                    aria-label={option.ariaLabel}
+                                    lwc:if={option.isColor}></button>
+                                <c-common-button
+                                    key={option.value}
+                                    variant="neutral"
+                                    class={option.class}
+                                    data-variant-name={variant.id}
+                                    data-value={option.value}
+                                    onclick={handleVariantClick}
+                                    disabled={option.disabled}
+                                    aria-disabled={option.disabled}
+                                    aria-pressed={option.ariaPressed}
+                                    aria-label={option.ariaLabel}
+                                    lwc:else>
+                                    {option.name}
+                                </c-common-button>
                             </template>
                         </div>
                     </div>
                 </template>
             </div>
         </div>
-        <!--  -->
+        <!-- QUANTITY SELECTION -->
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
             <div class="quantity-title slds-p-right_x-small">{i18n.quantityLabelAssistiveText}</div>
             <div class="quantity-value">{quantity}</div>
@@ -103,12 +138,14 @@
                 +
             </c-common-button>
         </div>
+        <!-- ADD TO CART BUTTON -->
         <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
             <c-common-button
                 class="button-checkout"
                 variant="primary"
                 width="stretch"
-                onclick={handleAddToCart}>
+                onclick={handleAddToCart}
+                disabled={isAddToCartDisabled}>
                 {i18n.addToCartAssistiveText}
             </c-common-button>
         </div>
