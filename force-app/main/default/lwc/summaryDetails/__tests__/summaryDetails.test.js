@@ -19,7 +19,7 @@ const mockOrderData = {
     shippingCost: 10.0,
     taxes: 8.0,
     total: 118.0,
-    footerMessage: 'Expected delivery tomorrow.',
+    bodyMessage: 'Expected delivery tomorrow.',
 };
 
 const mockOrderDataFreeShipping = {
@@ -91,7 +91,7 @@ describe('c-summary-details', () => {
         expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
         const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-        expect(deliveryMsgEl.textContent).toBe(mockOrderData.footerMessage);
+        expect(deliveryMsgEl.textContent).toBe(mockOrderData.bodyMessage);
 
         // Caret should show up arrow when expanded
         const caretIcon = element.shadowRoot.querySelector('lightning-icon');
@@ -211,7 +211,7 @@ describe('c-summary-details', () => {
             taxes: 8.0,
             total: 118.0,
             headerMessage: 'Cart Summary Title',
-            footerMessage: 'Cart delivery message',
+            bodyMessage: 'Cart delivery message',
         };
 
         it('displays cart summary format when contentType is cartSummary', async () => {
@@ -260,14 +260,14 @@ describe('c-summary-details', () => {
             expect(titleEl.classList.contains('cart-summary-title')).toBe(false);
         });
 
-        it('displays footerMessage as delivery message when contentType is not cartSummary', async () => {
+        it('displays bodyMessage as delivery message when contentType is not cartSummary', async () => {
             const element = await createComponent({
                 contentType: 'orderSummary',
                 orderDetails: mockCartData,
             });
 
             const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-            expect(deliveryMsgEl.textContent).toBe(mockCartData.footerMessage);
+            expect(deliveryMsgEl.textContent).toBe(mockCartData.bodyMessage);
 
             // Should not have cart-totals elements
             const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
@@ -363,7 +363,7 @@ describe('c-summary-details', () => {
                     imageUrl: 'https://example.com/image.jpg',
                 },
             ],
-            footerMessage: 'Order received within 7-10 business days',
+            bodyMessage: 'Order received within 7-10 business days',
             currencyCode: 'USD',
         };
 
@@ -700,4 +700,4 @@ describe('c-summary-details', () => {
             expect(headerEl.classList.contains('expanded')).toBe(false);
         });
     });
-}); 
+});

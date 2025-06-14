@@ -26,7 +26,7 @@ import {
 } from './labels';
 
 export default class SummaryDetails extends LightningElement {
-    @api orderDetails;
+    @api orderDetails = {};
     @api isCartSummary = false;
 
     isExpanded = false;
@@ -182,7 +182,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {string} Summary information or default delivery message
      */
     get summaryMessage() {
-        return this.orderDetails?.footerMessage || this.i18n.defaultDeliveryMessage;
+        return this.orderDetails?.bodyMessage || this.i18n.defaultDeliveryMessage;
     }
 
     /**

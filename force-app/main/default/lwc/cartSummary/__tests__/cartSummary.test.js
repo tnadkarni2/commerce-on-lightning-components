@@ -21,7 +21,7 @@ jest.mock(
 
 const mockCartSummary = {
     header: 'Your Cart',
-    footer: 'Total Items: 3',
+    footerMessage: 'Total Items: 3',
     items: [
         { name: 'Product A', quantity: 1, itemSubtotal: 50.0 },
         { name: 'Product B', quantity: 2, itemSubtotal: 25.0 },
@@ -73,7 +73,7 @@ describe('c-cart-summary', () => {
         it('should render footer with correct content', () => {
             const footer = element.querySelector('lightning-formatted-rich-text.cart-summary-footer');
             expect(footer).not.toBeNull();
-            expect(footer.value).toBe(mockCartSummary.footer);
+            expect(footer.value).toBe(mockCartSummary.footerMessage);
         });
 
         it('should have correct main container structure', () => {
@@ -218,11 +218,11 @@ describe('c-cart-summary', () => {
         it('should handle component re-rendering', () => {
             // Change a property to trigger re-render
             const newFooter = 'New footer content';
-            element.cartSummary = { ...mockCartSummary, footer: newFooter };
+            element.cartSummary = { ...mockCartSummary, footerMessage: newFooter };
 
             // In LWC test environment, property changes don't always trigger DOM updates
             // But we can verify the property was set
-            expect(element.cartSummary.footer).toBe(newFooter);
+            expect(element.cartSummary.footerMessage).toBe(newFooter);
         });
     });
 });

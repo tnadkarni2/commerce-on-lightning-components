@@ -18,8 +18,8 @@ import CHECKOUT_BUTTON_LABEL from '@salesforce/label/c.Cart_checkoutButtonLabel'
 
 /**
  * @typedef {object} CartSummaryData
- * @property {string} header - Rich text content for the header
- * @property {string} footer - Rich text content for the footer
+ * @property {string} headerMessage - Rich text content for the header
+ * @property {string} footerMessage - Rich text content for the footer
  * @property {string} checkoutButtonUrl - URL for the checkout button
  * @property {string} expressPaymentUrl - URL for the express payment domain
  */
