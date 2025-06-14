@@ -3,7 +3,16 @@
         <!-- Header -->
         <div class={headerClasses}>
             <div class="header-content slds-col">
-                <p class={confirmationTitleClasses}>{confirmationTitle}</p>
+                <template if:true={isCartSummary}>
+                    <div class={confirmationTitleClasses}>
+                        <lightning-formatted-rich-text 
+                            value={confirmationTitle}>
+                        </lightning-formatted-rich-text>
+                    </div>
+                </template>
+                <template if:false={isCartSummary}>
+                    <p class={confirmationTitleClasses}>{confirmationTitle}</p>
+                </template>
                 <div
                     class="clickable-row slds-grid slds-grid_align-spread"
                     onclick={handleToggleExpanded}>
@@ -11,6 +20,12 @@
                         <p class="delivery-message slds-col">
                             {cartSummaryParts.prefix}
                             <strong class="cart-totals">{cartSummaryParts.itemCount}</strong>
+                            <template if:true={isSingleItem}>
+                                <strong> {i18n.itemSingular} </strong>
+                            </template>
+                            <template if:false={isSingleItem}>
+                                <strong> {i18n.itemPlural} </strong>
+                            </template>
                             {cartSummaryParts.middle}
                             <strong class="cart-totals">{cartSummaryParts.total}</strong>
                         </p>
@@ -47,10 +62,22 @@
                     <span class="summary-label slds-col">{i18n.subtotalLabel}</span>
                     <span class="summary-value slds-col slds-no-flex slds-text-align_right">{subtotal}</span>
                 </div>
+                <template if:true={hasPromotions}>
+                    <div class="summary-row slds-grid slds-grid_align-spread">
+                        <span class="summary-label slds-col">{i18n.promotionsLabel}</span>
+                        <span class="summary-value slds-col slds-no-flex slds-text-align_right">{promotions}</span>
+                    </div>
+                </template>
                 <div class="summary-row slds-grid slds-grid_align-spread">
                     <span class="summary-label slds-col">{i18n.shippingLabel}</span>
                     <span class="summary-value slds-col slds-no-flex slds-text-align_right">{shipping}</span>
                 </div>
+                <template if:true={hasShippingDiscount}>
+                    <div class="summary-row slds-grid slds-grid_align-spread">
+                        <span class="summary-label slds-col">{i18n.shippingDiscountLabel}</span>
+                        <span class="summary-value slds-col slds-no-flex slds-text-align_right">{shippingDiscount}</span>
+                    </div>
+                </template>
                 <div class="summary-row slds-grid slds-grid_align-spread">
                     <span class="summary-label slds-col">{i18n.taxesLabel}</span>
                     <span class="summary-value slds-col slds-no-flex slds-text-align_right">{taxes}</span>

@@ -21,12 +21,18 @@
                 onvariantselect={handleVariantSelection}></c-product-variants>
         </template>
         <template lwc:elseif={isCartSummary}>
-            <c-cart-summary cart-summary={cartSummary}></c-cart-summary>
+            <c-cart-summary
+                cart-summary={cartSummary}
+                entry-id={entryId}
+                onpayment={handlePayment}></c-cart-summary>
         </template>
         <template lwc:elseif={isOrderConfirmation}>
-            <c-order-summary
+            <c-summary-details
                 content-type={contentType}
-                order-details={orderDetails}></c-order-summary>
+                order-details={orderDetails}></c-summary-details>
+        </template>
+        <template lwc:elseif={isOrderCompleted}>
+            <lightning-formatted-rich-text value={orderCompletedText}></lightning-formatted-rich-text>
         </template>
         <template lwc:elseif={isRichTextContent}>
             <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>

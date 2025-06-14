@@ -28,4 +28,18 @@
         <protected>false</protected>
         <shortDescription>Common_Product_Pricing_strikethroughAssistiveText</shortDescription>
     </labels>
+    <labels>
+        <fullName>Common_ApplePay_paymentFailed</fullName>
+        <value>Apple Pay failed</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Common_ApplePay_paymentFailed</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Common_ApplePay_paymentCompleted</fullName>
+        <value>Paid with Apple Pay</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Common_ApplePay_paymentCompleted</shortDescription>
+    </labels>
 </CustomLabels>

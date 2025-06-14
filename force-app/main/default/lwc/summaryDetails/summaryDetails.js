@@ -11,18 +11,23 @@ import {
     orderNoLabel,
     totalItemsLabel,
     subtotalLabel,
+    promotionsLabel,
     shippingLabel,
+    shippingDiscountLabel,
     taxesLabel,
     totalLabel,
+    tbdLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
     cartSummaryPrefix,
     cartSummaryMiddle,
+    itemSingular,
+    itemPlural,
 } from './labels';
 
-export default class OrderSummary extends LightningElement {
-    @api contentType;
-    @api orderDetails;
+export default class SummaryDetails extends LightningElement {
+    @api orderDetails = {};
+    @api isCartSummary = false;
 
     isExpanded = false;
 
@@ -31,13 +36,18 @@ export default class OrderSummary extends LightningElement {
         orderNoLabel,
         totalItemsLabel,
         subtotalLabel,
+        promotionsLabel,
         shippingLabel,
+        shippingDiscountLabel,
         taxesLabel,
         totalLabel,
+        tbdLabel,
         freeShippingLabel,
         defaultDeliveryMessage,
         cartSummaryPrefix,
         cartSummaryMiddle,
+        itemSingular,
+        itemPlural,
     };
 
     /**
@@ -74,26 +84,73 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Formatted currency string for the order subtotal
      */
     get subtotal() {
-        return this.formatPrice(this.orderDetails?.orderSubtotal || 0, this.orderDetails?.currencyCode);
+        return this.formatPrice(this.orderDetails?.subtotal || 0, this.orderDetails?.currencyCode);
     }
 
     /**
-     * Gets the formatted shipping cost or free shipping label
-     * @returns {string} Formatted shipping cost or "Free Shipping" label
+     * Gets the formatted promotions amount
+     * @returns {string} Formatted currency string for promotions
+     */
+    get promotions() {
+        const promotions = this.orderDetails?.promotionsDiscount || 0;
+        return promotions === 0
+            ? this.formatPrice(0, this.orderDetails?.currencyCode)
+            : `-${this.formatPrice(Math.abs(promotions), this.orderDetails?.currencyCode)}`;
+    }
+
+    /**
+     * Gets the formatted shipping cost, TBD, or free shipping label
+     * @returns {string} Formatted shipping cost, "TBD", or "Free Shipping" label
      */
     get shipping() {
-        const shipping = this.orderDetails?.shippingCost || 0;
+        const shipping = this.orderDetails?.shippingCost;
+        if (shipping === null || shipping === undefined) {
+            return this.i18n.tbdLabel;
+        }
         return shipping === 0
             ? this.i18n.freeShippingLabel
             : this.formatPrice(shipping, this.orderDetails?.currencyCode);
     }
 
     /**
-     * Gets the formatted tax amount
-     * @returns {string} Formatted currency string for taxes
+     * Gets the formatted shipping discount amount
+     * @returns {string} Formatted currency string for shipping discount
+     */
+    get shippingDiscount() {
+        const discount = this.orderDetails?.shippingDiscount || 0;
+        return discount === 0
+            ? this.formatPrice(0, this.orderDetails?.currencyCode)
+            : `-${this.formatPrice(Math.abs(discount), this.orderDetails?.currencyCode)}`;
+    }
+
+    /**
+     * Gets the formatted tax amount or TBD
+     * @returns {string} Formatted currency string for taxes or "TBD"
      */
     get taxes() {
-        return this.formatPrice(this.orderDetails?.taxes || 0, this.orderDetails?.currencyCode);
+        const taxes = this.orderDetails?.taxes;
+        if (taxes === null || taxes === undefined) {
+            return this.i18n.tbdLabel;
+        }
+        return this.formatPrice(taxes, this.orderDetails?.currencyCode);
+    }
+
+    /**
+     * Determines if promotions should be displayed
+     * @returns {boolean} True if promotions amount is greater than 0
+     */
+    get hasPromotions() {
+        const promotions = this.orderDetails?.promotionsDiscount || 0;
+        return promotions > 0;
+    }
+
+    /**
+     * Determines if shipping discount should be displayed
+     * @returns {boolean} True if shipping discount amount is greater than 0
+     */
+    get hasShippingDiscount() {
+        const discount = this.orderDetails?.shippingDiscount || 0;
+        return discount > 0;
     }
 
     /**
@@ -101,7 +158,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Formatted currency string for the order total
      */
     get total() {
-        return this.formatPrice(this.orderDetails?.orderTotal || 0, this.orderDetails?.currencyCode);
+        return this.formatPrice(this.orderDetails?.total || 0, this.orderDetails?.currencyCode);
     }
 
     /**
@@ -125,15 +182,15 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Summary information or default delivery message
      */
     get summaryMessage() {
-        return this.orderDetails?.summaryInfo || this.i18n.defaultDeliveryMessage;
+        return this.orderDetails?.bodyMessage || this.i18n.defaultDeliveryMessage;
     }
 
     /**
-     * Determines if this is a cart summary view
-     * @returns {boolean} True if content type is 'cartSummary'
+     * Determines if there is only one item in the cart
+     * @returns {boolean} True if there is exactly one item
      */
-    get isCartSummary() {
-        return this.contentType === 'cartSummary';
+    get isSingleItem() {
+        return this.totalItems === 1;
     }
 
     /**
@@ -157,7 +214,15 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Cart summary info or default confirmation title
      */
     get confirmationTitle() {
-        return this.isCartSummary ? this.orderDetails?.summaryInfo : this.i18n.confirmationTitle;
+        if (this.isCartSummary) {
+            const headerMessage = this.orderDetails?.headerMessage;
+            if (!headerMessage) {
+                return '';
+            }
+            // Extract text before the first <br> tag for cart summary display
+            return headerMessage.split('<br>')[0];
+        }
+        return this.i18n.confirmationTitle;
     }
 
     /**
@@ -173,7 +238,7 @@ export default class OrderSummary extends LightningElement {
      * @returns {string} Combined CSS classes for header styling
      */
     get headerClasses() {
-        return `confirmation-header slds-grid slds-grid_vertical-align-center${this.isExpanded ? ' expanded' : ''}`;
+        return 'confirmation-header' + (this.isExpanded ? ' expanded' : '');
     }
 
     /**

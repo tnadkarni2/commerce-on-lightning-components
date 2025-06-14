@@ -6,6 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
+import { applePayFailedLabel, applePayCompletedLabel } from './labels';
 
 const MESSAGE_CONTENT_CLASS = 'embedded-messaging-message-content';
 const ENDUSER = 'EndUser';
@@ -18,6 +19,7 @@ const CONTENT_TYPES = Object.freeze({
     PRODUCT_DETAILS: 'productDetails',
     CART_SUMMARY: 'cartSummary',
     ORDER_CONFIRMATION: 'orderConfirmation',
+    ORDER_COMPLETED: 'orderCompleted',
 });
 
 // Dynamic component mapping - easily extensible for new content types
@@ -115,6 +117,9 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {object} */
     entryPayload = {};
 
+    /** @type {string} */
+    entryId = '';
+
     /** @type {object|string|undefined} */
     staticText;
 
@@ -167,6 +172,7 @@ export default class DynamicContentRenderer extends LightningElement {
             }
 
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
+            this.entryId = this.entryPayload.id;
 
             if (typeof this.staticText?.text === 'string' && this._conversationEntry?.sender?.role === CHATBOT) {
                 try {
@@ -373,6 +379,14 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Determines if the content type is order completed.
+     * @returns {boolean} True if it is for a completed order; otherwise, false.
+     */
+    get isOrderCompleted() {
+        return this.contentType === CONTENT_TYPES.ORDER_COMPLETED;
+    }
+
+    /**
      * Determines if the content is plain rich text (no contentType specified).
      * @returns {boolean} True if contentType is empty; otherwise, false.
      */
@@ -479,6 +493,20 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
+     * Handles successful completion or failture of express payemnt
+     * @param {CustomEvent} event - Event containing the order details
+     */
+    handlePayment(event) {
+        if (event.detail) {
+            this.configuration.util.sendTextMessage(
+                `{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "${event.detail}"}}`
+            );
+        } else {
+            this.configuration.util.sendTextMessage(applePayFailedLabel);
+        }
+    }
+
+    /**
      * Returns the class name of the message bubble.
      * @returns {string} A space-separated string of class names for the message bubble.
      * @throws Will throw an error if the sender is not a supported participant type.
@@ -504,5 +532,13 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get textContent() {
         return this.parsedText;
+    }
+
+    /**
+     * Returns the succesfully completed order text.
+     * @returns {string} The order completion text.
+     */
+    get orderCompletedText() {
+        return applePayCompletedLabel;
     }
 }

@@ -29,19 +29,19 @@ export default class ProductSummaryComponent extends LightningElement {
     }
 
     /**
-     * Gets the product facets (attributes/characteristics)
-     * @returns {Array} Array of product facets or empty array
+     * Gets the product variants (attributes/characteristics)
+     * @returns {Array} Array of product variants or empty array
      */
     get facets() {
-        return this.item?.facets || [];
+        return this.item?.variants || [];
     }
 
     /**
-     * Determines if the product has facets
-     * @returns {boolean} True if product has facets array with items
+     * Determines if the product has variants
+     * @returns {boolean} True if product has variants array with items
      */
     get hasFacets() {
-        return Array.isArray(this.item?.facets) && this.item.facets.length > 0;
+        return Array.isArray(this.item?.variants) && this.item.variants.length > 0;
     }
 
     /**
@@ -65,7 +65,7 @@ export default class ProductSummaryComponent extends LightningElement {
      * @returns {number} Standard price amount
      */
     get standardPrice() {
-        return this.item?.standardPrice;
+        return this.item?.originalSubtotal;
     }
 
     /**

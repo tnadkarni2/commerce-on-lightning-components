@@ -10,7 +10,11 @@
     padding-bottom: 0;
 }
 
-/* .item-image flexbox properties now handled by SLDS */
+.item-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
 .item-image img {
     max-width: 100px;

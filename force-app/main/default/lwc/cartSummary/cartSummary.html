@@ -1,37 +1,51 @@
 <template lwc:render-mode="light">
-    <div class="slds-grid slds-grid_vertical">
-        <div
-            class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
-            data-id="header"
-            lwc:if={cartSummary}>
-            <lightning-formatted-rich-text
-                class="cart-summary-header"
-                value={cartSummary.header}></lightning-formatted-rich-text>
-        </div>
-        <template
-            for:each={buttons}
-            for:item="button"
-            for:index="index">
+    <div class="cart-summary slds-grid slds-grid_vertical">
+        <c-summary-details
+            order-details={cartSummary}
+            is-cart-summary></c-summary-details>
+
+        <!-- Container for express payment and buttons with spinner overlay -->
+        <div class={loadingContainerClass}>
+            <!-- Loading spinner -->
+            <template if:false={isExpressLoaded}>
+                <div class="spinner-overlay slds-is-absolute">
+                    <lightning-spinner
+                        alternative-text="Loading..."
+                        size="x-small"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Express payment component - always rendered so it can fire events but hidden when not available -->
             <div
-                key={button.buttonLabel}
-                class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
-                <c-common-button
-                    data-button-class={button.class}
-                    class={button.class}
-                    variant={button.variant}
-                    width="stretch"
-                    onclick={handleButtonClick}>
-                    {button.buttonLabel}
-                </c-common-button>
+                class={expressContainerClass}
+                style={expressContainerStyle}>
+                <c-express-payment
+                    entry-id={entryId}
+                    express-payment-url={cartSummary.expressPaymentUrl}
+                    onexpressloaded={handleExpressLoaded}></c-express-payment>
             </div>
-        </template>
+
+            <!-- Buttons - only shown after express payment loads -->
+            <template if:true={isExpressLoaded}>
+                <div class="slds-col slds-p-left_medium slds-p-right_medium">
+                    <c-common-button
+                        data-button-class={button.class}
+                        class={button.class}
+                        variant={button.variant}
+                        width="stretch"
+                        onclick={handleButtonClick}>
+                        {button.buttonLabel}
+                    </c-common-button>
+                </div>
+            </template>
+        </div>
+
         <div
-            class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_xxx-small"
-            data-id="footer"
-            lwc:if={cartSummary}>
+            class="slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_xx-small"
+            data-id="footer">
             <lightning-formatted-rich-text
                 class="cart-summary-footer"
-                value={cartSummary.footer}></lightning-formatted-rich-text>
+                value={cartSummary.footerMessage}></lightning-formatted-rich-text>
         </div>
     </div>
 </template>

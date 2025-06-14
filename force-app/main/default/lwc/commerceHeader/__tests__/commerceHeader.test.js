@@ -5,9 +5,7 @@
  * For full license text, see the LICENSE file in the repo
  * root or https://opensource.org/licenses/apache-2-0/
  */
-/**
- * @jest-environment jsdom
- */
+/* eslint-env jest */
 import { createElement } from 'lwc';
 import CommerceHeader from 'c/commerceHeader';
 import { dispatchMessagingEvent, MESSAGING_EVENT } from 'lightningsnapin/eventStore';

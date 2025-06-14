@@ -5,18 +5,8 @@
  * For full license text, see the LICENSE file in the repo
  * root or https://opensource.org/licenses/apache-2-0/
  */
-import { api, LightningElement } from 'lwc';
-
-// Button class constants
-const BUTTON_CLASSES = {
-    VIEW_CART: 'button-view-cart',
-    CHECKOUT: 'button-checkout',
-};
-
-// Button label constants
-const BUTTON_LABELS = {
-    CHECKOUT: 'Checkout',
-};
+import { api, LightningElement, track } from 'lwc';
+import CHECKOUT_BUTTON_LABEL from '@salesforce/label/c.Cart_checkoutButtonLabel';
 
 /**
  * @typedef {object} CartButton
@@ -28,13 +18,14 @@ const BUTTON_LABELS = {
 
 /**
  * @typedef {object} CartSummaryData
- * @property {CartButton[]} buttons - Array of buttons
- * @property {string} header - Rich text content for the header
- * @property {string} footer - Rich text content for the footer
+ * @property {string} headerMessage - Rich text content for the header
+ * @property {string} footerMessage - Rich text content for the footer
+ * @property {string} checkoutButtonUrl - URL for the checkout button
+ * @property {string} expressPaymentUrl - URL for the express payment domain
  */
 
 /**
- * @description CartSummary component displays cart summary information with action buttons
+ * @description CartSummary component displays cart summary information with checkout button
  * @example
  * <c-cart-summary cart-summary={cartSummaryData}></c-cart-summary>
  */
@@ -45,38 +36,87 @@ export default class CartSummary extends LightningElement {
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
      */
-    @api cartSummary = { buttons: [] };
+    @api cartSummary = {};
 
     /**
-     * @description Handles button click events
+     * @description Conversation entry ID needed for express button generation
+     * @type {string} Entry ID
+     */
+    @api entryId = '';
+
+    /**
+     * @description Tracks whether the express payment component has finished loading
+     * @type {boolean}
+     */
+    @track isExpressLoaded = false;
+
+    /**
+     * @description Tracks whether the express payment is available
+     * @type {boolean}
+     */
+    @track isExpressAvailable = false;
+
+    /**
+     * @description Handles the expressLoaded event from c-express-payment component
+     * @param {CustomEvent} event - The expressloaded event containing availability detail
+     */
+    handleExpressLoaded(event) {
+        this.isExpressLoaded = true;
+        this.isExpressAvailable = event.detail?.available || false;
+    }
+
+    /**
+     * @description Gets the CSS classes for the loading container
+     * @returns {string} CSS classes based on loading state
+     */
+    get loadingContainerClass() {
+        return `loading-container slds-is-relative${this.isExpressLoaded ? ' loaded' : ''}`;
+    }
+
+    /**
+     * @description Gets the CSS classes for the express container
+     * @returns {string} CSS classes based on loading state
+     */
+    get expressContainerClass() {
+        const baseClasses = 'express-container slds-col slds-p-left_medium slds-p-right_medium';
+        return this.isExpressLoaded ? `${baseClasses} slds-p-bottom_x-small` : baseClasses;
+    }
+
+    /**
+     * @description Gets the inline styles for the express container
+     * @returns {string} CSS styles to hide/show the express container
+     */
+    get expressContainerStyle() {
+        // Hide the express container if it's loaded but not available
+        return this.isExpressLoaded && !this.isExpressAvailable ? 'display: none;' : '';
+    }
+
+    /**
+     * @description Handles checkout button click events
      * @param {Event} event - The click event
      */
     handleButtonClick(event) {
         const buttonClass = event.currentTarget.dataset.buttonClass;
 
-        if (!buttonClass || (buttonClass !== BUTTON_CLASSES.CHECKOUT && buttonClass !== BUTTON_CLASSES.VIEW_CART)) {
+        if (!buttonClass || buttonClass !== 'button-checkout') {
             return;
         }
 
-        const button = this.buttons.find((btn) => btn.class === buttonClass);
-        if (button?.buttonLink) {
-            window.open(button.buttonLink, '_blank');
+        if (this.button?.buttonLink) {
+            window.open(this.button.buttonLink, '_blank');
         }
     }
 
     /**
-     * @description Computed property that returns formatted button data
-     * @returns {Array} Array of button objects with class and variant properties
+     * @description Computed property that returns the checkout button configuration
+     * @returns {object} Button object with class and variant properties
      */
-    get buttons() {
-        if (!Array.isArray(this.cartSummary?.buttons)) {
-            return [];
-        }
-
-        return this.cartSummary.buttons.map((button) => ({
-            ...button,
-            class: button.buttonLabel === BUTTON_LABELS.CHECKOUT ? BUTTON_CLASSES.CHECKOUT : BUTTON_CLASSES.VIEW_CART,
-            variant: button.buttonLabel === BUTTON_LABELS.CHECKOUT ? 'primary' : 'secondary',
-        }));
+    get button() {
+        return {
+            buttonLabel: CHECKOUT_BUTTON_LABEL,
+            buttonLink: this.cartSummary.checkoutButtonUrl,
+            class: 'button-checkout',
+            variant: this.isExpressAvailable ? 'secondary' : 'primary',
+        };
     }
 }

@@ -8,9 +8,18 @@
 import { createElement } from 'lwc';
 import DynamicContentRenderer from 'c/dynamicContentRenderer';
 
+// Mock the labels
+jest.mock(
+    '../labels',
+    () => ({
+        applePayFailedLabel: 'Apple Pay failed',
+        applePayCompletedLabel: 'Paid with Apple Pay',
+    }),
+    { virtual: true }
+);
+
 // Mock the configuration for event handling tests
 const mockSendTextMessage = jest.fn();
-
 // Mock the experience/styling module that child components depend on
 jest.mock(
     'experience/styling',
@@ -495,5 +504,129 @@ describe('c-dynamic-content-renderer', () => {
                 expect(mockSendTextMessage).toHaveBeenCalledWith('Show Product From Structured Data');
             });
         });
+    });
+
+    it('handles successful payment event correctly', async () => {
+        const cartSummaryPayload = {
+            contentType: 'cartSummary',
+            details: {
+                header: 'Your Cart',
+                footer: 'Total: $50.00',
+                items: [{ name: 'Test Product', price: 50 }],
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(cartSummaryPayload),
+                    },
+                },
+            }),
+        };
+
+        // Add to DOM to enable template rendering
+        document.body.appendChild(element);
+
+        // Wait for DOM to update after setting conversationEntry
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const cartSummaryElement = element.querySelector('c-cart-summary');
+        expect(cartSummaryElement).toBeTruthy();
+
+        const event = new CustomEvent('payment', {
+            detail: 'ORDER-123456',
+        });
+
+        cartSummaryElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockSendTextMessage).toHaveBeenCalledWith(
+            '{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "ORDER-123456"}}'
+        );
+    });
+
+    it('handles failed payment event correctly', async () => {
+        const cartSummaryPayload = {
+            contentType: 'cartSummary',
+            details: {
+                header: 'Your Cart',
+                footer: 'Total: $50.00',
+                items: [{ name: 'Test Product', price: 50 }],
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(cartSummaryPayload),
+                    },
+                },
+            }),
+        };
+
+        // Add to DOM to enable template rendering
+        document.body.appendChild(element);
+
+        // Wait for DOM to update after setting conversationEntry
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const cartSummaryElement = element.querySelector('c-cart-summary');
+        expect(cartSummaryElement).toBeTruthy();
+
+        const event = new CustomEvent('payment', {
+            detail: null, // Failed payment
+        });
+
+        cartSummaryElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockSendTextMessage).toHaveBeenCalledWith('Apple Pay failed');
+    });
+
+    it('handles payment event with undefined detail correctly', async () => {
+        const cartSummaryPayload = {
+            contentType: 'cartSummary',
+            details: {
+                header: 'Your Cart',
+                footer: 'Total: $50.00',
+            },
+        };
+
+        element.conversationEntry = {
+            sender: { role: 'Chatbot' },
+            entryPayload: JSON.stringify({
+                abstractMessage: {
+                    staticContent: {
+                        text: JSON.stringify(cartSummaryPayload),
+                    },
+                },
+            }),
+        };
+
+        // Add to DOM to enable template rendering
+        document.body.appendChild(element);
+
+        // Wait for DOM to update after setting conversationEntry
+        await Promise.resolve();
+        await Promise.resolve();
+
+        const cartSummaryElement = element.querySelector('c-cart-summary');
+        expect(cartSummaryElement).toBeTruthy();
+
+        const event = new CustomEvent('payment', {
+            detail: undefined, // Failed payment
+        });
+
+        cartSummaryElement.dispatchEvent(event);
+        await Promise.resolve();
+
+        expect(mockSendTextMessage).toHaveBeenCalledWith('Apple Pay failed');
     });
 });

@@ -29,11 +29,25 @@
         <shortDescription>Order_subtotalLabel</shortDescription>
     </labels>
     <labels>
+        <fullName>Order_promotionsLabel</fullName>
+        <value>Promotions</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_promotionsLabel</shortDescription>
+    </labels>
+    <labels>
         <fullName>Order_shippingLabel</fullName>
         <value>Shipping</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_shippingLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_shippingDiscountLabel</fullName>
+        <value>Shipping Discount</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_shippingDiscountLabel</shortDescription>
     </labels>
     <labels>
         <fullName>Order_taxesLabel</fullName>
@@ -48,6 +62,13 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_totalLabel</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_tbdLabel</fullName>
+        <value>TBD</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_tbdLabel</shortDescription>
     </labels>
     <labels>
         <fullName>Order_freeShippingLabel</fullName>
@@ -72,9 +93,23 @@
     </labels>
     <labels>
         <fullName>Order_cartSummaryMiddle</fullName>
-        <value>items with a total of</value>
+        <value>with a total of</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_cartSummaryMiddle</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_itemSingular</fullName>
+        <value>item</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_itemSingular</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_itemPlural</fullName>
+        <value>items</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_itemPlural</shortDescription>
     </labels>
 </CustomLabels>

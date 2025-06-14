@@ -1,0 +1,11 @@
+/*
+ * Copyright (c) 2025, salesforce.com, inc.
+ * All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ * For full license text, see the LICENSE file in the repo
+ * root or https://opensource.org/licenses/apache-2-0/
+ */
+import applePayFailedLabel from '@salesforce/label/c.Common_ApplePay_paymentFailed';
+import applePayCompletedLabel from '@salesforce/label/c.Common_ApplePay_paymentCompleted';
+
+export { applePayFailedLabel, applePayCompletedLabel };

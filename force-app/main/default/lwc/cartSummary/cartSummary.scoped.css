@@ -1,3 +1,10 @@
+.cart-summary {
+    background-color: #f2f2f3;
+    border-radius: var(--dxp-g-spacing-small, 0.75rem); /* Slightly more rounded corners */
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .cart-summary-header {
     font-size: smaller;
 }
@@ -6,8 +13,39 @@
     font-size: x-small;
 }
 
+.loading-container {
+    position: relative;
+    min-height: 32px; /* Match spinner height when loading */
+}
+
+.loading-container.loaded {
+    min-height: auto; /* Allow container to expand when content is loaded */
+}
+
+.spinner-overlay {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    background-color: #ffffff; /* White background for contrast */
+    border: 1px solid #d8d8d8; /* Light grey border */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: var(--ref-c-common-button-radius-border, var(--dxp-s-button-radius-border));
+    margin: 0 var(--dxp-g-spacing-medium, 1rem) var(--dxp-g-spacing-xsmall, 0.5rem);
+}
+
+.express-container {
+    border-radius: var(--ref-c-common-button-radius-border, var(--dxp-s-button-radius-border));
+}
+
 .button-checkout {
-    --ref-c-common-button-color: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-color: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-color-border: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-color-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-color-border-hover: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color-active: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color-hover: var(--dxp-g-success-contrast-2);
@@ -17,17 +55,5 @@
     --ref-c-common-button-primary-color-border-hover: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color-background-active: var(--dxp-g-neutral-contrast-2);
     --ref-c-common-button-primary-color-border-active: var(--dxp-g-neutral-1);
-}
-
-.button-view-cart {
-    --ref-c-common-button-color: var(--dxp-g-success-contrast);
-    --ref-c-common-button-secondary-color: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-button-secondary-color-active: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-button-secondary-color-hover: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-button-secondary-color-background: var(--dxp-g-success-contrast-2);
-    --ref-c-common-button-secondary-color-background-hover: var(--dxp-g-success-contrast-2);
-    --ref-c-common-button-secondary-color-border: var(--dxp-g-neutral-1);
-    --ref-c-common-button-secondary-color-border-hover: var(--dxp-g-neutral-contrast-2);
-    --ref-c-common-button-secondary-color-background-active: var(--dxp-g-success-contrast-2);
-    --ref-c-common-button-secondary-color-border-active: var(--dxp-g-neutral-1);
+    height: 32px; /* Matching height to exact express button height */
 }
