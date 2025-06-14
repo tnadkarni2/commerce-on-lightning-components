@@ -5,9 +5,7 @@
  * For full license text, see the LICENSE file in the repo
  * root or https://opensource.org/licenses/apache-2-0/
  */
-/**
- * @jest-environment jsdom
- */
+/* eslint-env jest */
 import { createElement } from 'lwc';
 import CommerceHeader from 'c/commerceHeader';
 import { dispatchMessagingEvent, MESSAGING_EVENT } from 'lightningsnapin/eventStore';
@@ -70,7 +68,7 @@ describe('c-commerce-header basic interactions', () => {
         expect(dispatchMessagingEvent).toHaveBeenCalledWith(MESSAGING_EVENT.CLOSE_CONTAINER, {});
     });
 
-    it('calls util.endSession() when End Chat clicked in authenticated context', () => {
+    it('calls util.endSession() when End Chat clicked in authenticated context', async () => {
         // Rather than mutate, reassign the entire configuration
         config = {
             ...config,
@@ -78,8 +76,10 @@ describe('c-commerce-header basic interactions', () => {
         };
         element.configuration = config;
 
-        // Open the dropdown so the button is rendered
-        element.menuClass = 'slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open';
+        // Simulate user interaction: click the menu button to open the dropdown
+        const menuButton = element.querySelector('button.menuButton');
+        menuButton.click();
+        await Promise.resolve(); // Allow component to update
 
         const endBtn = element.querySelector('button.slds-text-color_error');
         endBtn.click();
@@ -91,11 +91,13 @@ describe('c-commerce-header basic interactions', () => {
         expect(dispatchMessagingEvent).not.toHaveBeenCalledWith(MESSAGING_EVENT.CLOSE_CONVERSATION, expect.anything());
     });
 
-    it('dispatches CLOSE_CONVERSATION when End Chat clicked in unauthenticated context', () => {
+    it('dispatches CLOSE_CONVERSATION when End Chat clicked in unauthenticated context', async () => {
         // Default config.authMode is 'UnAuth'
 
-        // Open the dropdown so the button is rendered
-        element.menuClass = 'slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open';
+        // Simulate user interaction: click the menu button to open the dropdown
+        const menuButton = element.querySelector('button.menuButton');
+        menuButton.click();
+        await Promise.resolve(); // Allow component to update
 
         const endBtn = element.querySelector('button.slds-text-color_error');
         endBtn.click();

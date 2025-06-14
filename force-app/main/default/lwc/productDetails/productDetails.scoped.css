@@ -86,6 +86,7 @@ ul:not(.browser-default) li {
     padding: var(--dxp-g-spacing-small, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
     color: var(--dxp-g-default, black);
     margin: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    margin-left: 0rem;
 }
 
 .variant-button:hover {
@@ -97,6 +98,55 @@ ul:not(.browser-default) li {
     border-color: var(--dxp-g-brand-3, #333333);
 }
 
+.variant-button.color-button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin: 0 8px 8px 0;
+    display: inline-block;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    padding: 0;
+}
+
+.variant-button.color-button.selected {
+    border: none;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #111;
+}
+
+.variant-button.color-button:hover:not(.selected):not(:disabled) {
+    border: none;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--dxp-g-neutral-3, #666);
+}
+
+.variant-message {
+    font-size: small;
+}
+
 .disabled {
     cursor: not-allowed;
+}
+.color-button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--dxp-g-neutral-1, #e2e2e2);
+    padding: 1px;
+}
+
+.variant-button.color-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border: 2px dashed #ccc;
+}
+
+.strikethrough-price {
+    text-decoration: line-through;
+    color: var(--dxp-g-neutral-2);
+    margin-left: 10px;
 }

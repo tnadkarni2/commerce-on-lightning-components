@@ -214,7 +214,15 @@ export default class SummaryDetails extends LightningElement {
      * @returns {string} Cart summary info or default confirmation title
      */
     get confirmationTitle() {
-        return this.isCartSummary ? this.orderDetails?.headerMessage : this.i18n.confirmationTitle;
+        if (this.isCartSummary) {
+            const headerMessage = this.orderDetails?.headerMessage;
+            if (!headerMessage) {
+                return '';
+            }
+            // Extract text before the first <br> tag for cart summary display
+            return headerMessage.split('<br>')[0];
+        }
+        return this.i18n.confirmationTitle;
     }
 
     /**
@@ -244,4 +252,4 @@ export default class SummaryDetails extends LightningElement {
     handleToggleExpanded() {
         this.isExpanded = !this.isExpanded;
     }
-} 
+}

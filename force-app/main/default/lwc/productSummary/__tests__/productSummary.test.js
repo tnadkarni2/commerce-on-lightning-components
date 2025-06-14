@@ -7,7 +7,7 @@
  */
 import { createElement } from 'lwc';
 import ProductSummaryComponent from 'c/productSummary';
-import { quantityLabel } from '../labels';
+import { quantityLabelAssistiveText } from '../labels';
 
 const mockItemWithDetails = {
     imageUrl: 'testImageUrl.jpg',
@@ -71,7 +71,7 @@ describe('c-product-summary-component', () => {
         // Check quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`${quantityLabel}${mockItemMinimal.quantity}`);
+        expect(quantityDiv.textContent).toBe(`${quantityLabelAssistiveText}${mockItemMinimal.quantity}`);
 
         // Check price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
@@ -106,7 +106,7 @@ describe('c-product-summary-component', () => {
         // Check quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`${quantityLabel}${mockItemWithDetails.quantity}`);
+        expect(quantityDiv.textContent).toBe(`${quantityLabelAssistiveText}${mockItemWithDetails.quantity}`);
 
         // Check price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
@@ -132,7 +132,7 @@ describe('c-product-summary-component', () => {
 
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`${quantityLabel}`);
+        expect(quantityDiv.textContent).toBe(`${quantityLabelAssistiveText}`);
 
         const priceDiv = element.shadowRoot.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
@@ -157,7 +157,7 @@ describe('c-product-summary-component', () => {
 
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`${quantityLabel}`);
+        expect(quantityDiv.textContent).toBe(`${quantityLabelAssistiveText}`);
 
         const priceDiv = element.shadowRoot.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
@@ -223,7 +223,7 @@ describe('c-product-summary-component', () => {
         // Check missing quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`${quantityLabel}`);
+        expect(quantityDiv.textContent).toBe(`${quantityLabelAssistiveText}`);
 
         // Check missing price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
