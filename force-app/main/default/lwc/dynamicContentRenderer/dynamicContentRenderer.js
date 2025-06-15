@@ -45,7 +45,7 @@ const CONTENT_TYPE_COMPONENT_MAP = Object.freeze({
         eventHandlers: ['oncheckout'],
     },
     [CONTENT_TYPES.ORDER_CONFIRMATION]: {
-        componentName: 'c-order-summary',
+        componentName: 'c-summary-details',
         dataProcessor: 'processOrderConfirmation',
         eventHandlers: [],
     },
@@ -325,7 +325,6 @@ export default class DynamicContentRenderer extends LightningElement {
     processOrderConfirmation() {
         if (this.parsedText?.details || this.parsedText?.orderConfirmation?.details) {
             this.componentData.orderDetails = this.parsedText?.details || this.parsedText?.orderConfirmation?.details;
-            this.componentData.contentType = this.contentType;
         }
         return this.componentData;
     }

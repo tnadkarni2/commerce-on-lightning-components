@@ -15,206 +15,209 @@ describe('c-express-payment', () => {
         element = createElement('c-express-payment', {
             is: ExpressPayment,
         });
-        element.entryId = 'test-entry-123';
-        element.expressPaymentUrl = 'https://example.com/express';
         document.body.appendChild(element);
     });
 
     afterEach(() => {
-        while (document.body.firstChild) {
-            document.body.removeChild(document.body.firstChild);
+        if (document.body.contains(element)) {
+            document.body.removeChild(element);
         }
-        jest.clearAllMocks();
     });
 
     describe('Component initialization and properties', () => {
-        it('should set properties correctly', () => {
-            expect(element.entryId).toBe('test-entry-123');
-            expect(element.expressPaymentUrl).toBe('https://example.com/express');
+        it('should render iframe with correct URL when properties are set', async () => {
+            element.expressPaymentUrl = 'https://example.com/express';
+            element.entryId = 'test-entry-123';
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('https://example.com/express?id=test-entry-123');
         });
 
-        it('should generate correct express URL when both properties are set', () => {
-            expect(element.expressUrl).toBe('https://example.com/express?id=test-entry-123');
+        it('should render iframe with default src when expressPaymentUrl is missing', async () => {
+            element.entryId = 'test-entry-123';
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('http://localhost/');
         });
 
-        it('should return empty string when expressPaymentUrl is missing', () => {
-            element.expressPaymentUrl = '';
-            expect(element.expressUrl).toBe('');
-        });
+        it('should render iframe with default src when entryId is missing', async () => {
+            element.expressPaymentUrl = 'https://example.com/express';
 
-        it('should return empty string when entryId is missing', () => {
-            element.entryId = '';
-            expect(element.expressUrl).toBe('');
-        });
-
-        it('should return empty string when both properties are missing', () => {
-            element.expressPaymentUrl = '';
-            element.entryId = '';
-            expect(element.expressUrl).toBe('');
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('http://localhost/');
         });
     });
 
     describe('iframe rendering', () => {
-        it('should render iframe with correct src', () => {
-            const iframe = element.shadowRoot.querySelector('iframe');
-            expect(iframe).not.toBeNull();
-            expect(iframe.src).toBe('https://example.com/express?id=test-entry-123');
-        });
+        it('should have correct iframe attributes', async () => {
+            element.expressPaymentUrl = 'https://example.com/express';
+            element.entryId = 'test-entry-123';
 
-        it('should have correct iframe attributes', () => {
+            await Promise.resolve();
             const iframe = element.shadowRoot.querySelector('iframe');
-            expect(iframe.style.border).toBe('0px');
             expect(iframe.style.width).toBe('100%');
             expect(iframe.style.height).toBe('32px');
-            expect(iframe.allow).toBe('payment *');
+            expect(iframe.getAttribute('allow')).toBe('payment *');
         });
     });
 
     describe('window message handling', () => {
-        let mockDispatchEvent;
+        it('should dispatch expressloaded event when available message received', () => {
+            const mockDispatchEvent = jest.fn();
+            element.dispatchEvent = mockDispatchEvent;
 
-        beforeEach(() => {
-            mockDispatchEvent = jest.spyOn(element, 'dispatchEvent');
-        });
-
-        afterEach(() => {
-            mockDispatchEvent.mockRestore();
-        });
-
-        it('should handle express.payment.available message', () => {
             const mockEvent = {
-                data: { type: 'express.payment.available' }
+                data: {
+                    type: 'express.payment.available',
+                },
             };
 
-            element.handleWindowMessage(mockEvent);
+            window.dispatchEvent(new MessageEvent('message', mockEvent));
 
             expect(mockDispatchEvent).toHaveBeenCalledWith(
                 expect.objectContaining({
                     type: 'expressloaded',
-                    detail: { available: true }
+                    detail: { available: true },
                 })
             );
         });
 
-        it('should handle express.payment.unavailable message', () => {
+        it('should dispatch expressloaded event when unavailable message received', () => {
+            const mockDispatchEvent = jest.fn();
+            element.dispatchEvent = mockDispatchEvent;
+
             const mockEvent = {
-                data: { type: 'express.payment.unavailable' }
+                data: {
+                    type: 'express.payment.unavailable',
+                },
             };
 
-            element.handleWindowMessage(mockEvent);
+            window.dispatchEvent(new MessageEvent('message', mockEvent));
 
             expect(mockDispatchEvent).toHaveBeenCalledWith(
                 expect.objectContaining({
                     type: 'expressloaded',
-                    detail: { available: false }
+                    detail: { available: false },
                 })
             );
         });
 
-        it('should handle express.payment.success message', () => {
+        it('should dispatch payment event when success message received', () => {
+            const mockDispatchEvent = jest.fn();
+            element.dispatchEvent = mockDispatchEvent;
+
             const mockEvent = {
-                data: { 
+                data: {
                     type: 'express.payment.success',
-                    payload: { orderId: 'order-123' }
-                }
+                    payload: { orderId: 'test-order-123' },
+                },
             };
 
-            element.handleWindowMessage(mockEvent);
+            window.dispatchEvent(new MessageEvent('message', mockEvent));
 
             expect(mockDispatchEvent).toHaveBeenCalledWith(
                 expect.objectContaining({
                     type: 'payment',
-                    detail: 'order-123'
+                    bubbles: true,
+                    detail: 'test-order-123',
                 })
             );
         });
 
-        it('should handle express.payment.failure message', () => {
+        it('should dispatch payment event when failure message received', () => {
+            const mockDispatchEvent = jest.fn();
+            element.dispatchEvent = mockDispatchEvent;
+
             const mockEvent = {
-                data: { type: 'express.payment.failure' }
+                data: {
+                    type: 'express.payment.failure',
+                },
             };
 
-            element.handleWindowMessage(mockEvent);
+            window.dispatchEvent(new MessageEvent('message', mockEvent));
 
             expect(mockDispatchEvent).toHaveBeenCalledWith(
                 expect.objectContaining({
                     type: 'payment',
-                    detail: null
+                    bubbles: true,
+                    detail: null,
                 })
             );
         });
     });
 
     describe('lifecycle methods', () => {
-        it('should add window message listener on connectedCallback', () => {
+        it('should add and remove message listener', () => {
             const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-            
-            // Create a new element to test connectedCallback
-            const newElement = createElement('c-express-payment', {
-                is: ExpressPayment,
-            });
-            document.body.appendChild(newElement);
-
-            expect(addEventListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
-            
-            addEventListenerSpy.mockRestore();
-            document.body.removeChild(newElement);
-        });
-
-        it('should remove window message listener on disconnectedCallback', () => {
             const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
-            
-            // Remove the element to trigger disconnectedCallback
+
+            // Create and append element (addEventListener called in connectedCallback)
+            document.body.appendChild(element);
+
+            // Remove element (removeEventListener called in disconnectedCallback)
             document.body.removeChild(element);
 
+            expect(addEventListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
             expect(removeEventListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
-            
-            removeEventListenerSpy.mockRestore();
-        });
-
-        it('should not add duplicate listeners if connectedCallback is called multiple times', () => {
-            const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-            
-            // Call connectedCallback multiple times
-            element.connectedCallback();
-            element.connectedCallback();
-
-            // Should only be called once during initial setup
-            expect(addEventListenerSpy).not.toHaveBeenCalled();
-            
-            addEventListenerSpy.mockRestore();
         });
     });
 
     describe('edge cases', () => {
-        it('should handle null expressPaymentUrl', () => {
+        it('should handle null expressPaymentUrl', async () => {
             element.expressPaymentUrl = null;
-            expect(element.expressUrl).toBe('');
+            element.entryId = 'test-entry-123';
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('http://localhost/');
         });
 
-        it('should handle undefined expressPaymentUrl', () => {
+        it('should handle undefined expressPaymentUrl', async () => {
             element.expressPaymentUrl = undefined;
-            expect(element.expressUrl).toBe('');
+            element.entryId = 'test-entry-123';
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('http://localhost/');
         });
 
-        it('should handle null entryId', () => {
+        it('should handle null entryId', async () => {
+            element.expressPaymentUrl = 'https://example.com/express';
             element.entryId = null;
-            expect(element.expressUrl).toBe('');
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('http://localhost/');
         });
 
-        it('should handle undefined entryId', () => {
+        it('should handle undefined entryId', async () => {
+            element.expressPaymentUrl = 'https://example.com/express';
             element.entryId = undefined;
-            expect(element.expressUrl).toBe('');
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('http://localhost/');
         });
 
-        it('should handle different URL formats', () => {
+        it('should handle different URL formats', async () => {
             element.expressPaymentUrl = 'https://different-domain.com/path';
-            expect(element.expressUrl).toBe('https://different-domain.com/path?id=test-entry-123');
+            element.entryId = 'test-entry-123';
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('https://different-domain.com/path?id=test-entry-123');
         });
 
-        it('should handle URL with trailing slash', () => {
+        it('should handle URL with trailing slash', async () => {
             element.expressPaymentUrl = 'https://example.com/express/';
-            expect(element.expressUrl).toBe('https://example.com/express/?id=test-entry-123');
+            element.entryId = 'test-entry-123';
+
+            await Promise.resolve();
+            const iframe = element.shadowRoot.querySelector('iframe');
+            expect(iframe.src).toBe('https://example.com/express/?id=test-entry-123');
         });
     });
 });

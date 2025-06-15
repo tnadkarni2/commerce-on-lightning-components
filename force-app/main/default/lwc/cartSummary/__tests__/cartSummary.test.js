@@ -8,6 +8,9 @@
 import { createElement } from 'lwc';
 import CartSummary from 'c/cartSummary';
 
+// Mock the @salesforce/label module
+jest.mock('@salesforce/label/c.Cart_checkoutButtonLabel', () => 'Checkout', { virtual: true });
+
 jest.mock(
     'experience/styling',
     () => ({
@@ -123,52 +126,211 @@ describe('c-cart-summary', () => {
         it('should verify express payment event handler is wired', () => {
             const expressPayment = element.querySelector('c-express-payment');
             expect(expressPayment).not.toBeNull();
-            // In LWC, event handlers are registered differently in tests
-            // We can verify the component has the expected properties instead
             expect(expressPayment.entryId).toBe('test-entry-123');
+        });
+
+        it('should update UI when express payment is available', async () => {
+            const expressPayment = element.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: true },
+            });
+            expressPayment.dispatchEvent(event);
+
+            // Wait for component to update
+            await Promise.resolve();
+
+            // Verify UI updates
+            const loadingContainer = element.querySelector('.loading-container');
+            expect(loadingContainer.classList.contains('loaded')).toBe(true);
+
+            const expressContainer = element.querySelector('.express-container');
+            expect(expressContainer.style.display).not.toBe('none');
+
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.variant).toBe('secondary');
+        });
+
+        it('should update UI when express payment is not available', async () => {
+            const expressPayment = element.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+
+            // Wait for component to update
+            await Promise.resolve();
+
+            // Verify UI updates
+            const loadingContainer = element.querySelector('.loading-container');
+            expect(loadingContainer.classList.contains('loaded')).toBe(true);
+
+            const expressContainer = element.querySelector('.express-container');
+            expect(expressContainer.style.display).toBe('none');
+
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.variant).toBe('primary');
+        });
+
+        it('should handle express payment with undefined availability', async () => {
+            const expressPayment = element.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: undefined,
+            });
+            expressPayment.dispatchEvent(event);
+
+            // Wait for component to update
+            await Promise.resolve();
+
+            // Verify UI updates
+            const loadingContainer = element.querySelector('.loading-container');
+            expect(loadingContainer.classList.contains('loaded')).toBe(true);
+
+            const expressContainer = element.querySelector('.express-container');
+            expect(expressContainer.style.display).toBe('none');
+
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.variant).toBe('primary');
         });
     });
 
     describe('Checkout button functionality', () => {
-        it('should have correct button configuration properties', () => {
-            // Test the button getter directly through the component's computed property
-            expect(element.cartSummary.checkoutButtonUrl).toBe('https://example.com/checkout');
-
-            // In LWC tests, getters are not directly accessible, so we test the underlying data
-            expect(element.cartSummary.checkoutButtonUrl).toBe('https://example.com/checkout');
+        beforeEach(async () => {
+            // Trigger express payment loaded event to render the button
+            const expressPayment = element.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
         });
 
-        it('should have default button variant as primary when express is not available', () => {
-            // Since isExpressAvailable defaults to false, we test the underlying state
-            // In a real scenario, the button would have primary variant when express is not available
-            expect(element.cartSummary.checkoutButtonUrl).toBe('https://example.com/checkout');
+        it('should have correct button configuration properties', async () => {
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+
+            // Check button properties through the component's public API
+            expect(button.getAttribute('data-button-class')).toBe('button-checkout');
+            expect(button.classList.contains('button-checkout')).toBe(true);
+
+            // Check button properties
+            expect(button.variant).toBe('primary');
+            expect(button.width).toBe('stretch');
         });
 
-        it('should handle window.open call when button is clicked', () => {
+        it('should handle window.open call when button is clicked', async () => {
             const mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => {});
 
-            // In LWC tests, we can't directly call component methods
-            // Instead we test that the component has the correct data for the button
-            expect(element.cartSummary.checkoutButtonUrl).toBe('https://example.com/checkout');
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+
+            // Create and dispatch a click event on the button
+            const clickEvent = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window,
+            });
+            Object.defineProperty(clickEvent, 'currentTarget', {
+                value: { dataset: { buttonClass: 'button-checkout' } },
+            });
+            button.dispatchEvent(clickEvent);
+
+            // Verify window.open was called with correct URL
+            expect(mockWindowOpen).toHaveBeenCalledWith('https://example.com/checkout', '_blank');
 
             mockWindowOpen.mockRestore();
         });
 
-        it('should not handle click for invalid button class', () => {
-            // Test that the component has valid configuration
-            expect(element.cartSummary.checkoutButtonUrl).toBe('https://example.com/checkout');
+        it('should not handle click for invalid button class', async () => {
+            const mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => {});
+
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+
+            // Create and dispatch a click event with invalid button class
+            const clickEvent = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window,
+            });
+            Object.defineProperty(clickEvent, 'currentTarget', {
+                value: { dataset: { buttonClass: 'invalid-class' } },
+            });
+            button.dispatchEvent(clickEvent);
+
+            // Verify window.open was not called
+            expect(mockWindowOpen).not.toHaveBeenCalled();
+
+            mockWindowOpen.mockRestore();
+        });
+
+        it('should not handle click when button link is missing', async () => {
+            const mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => {});
+
+            // Create a new element with missing checkoutButtonUrl
+            const newElement = createElement('c-cart-summary', {
+                is: CartSummary,
+            });
+            newElement.cartSummary = { ...mockCartSummary, checkoutButtonUrl: undefined };
+            document.body.appendChild(newElement);
+
+            // Trigger express payment loaded event to render the button
+            const expressPayment = newElement.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
+
+            // Wait for button to be rendered
+            await Promise.resolve();
+            const button = newElement.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+
+            // Create and dispatch a click event
+            const clickEvent = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window,
+            });
+            Object.defineProperty(clickEvent, 'currentTarget', {
+                value: { dataset: { buttonClass: 'button-checkout' } },
+            });
+            button.dispatchEvent(clickEvent);
+
+            // Verify window.open was not called
+            expect(mockWindowOpen).not.toHaveBeenCalled();
+
+            mockWindowOpen.mockRestore();
+            document.body.removeChild(newElement);
         });
 
         it('should have correct loading container classes', () => {
-            // Test that the loading container exists in the DOM
             const loadingContainer = element.querySelector('.loading-container');
             expect(loadingContainer).not.toBeNull();
+            expect(loadingContainer.classList.contains('slds-is-relative')).toBe(true);
         });
 
         it('should have correct express container classes', () => {
-            // Test that the express container exists in the DOM
             const expressContainer = element.querySelector('.express-container');
             expect(expressContainer).not.toBeNull();
+            expect(expressContainer.classList.contains('slds-col')).toBe(true);
+            expect(expressContainer.classList.contains('slds-p-left_medium')).toBe(true);
+            expect(expressContainer.classList.contains('slds-p-right_medium')).toBe(true);
         });
     });
 

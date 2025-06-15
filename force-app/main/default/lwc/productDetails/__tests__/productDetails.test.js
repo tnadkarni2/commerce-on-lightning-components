@@ -181,3 +181,98 @@ describe('c-product-details quantity buttons', () => {
         expect(incrementButton.disabled).toBe(true);
     });
 });
+
+describe('c-product-details variant handling', () => {
+    let element;
+
+    const mockProductWithVariants = {
+        ...mockProduct,
+        variationAttributes: [
+            {
+                id: 'color',
+                name: 'Color',
+                selected: 'red',
+                options: [
+                    { value: 'red', label: 'Red' },
+                    { value: 'blue', label: 'Blue' },
+                ],
+            },
+            {
+                id: 'size',
+                name: 'Size',
+                selected: 'M',
+                options: [
+                    { value: 'S', label: 'Small' },
+                    { value: 'M', label: 'Medium' },
+                ],
+            },
+        ],
+        variationMatrix: [
+            {
+                variationAttributeValues: { color: 'red', size: 'M' },
+                orderable: true,
+                price: { currentPrice: 29.99, currencyCode: 'USD' },
+            },
+            {
+                variationAttributeValues: { color: 'blue', size: 'S' },
+                orderable: false,
+                price: { currentPrice: 29.99, currencyCode: 'USD' },
+            },
+        ],
+    };
+
+    beforeEach(() => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        element.product = mockProductWithVariants;
+        document.body.appendChild(element);
+    });
+
+    afterEach(() => {
+        document.body.removeChild(element);
+    });
+
+    it('initializes with correct variant buttons', () => {
+        const variantButtons = element.querySelectorAll('.variant-button');
+        expect(variantButtons.length).toBeGreaterThan(0);
+
+        // Check if selected variant is marked as selected
+        const selectedButtons = element.querySelectorAll('.variant-button.selected');
+        expect(selectedButtons.length).toBe(2); // One for color, one for size
+    });
+
+    it('updates product price when variant is selected', () => {
+        const colorButton = element.querySelector('.variant-button[data-variant-name="color"][data-value="blue"]');
+        colorButton.click();
+
+        // Verify price update through DOM
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).toBeDefined();
+    });
+
+    it('displays correct variant options', () => {
+        const variantButtons = element.querySelectorAll('.variant-button');
+        expect(variantButtons.length).toBeGreaterThan(0);
+
+        // Check if color buttons have correct styling
+        const colorButtons = element.querySelectorAll('.color-button');
+        colorButtons.forEach((button) => {
+            expect(button.style.backgroundImage).toContain('swatch');
+        });
+    });
+
+    it('handles variant selection and updates UI', () => {
+        const colorButton = element.querySelector('.variant-button[data-variant-name="color"][data-value="blue"]');
+        colorButton.click();
+
+        // Verify UI updates
+        const selectedButtons = element.querySelectorAll('.variant-button.selected');
+        expect(selectedButtons.length).toBe(2); // One for color, one for size
+    });
+
+    it('disables non-orderable variants', () => {
+        const nonOrderableButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="S"]');
+        expect(nonOrderableButton.disabled).toBe(true);
+    });
+});

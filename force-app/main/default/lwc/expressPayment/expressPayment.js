@@ -38,7 +38,7 @@ export default class ExpressPayment extends LightningElement {
             return;
         }
 
-        this.windowMessageListener = (evt) => this.handleWindowMessage(evt);
+        this.windowMessageListener = (evt) => this._handleWindowMessage(evt);
         window.addEventListener('message', this.windowMessageListener);
     }
 
@@ -47,7 +47,7 @@ export default class ExpressPayment extends LightningElement {
         this.windowMessageListener = null;
     }
 
-    handleWindowMessage(event) {
+    _handleWindowMessage(event) {
         if (event.data.type === 'express.payment.available') {
             this.dispatchEvent(
                 new CustomEvent('expressloaded', {

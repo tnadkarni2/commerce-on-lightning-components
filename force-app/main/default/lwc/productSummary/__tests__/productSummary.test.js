@@ -201,31 +201,28 @@ describe('c-product-summary-component', () => {
         };
         const element = await setupComponent(itemWithMissingProperties);
 
-        // Check image with missing URL
+        // Check image
         const img = element.shadowRoot.querySelector('img');
         expect(img).not.toBeNull();
         expect(img.src).toBe(''); // Expect empty src
         expect(img.alt).toBe(''); // Expect empty alt
 
-        // Check missing name
+        // Check name
         const nameDiv = element.shadowRoot.querySelector('.item-name');
         expect(nameDiv).not.toBeNull();
         expect(nameDiv.textContent).toBe(''); // Expect empty name
 
-        // Check variants (should be rendered since variants exist)
-        const variantsContainer = element.shadowRoot.querySelector('.item-variants');
-        expect(variantsContainer).not.toBeNull();
-
+        // Check variants
         const variantSpans = element.shadowRoot.querySelectorAll('.facet-item');
         expect(variantSpans.length).toBe(1);
         expect(variantSpans[0].textContent).toBe('ColorBlue');
 
-        // Check missing quantity
+        // Check quantity
         const quantityDiv = element.shadowRoot.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
         expect(quantityDiv.textContent).toBe(`${quantityLabelAssistiveText}`);
 
-        // Check missing price
+        // Check price
         const priceDiv = element.shadowRoot.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
         expect(priceDiv.textContent).toBe(''); // Price is undefined
@@ -597,6 +594,217 @@ describe('c-product-summary-component', () => {
 
             const updatedNameDiv = element.shadowRoot.querySelector('.item-name');
             expect(updatedNameDiv.textContent).toBe('');
+        });
+    });
+
+    describe('Facets Handling', () => {
+        it('does not render variants container for non-array variants', async () => {
+            const itemWithNonArrayVariants = {
+                ...mockItemWithDetails,
+                variants: 'not-an-array',
+            };
+            const element = await setupComponent(itemWithNonArrayVariants);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('does not render variants container for empty variants array', async () => {
+            const itemWithEmptyVariants = {
+                ...mockItemWithDetails,
+                variants: [],
+            };
+            const element = await setupComponent(itemWithEmptyVariants);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('does not render variants container for undefined variants', async () => {
+            const itemWithUndefinedVariants = {
+                ...mockItemWithDetails,
+                variants: undefined,
+            };
+            const element = await setupComponent(itemWithUndefinedVariants);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('does not render variants container for null variants', async () => {
+            const itemWithNullVariants = {
+                ...mockItemWithDetails,
+                variants: null,
+            };
+            const element = await setupComponent(itemWithNullVariants);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('does not render variants container when item is undefined', async () => {
+            const element = await setupComponent(undefined);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('does not render variants container when item.variants is undefined', async () => {
+            const itemWithoutVariants = {
+                ...mockItemWithDetails,
+                variants: undefined,
+            };
+            delete itemWithoutVariants.variants; // Ensure variants is undefined, not just set to undefined
+            const element = await setupComponent(itemWithoutVariants);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('renders variants container for valid variants array', async () => {
+            const itemWithValidVariants = {
+                ...mockItemWithDetails,
+                variants: [
+                    { type: 'Color', value: 'Red' },
+                    { type: 'Size', value: 'Large' },
+                ],
+            };
+            const element = await setupComponent(itemWithValidVariants);
+
+            const variantsContainer = element.shadowRoot.querySelector('.item-variants');
+            expect(variantsContainer).not.toBeNull();
+
+            const variantSpans = variantsContainer.querySelectorAll('.facet-item');
+            expect(variantSpans.length).toBe(2);
+            expect(variantSpans[0].textContent).toBe('ColorRed');
+            expect(variantSpans[1].textContent).toBe('SizeLarge');
+        });
+    });
+
+    describe('Price Display', () => {
+        it('displays standard price when available and different from current price', async () => {
+            const itemWithStandardPrice = {
+                ...mockItemWithDetails,
+                originalSubtotal: 29.99,
+                itemSubtotal: 19.99,
+                currencyCode: 'USD',
+            };
+            const element = await setupComponent(itemWithStandardPrice);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+
+            const originalPrice = priceContainer.querySelector('.original-price');
+            expect(originalPrice).not.toBeNull();
+            expect(originalPrice.textContent).toBe('$29.99');
+
+            const currentPrice = priceContainer.querySelector('.current-price');
+            expect(currentPrice).not.toBeNull();
+            expect(currentPrice.textContent).toBe('$19.99');
+        });
+
+        it('does not display standard price when prices are equal', async () => {
+            const itemWithSamePrice = {
+                ...mockItemWithDetails,
+                originalSubtotal: 19.99,
+                itemSubtotal: 19.99,
+                currencyCode: 'USD',
+            };
+            const element = await setupComponent(itemWithSamePrice);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            const priceDiv = element.shadowRoot.querySelector('.item-price');
+            expect(priceDiv.textContent).toBe('$19.99');
+        });
+
+        it('handles different currency codes', async () => {
+            const itemWithEUR = {
+                ...mockItemWithDetails,
+                originalSubtotal: 29.99,
+                itemSubtotal: 19.99,
+                currencyCode: 'EUR',
+            };
+            const element = await setupComponent(itemWithEUR);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+
+            const originalPrice = priceContainer.querySelector('.original-price');
+            expect(originalPrice.textContent).toBe('€29.99');
+
+            const currentPrice = priceContainer.querySelector('.current-price');
+            expect(currentPrice.textContent).toBe('$19.99');
+        });
+
+        it('handles missing currency code', async () => {
+            const itemWithoutCurrency = {
+                ...mockItemWithDetails,
+                originalSubtotal: 29.99,
+                itemSubtotal: 19.99,
+            };
+            const element = await setupComponent(itemWithoutCurrency);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+
+            const originalPrice = priceContainer.querySelector('.original-price');
+            expect(originalPrice.textContent).toBe('$29.99');
+        });
+
+        it('handles null standard price', async () => {
+            const itemWithNullStandardPrice = {
+                ...mockItemWithDetails,
+                originalSubtotal: null,
+                itemSubtotal: 19.99,
+            };
+            const element = await setupComponent(itemWithNullStandardPrice);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            const priceDiv = element.shadowRoot.querySelector('.item-price');
+            expect(priceDiv.textContent).toBe('$19.99');
+        });
+
+        it('handles undefined standard price', async () => {
+            const itemWithUndefinedStandardPrice = {
+                ...mockItemWithDetails,
+                itemSubtotal: 19.99,
+            };
+            const element = await setupComponent(itemWithUndefinedStandardPrice);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            const priceDiv = element.shadowRoot.querySelector('.item-price');
+            expect(priceDiv.textContent).toBe('$19.99');
+        });
+
+        it('handles undefined item for price display', async () => {
+            const element = await setupComponent(undefined);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            const priceDiv = element.shadowRoot.querySelector('.item-price');
+            expect(priceDiv.textContent).toBe('');
+        });
+
+        it('handles item with undefined standard price and itemSubtotal', async () => {
+            const itemWithUndefinedPrices = {
+                ...mockItemWithDetails,
+            };
+            delete itemWithUndefinedPrices.originalSubtotal;
+            delete itemWithUndefinedPrices.itemSubtotal;
+            const element = await setupComponent(itemWithUndefinedPrices);
+
+            const priceContainer = element.shadowRoot.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            const priceDiv = element.shadowRoot.querySelector('.item-price');
+            expect(priceDiv.textContent).toBe('$19.99');
         });
     });
 });

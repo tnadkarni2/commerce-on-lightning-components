@@ -6,23 +6,25 @@
     "license": "Apache-2.0",
     "author": "salesforce.com",
     "scripts": {
-        "lint": "eslint force-app/main/default/lwc/**/*.js",
-        "lint:fix": "eslint --fix force-app/main/default/lwc/**/*.js",
+        "lint": "eslint --config .eslintrc.cjs force-app/main/default/lwc/**/*.js",
+        "lint:fix": "eslint --config .eslintrc.cjs --fix force-app/main/default/lwc/**/*.js",
         "format": "prettier --write \"force-app/main/default/lwc/**/*.{css,html,js,json,md,xml,yaml,yml}\"",
         "format:verify": "prettier --check \"force-app/main/default/lwc/**/*.{css,html,js,json,md,xml,yaml,yml}\"",
         "postinstall": "husky install",
         "precommit": "lint-staged",
         "ready": "npm run lint && npm run format:verify && npm run test",
         "release": "standard-version -s --releaseCommitMessageFormat \"chore(release): {{currentTag}}\"",
-        "test": "npm run test:unit",
+        "test": "sfdx-lwc-jest --coverage --skipApiVersionCheck",
         "test:unit": "sfdx-lwc-jest --skipApiVersionCheck",
         "test:unit:watch": "sfdx-lwc-jest --watch --skipApiVersionCheck",
         "test:unit:debug": "sfdx-lwc-jest --debug --skipApiVersionCheck",
-        "test:unit:coverage": "sfdx-lwc-jest --coverage --skipApiVersionCheck"
+        "test:unit:coverage": "sfdx-lwc-jest --coverage --skipApiVersionCheck",
+        "validate": "npm run lint && npm run format:verify && npm run test:unit:coverage",
+        "prepare": "husky install"
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/akasipathy/commerce-messaging-lightning-components.git"
+        "url": "https://git.soma.salesforce.com/commerce/commerce-messaging-lightning-components.git"
     },
     "devDependencies": {
         "@commitlint/cli": "17.6.6",
@@ -56,7 +58,7 @@
             "prettier --write"
         ],
         "**/lwc/**/*.js": [
-            "eslint"
+            "eslint --config .eslintrc.cjs --fix"
         ],
         "**/lwc/**": [
             "sfdx-lwc-jest --skipApiVersionCheck -- --bail --findRelatedTests"

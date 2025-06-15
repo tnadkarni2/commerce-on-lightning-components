@@ -12,4 +12,12 @@ module.exports = {
     setupFilesAfterEnv,
     preset: '@lwc/jest-preset',
     moduleFileExtensions: ['js', 'html'],
+    coverageThreshold: {
+        global: {
+            branches: 73,
+            functions: 73,
+            lines: 73,
+            statements: 73,
+        },
+    },
 };

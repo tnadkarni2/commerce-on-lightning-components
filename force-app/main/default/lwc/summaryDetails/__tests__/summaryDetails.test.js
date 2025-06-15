@@ -250,33 +250,34 @@ describe('c-summary-details', () => {
             expect(titleEl.classList.contains('cart-summary-title')).toBe(true);
         });
 
-        it('does not apply cart-summary-title class when contentType is not cartSummary', async () => {
+        it('returns empty string when headerMessage is empty in cart summary mode', async () => {
+            const cartDataWithoutHeader = {
+                ...mockCartData,
+                headerMessage: '',
+            };
             const element = await createComponent({
-                contentType: 'orderSummary',
-                orderDetails: mockCartData,
+                isCartSummary: true,
+                orderDetails: cartDataWithoutHeader,
             });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
-            expect(titleEl.classList.contains('cart-summary-title')).toBe(false);
+            const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
+            expect(richTextEl).not.toBeNull();
+            expect(richTextEl.value).toBe('');
         });
 
-        it('displays bodyMessage as delivery message when contentType is not cartSummary', async () => {
+        it('does not display cart summary parts when not in cart summary mode', async () => {
             const element = await createComponent({
-                contentType: 'orderSummary',
+                isCartSummary: false,
                 orderDetails: mockCartData,
             });
 
-            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-            expect(deliveryMsgEl.textContent).toBe(mockCartData.bodyMessage);
-
-            // Should not have cart-totals elements
             const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
             expect(cartTotalsElements.length).toBe(0);
         });
 
-        it('uses default confirmation title when contentType is not cartSummary', async () => {
+        it('uses default confirmation title when not in cart summary mode', async () => {
             const element = await createComponent({
-                contentType: 'orderSummary',
+                isCartSummary: false,
                 orderDetails: mockCartData,
             });
 
@@ -565,16 +566,6 @@ describe('c-summary-details', () => {
             expect(deliveryMsgEl.textContent).toBe('c.Order_defaultDeliveryMessage');
         });
 
-        it('handles undefined orderDetails gracefully', async () => {
-            const element = await createComponent({ orderDetails: undefined });
-
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
-            expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
-
-            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
-            expect(deliveryMsgEl.textContent).toBe('c.Order_defaultDeliveryMessage');
-        });
-
         it('handles empty items array', async () => {
             const emptyItemsData = {
                 ...mockOrderData,
@@ -698,6 +689,96 @@ describe('c-summary-details', () => {
 
             headerEl = element.shadowRoot.querySelector('.confirmation-header');
             expect(headerEl.classList.contains('expanded')).toBe(false);
+        });
+
+        it('handles undefined orderDetails gracefully', async () => {
+            const element = await createComponent({
+                orderDetails: undefined,
+            });
+
+            // Expand to see content
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that no items are rendered
+            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            expect(productSummaryEls.length).toBe(0);
+
+            // Check that summary values are rendered with default values
+            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
+            expect(summaryValues[1].textContent).toBe('c.Order_tbdLabel'); // Shipping
+            expect(summaryValues[2].textContent).toBe('c.Order_tbdLabel'); // Taxes
+
+            // Check total
+            const totalEl = element.shadowRoot.querySelector('.summary-row.total span:last-child');
+            expect(totalEl.textContent).toBe('$0.00');
+        });
+    });
+
+    describe('Edge Cases', () => {
+        it('handles undefined orderDetails gracefully', async () => {
+            const element = await createComponent({
+                orderDetails: undefined,
+            });
+
+            // Expand to see content
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that no items are rendered
+            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            expect(productSummaryEls.length).toBe(0);
+
+            // Check that summary values are rendered with default values
+            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
+            expect(summaryValues[1].textContent).toBe('c.Order_tbdLabel'); // Shipping
+            expect(summaryValues[2].textContent).toBe('c.Order_tbdLabel'); // Taxes
+
+            // Check total
+            const totalEl = element.shadowRoot.querySelector('.summary-row.total span:last-child');
+            expect(totalEl.textContent).toBe('$0.00');
+        });
+
+        it('handles orderDetails with undefined items', async () => {
+            const orderDataWithoutItems = {
+                ...mockOrderData,
+                items: undefined,
+            };
+            const element = await createComponent({
+                orderDetails: orderDataWithoutItems,
+            });
+
+            // Expand to see content
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that no items are rendered
+            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            expect(productSummaryEls.length).toBe(0);
+        });
+
+        it('handles orderDetails with null items', async () => {
+            const orderDataWithNullItems = {
+                ...mockOrderData,
+                items: null,
+            };
+            const element = await createComponent({
+                orderDetails: orderDataWithNullItems,
+            });
+
+            // Expand to see content
+            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            clickableEl.click();
+            await Promise.resolve();
+
+            // Check that no items are rendered
+            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            expect(productSummaryEls.length).toBe(0);
         });
     });
 });
