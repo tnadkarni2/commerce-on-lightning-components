@@ -220,9 +220,9 @@ export default class ProductDetails extends LightningElement {
 
     get quantityConfig() {
         return {
-            minQuantity: Number(this.product?.quantity?.minQuantity) || 1,
-            increment: Number(this.product?.quantity?.increment) || 1,
-            maxQuantity: Number(this.product?.quantity?.maxQuantity) || 100000,
+            minQuantity: this.product?.quantity?.minQuantity || 1,
+            increment: this.product?.quantity?.increment || 1,
+            maxQuantity: this.product?.quantity?.maxQuantity || 100000,
         };
     }
 

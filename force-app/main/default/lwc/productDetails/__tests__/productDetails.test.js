@@ -128,7 +128,7 @@ describe('c-product-details quantity buttons', () => {
 
     it('should initialize with quantity minQuantity, decrement button disabled and increment button enabled', () => {
         const quantityValue = element.querySelector('.quantity-value');
-        expect(quantityValue.textContent).toBe(mockProduct.quantity.minQuantity);
+        expect(quantityValue.textContent).toBe(String(mockProduct.quantity.minQuantity));
         const decrementButton = element.querySelector('.quantity-decrement-button');
         expect(decrementButton.disabled).toBe(true);
         const incrementButton = element.querySelector('.quantity-increment-button');
@@ -141,7 +141,7 @@ describe('c-product-details quantity buttons', () => {
         await Promise.resolve();
         const quantityValue = element.querySelector('.quantity-value');
         expect(quantityValue.textContent).toBe(
-            String(Number(mockProduct.quantity.minQuantity) + Number(mockProduct.quantity.increment))
+            String(mockProduct.quantity.minQuantity + mockProduct.quantity.increment)
         );
         const decrementButton = element.querySelector('.quantity-decrement-button');
         expect(decrementButton.disabled).toBe(false);
@@ -155,7 +155,7 @@ describe('c-product-details quantity buttons', () => {
         decrementButton.click();
         await Promise.resolve();
         const quantityValue = element.querySelector('.quantity-value');
-        expect(quantityValue.textContent).toBe(String(1 - Number(mockProduct.quantity.increment)));
+        expect(quantityValue.textContent).toBe(String(1 - mockProduct.quantity.increment));
         const incrementButton = element.querySelector('.quantity-increment-button');
         expect(incrementButton.disabled).toBe(false);
         decrementButton = element.querySelector('.quantity-decrement-button');
@@ -177,7 +177,7 @@ describe('c-product-details quantity buttons', () => {
         incrementButton.click();
         await Promise.resolve();
         const quantityValue = element.querySelector('.quantity-value');
-        expect(quantityValue.textContent).toBe(String(Number(mockProduct.quantity.maxQuantity)));
+        expect(quantityValue.textContent).toBe(String(mockProduct.quantity.maxQuantity));
         expect(incrementButton.disabled).toBe(true);
     });
 });
