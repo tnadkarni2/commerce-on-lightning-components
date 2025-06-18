@@ -163,6 +163,23 @@ export const mockProduct = {
         {
             images: [
                 {
+                    alt: 'Mini Print Jacket, Black & White, large',
+                    disBaseLink: null,
+                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJI15XX.CP.jpg',
+                    title: 'Mini Print Jacket, Black & White',
+                },
+            ],
+            variationAttributes: [
+                {
+                    id: 'color',
+                    values: ['JJI15XX'],
+                },
+            ],
+            viewType: 'swatch',
+        },
+        {
+            images: [
+                {
                     link: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwaf088cc2/images/large/PG.10215243.JJ0NLB9.PZ.jpg',
                     title: 'Novelty Stitch Belted Cardigan, ',
                 },
@@ -178,6 +195,23 @@ export const mockProduct = {
                 },
             ],
             viewType: 'large',
+        },
+        {
+            images: [
+                {
+                    alt: 'Mini Print Jacket, Black & White, large',
+                    disBaseLink: null,
+                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJ169XX.CP.jpg',
+                    title: 'Mini Print Jacket, Black & White',
+                },
+            ],
+            variationAttributes: [
+                {
+                    id: 'color',
+                    values: ['JJ169XX'],
+                },
+            ],
+            viewType: 'swatch',
         },
     ],
     variationAttributes: [

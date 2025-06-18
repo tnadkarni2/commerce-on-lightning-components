@@ -236,7 +236,11 @@ export default class DynamicContentRenderer extends LightningElement {
             }
 
             if (this.isProductDetails && (this.parsedText?.details || this.parsedText?.productDetails?.details)) {
-                this.productDetails = this.parsedText?.details || this.parsedText?.productDetails?.details;
+                this.productDetails = Array.isArray(this.parsedText?.details)
+                    ? this.parsedText?.details[0]
+                    : Array.isArray(this.parsedText?.productDetails?.details)
+                    ? this.parsedText?.productDetails?.details[0]
+                    : {};
             }
 
             if (this.isCartSummary && (this.parsedText?.details || this.parsedText?.cartSummary?.details)) {
@@ -318,7 +322,11 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     processProductDetails() {
         if (this.parsedText?.details || this.parsedText?.productDetails?.details) {
-            this.componentData.product = this.parsedText?.details || this.parsedText?.productDetails?.details;
+            this.componentData.product = Array.isArray(this.parsedText?.details)
+                ? this.parsedText?.details[0]
+                : Array.isArray(this.parsedText?.productDetails?.details)
+                ? this.parsedText?.productDetails?.details[0]
+                : {};
         }
         return this.componentData;
     }

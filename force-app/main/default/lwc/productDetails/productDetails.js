@@ -8,9 +8,6 @@
 import { api, LightningElement } from 'lwc';
 import { addToCartAssistiveText, quantityLabelAssistiveText } from './labels';
 
-// Constants
-const SWATCH_IMAGE_URL_PATTERN =
-    'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.{value}.CP.jpg';
 export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
 
@@ -75,22 +72,39 @@ export default class ProductDetails extends LightningElement {
      * Filters product images based on the selected color variant.
      * If a color is selected, returns images for that color variant.
      * If no color is selected or no matching images found, returns default images.
+     * @param viewType
+     * @param optionvalue
      * @returns {Array} Array of image objects for the selected color variant
      */
-    getFilteredImages() {
+    getFilteredImages(viewType = 'large', optionvalue = undefined) {
         if (!this._productData?.productImageGroups?.length) {
             return [];
         }
 
-        if (this.selectedVariants?.color) {
-            const filteredGroups = this._productData.productImageGroups.filter((imageGroup) => {
-                return imageGroup?.variationAttributes?.some(
-                    (attr) => attr?.id === 'color' && attr?.values?.some((val) => val === this.selectedVariants.color)
-                );
-            });
-            return filteredGroups?.[0]?.images || this._productData.productImageGroups[0]?.images || [];
+        const colorValue = optionvalue || this.selectedVariants?.color;
+
+        const defaultImages = this._productData?.productImageGroups?.[0]?.images || [];
+        // If no color is selected, return default images
+        if (!colorValue) {
+            return defaultImages;
         }
-        return this._productData.productImageGroups[0]?.images || [];
+
+        const filteredGroups = this._productData.productImageGroups.filter((imageGroup) => {
+            return (
+                imageGroup?.viewType === viewType &&
+                imageGroup?.variationAttributes?.some(
+                    (attr) => attr?.id === 'color' && attr?.values?.some((val) => val === colorValue)
+                )
+            );
+        });
+
+        // If we found filtered groups, return their images
+        if (filteredGroups?.[0]?.images) {
+            return filteredGroups[0].images;
+        }
+
+        // Fallback: for large view type, return default images; otherwise return empty array
+        return viewType === 'large' ? defaultImages : [];
     }
 
     connectedCallback() {
@@ -147,6 +161,7 @@ export default class ProductDetails extends LightningElement {
                               return acc;
                           }
                           const isOrderable = this.isVariantOrderable(variant.id, option.value);
+                          const imageUrl = this.getFilteredImages('swatch', option.value)[0]?.link;
                           return [
                               ...acc,
                               {
@@ -156,10 +171,7 @@ export default class ProductDetails extends LightningElement {
                                   ariaPressed: this.selectedVariants[variant.id] === option.value,
                                   ariaLabel: `Select ${option.label} for ${variant.name}`,
                                   class: this.getVariantClass(variant, { ...option }),
-                                  style: `background-image: url(${SWATCH_IMAGE_URL_PATTERN.replace(
-                                      '{value}',
-                                      option.value
-                                  )})`,
+                                  style: `background-image: url(${imageUrl})`,
                               },
                           ];
                       }, [])

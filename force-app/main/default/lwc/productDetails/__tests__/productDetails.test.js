@@ -43,7 +43,7 @@ describe('c-product-details positive cases', () => {
         // Title
         const title = element.querySelector('.product-title');
         expect(title).not.toBeNull();
-        expect(title.value).toBe(mockProduct.title);
+        expect(title.value).toBe(mockProduct.name);
 
         // Description
         const description = element.querySelector('.product-description');
@@ -191,10 +191,10 @@ describe('c-product-details variant handling', () => {
             {
                 id: 'color',
                 name: 'Color',
-                selected: 'red',
+                selected: 'JJ169XX',
                 options: [
-                    { value: 'red', label: 'Red' },
-                    { value: 'blue', label: 'Blue' },
+                    { value: 'JJ169XX', label: 'Red' },
+                    { value: 'JJI15XX', label: 'Blue' },
                 ],
             },
             {
@@ -202,19 +202,19 @@ describe('c-product-details variant handling', () => {
                 name: 'Size',
                 selected: 'M',
                 options: [
-                    { value: 'S', label: 'Small' },
+                    { value: '016', label: 'Small' },
                     { value: 'M', label: 'Medium' },
                 ],
             },
         ],
         variationMatrix: [
             {
-                variationAttributeValues: { color: 'red', size: 'M' },
+                variationAttributeValues: { color: 'JJ169XX', size: 'M' },
                 orderable: true,
                 price: { currentPrice: 29.99, currencyCode: 'USD' },
             },
             {
-                variationAttributeValues: { color: 'blue', size: 'S' },
+                variationAttributeValues: { color: 'JJI15XX', size: '016' },
                 orderable: false,
                 price: { currentPrice: 29.99, currencyCode: 'USD' },
             },
@@ -243,7 +243,7 @@ describe('c-product-details variant handling', () => {
     });
 
     it('updates product price when variant is selected', () => {
-        const colorButton = element.querySelector('.variant-button[data-variant-name="color"][data-value="blue"]');
+        const colorButton = element.querySelector('.variant-button[data-variant-name="color"][data-value="JJI15XX"]');
         colorButton.click();
 
         // Verify price update through DOM
@@ -263,7 +263,7 @@ describe('c-product-details variant handling', () => {
     });
 
     it('handles variant selection and updates UI', () => {
-        const colorButton = element.querySelector('.variant-button[data-variant-name="color"][data-value="blue"]');
+        const colorButton = element.querySelector('.variant-button[data-variant-name="color"][data-value="JJI15XX"]');
         colorButton.click();
 
         // Verify UI updates
@@ -272,7 +272,7 @@ describe('c-product-details variant handling', () => {
     });
 
     it('disables non-orderable variants', () => {
-        const nonOrderableButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="S"]');
+        const nonOrderableButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="016"]');
         expect(nonOrderableButton.disabled).toBe(true);
     });
 });

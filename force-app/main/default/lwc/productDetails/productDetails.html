@@ -19,7 +19,7 @@
             lwc:if={product}>
             <lightning-formatted-rich-text
                 class="product-title"
-                value={product.title}></lightning-formatted-rich-text>
+                value={product.name}></lightning-formatted-rich-text>
         </div>
         <template lwc:if={product}>
             <template lwc:if={product.price}>
@@ -74,7 +74,7 @@
                         <div class="variant-message">
                             <lightning-formatted-rich-text value={variant.label}></lightning-formatted-rich-text>
                             <lightning-formatted-rich-text
-                                class="variant-selected-value"
+                                class="variant-selected-value slds-p-left_x-small"
                                 value={variant.selectedValue}></lightning-formatted-rich-text>
                         </div>
                         <div class="variant-options slds-p-top_xx-small">
