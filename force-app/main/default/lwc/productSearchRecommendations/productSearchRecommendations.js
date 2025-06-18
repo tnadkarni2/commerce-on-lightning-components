@@ -32,11 +32,15 @@ export default class productSearchRecommendations extends LightningElement {
 
     handleSelectCategory(event) {
         const categoryName = event.target.name;
+        const categoryId = event.target.dataset.id;
 
-        if (categoryName) {
+        if (categoryName && categoryId) {
             this.dispatchEvent(
                 new CustomEvent('selectcategory', {
-                    detail: categoryName,
+                    detail: {
+                        name: categoryName,
+                        id: categoryId,
+                    },
                 })
             );
         }
@@ -44,11 +48,15 @@ export default class productSearchRecommendations extends LightningElement {
 
     handleShowProduct(event) {
         const productName = event.target.name;
+        const productId = event.target.dataset.id;
 
-        if (productName) {
+        if (productName && productId) {
             this.dispatchEvent(
                 new CustomEvent('showproduct', {
-                    detail: productName,
+                    detail: {
+                        name: productName,
+                        id: productId,
+                    },
                 })
             );
         }

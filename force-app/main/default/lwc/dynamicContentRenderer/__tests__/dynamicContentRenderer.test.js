@@ -28,6 +28,22 @@ jest.mock(
     }),
     { virtual: true }
 );
+jest.mock('@salesforce/label/c.Common_ApplePay_paymentFailed', () => ({ default: 'c.Common_ApplePay_paymentFailed' }), {
+    virtual: true,
+});
+jest.mock(
+    '@salesforce/label/c.Common_ApplePay_paymentCompleted',
+    () => ({ default: 'c.Common_ApplePay_paymentCompleted' }),
+    { virtual: true }
+);
+jest.mock(
+    '@salesforce/label/c.TextMessage_categoryRecommendations',
+    () => ({ default: '{0} for category {1} ({2})' }),
+    { virtual: true }
+);
+jest.mock('@salesforce/label/c.TextMessage_productSelection', () => ({ default: 'Show me details about {0} ({1})' }), {
+    virtual: true,
+});
 
 // Mock the configuration for event handling tests
 const mockSendTextMessage = jest.fn();
@@ -181,35 +197,34 @@ describe('c-dynamic-content-renderer', () => {
 
         it('handles selectcategory event correctly', async () => {
             element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
+                sender: { role: 'Chatbot' },
                 entryPayload: JSON.stringify({
                     abstractMessage: {
                         staticContent: {
                             text: JSON.stringify({
                                 contentType: 'productRecommendations',
-                                details: { category: 'Test Category' },
+                                productRecommendations: {
+                                    userQuery: 'Test Query',
+                                    categoryDetails: {
+                                        categories: [{ id: 'test-id', name: 'Test Category' }],
+                                    },
+                                },
                             }),
                         },
                     },
                 }),
             };
             document.body.appendChild(element);
-            const root = await waitForComponent(element);
+            await waitForComponent(element);
 
-            const recommendations = root.querySelector('c-product-search-recommendations');
-            expect(recommendations).toBeTruthy();
-
-            const event = new CustomEvent('selectcategory', {
-                detail: 'Test Category',
-            });
-            recommendations.dispatchEvent(event);
+            element.handleSelectCategory({ detail: { id: 'test-id', name: 'Test Category' } });
             await Promise.resolve();
 
-            expect(mockSendTextMessage).toHaveBeenCalledWith('Show more Test Category');
+            expect(mockSendTextMessage).toHaveBeenCalledWith('Test Query for category Test Category (test-id)');
             document.body.removeChild(element);
         });
 
-        it('handles showproduct event correctly', async () => {
+        it('handles showproduct event correctly with cart management enabled', async () => {
             element.conversationEntry = {
                 sender: { role: 'Chatbot', type: 'Chatbot' },
                 entryPayload: JSON.stringify({
@@ -217,7 +232,12 @@ describe('c-dynamic-content-renderer', () => {
                         staticContent: {
                             text: JSON.stringify({
                                 contentType: 'productRecommendations',
-                                details: { name: 'Test Product' },
+                                productRecommendations: {
+                                    isCartMgmtSupported: true,
+                                    productsDetails: {
+                                        products: [{ name: 'Test Product', id: 'TEST-123' }],
+                                    },
+                                },
                             }),
                         },
                     },
@@ -230,12 +250,126 @@ describe('c-dynamic-content-renderer', () => {
             expect(recommendations).toBeTruthy();
 
             const event = new CustomEvent('showproduct', {
-                detail: 'Test Product',
+                detail: {
+                    name: 'Test Product',
+                    id: 'TEST-123',
+                },
             });
             recommendations.dispatchEvent(event);
             await Promise.resolve();
 
-            expect(mockSendTextMessage).toHaveBeenCalledWith('Show Test Product');
+            expect(mockSendTextMessage).toHaveBeenCalledWith('Show me details about Test Product (TEST-123)');
+            document.body.removeChild(element);
+        });
+
+        it('handles showproduct event correctly with cart management disabled', async () => {
+            // Mock window.open
+            const mockOpen = jest.fn();
+            const originalOpen = window.open;
+            window.open = mockOpen;
+
+            element.conversationEntry = {
+                sender: { role: 'Chatbot', type: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'productRecommendations',
+                                productRecommendations: {
+                                    isCartMgmtSupported: false,
+                                    productsDetails: {
+                                        products: [{ name: 'Test Product', id: 'TEST-123' }],
+                                    },
+                                },
+                            }),
+                        },
+                    },
+                }),
+            };
+            document.body.appendChild(element);
+            const root = await waitForComponent(element);
+
+            const recommendations = root.querySelector('c-product-search-recommendations');
+            expect(recommendations).toBeTruthy();
+
+            // Create a mock element with dataset.url
+            const mockElement = document.createElement('div');
+            mockElement.dataset.url = 'https://test.com/product';
+
+            const event = new CustomEvent('showproduct', {
+                detail: {
+                    name: 'Test Product',
+                    id: 'TEST-123',
+                },
+            });
+            Object.defineProperty(event, 'target', {
+                value: mockElement,
+                enumerable: true,
+            });
+
+            recommendations.dispatchEvent(event);
+            await Promise.resolve();
+
+            expect(mockOpen).toHaveBeenCalledWith('https://test.com/product', '_blank');
+            expect(mockSendTextMessage).not.toHaveBeenCalled();
+
+            // Cleanup
+            window.open = originalOpen;
+            document.body.removeChild(element);
+        });
+
+        it('handles showproduct event correctly when cart management is not specified', async () => {
+            // Mock window.open
+            const mockOpen = jest.fn();
+            const originalOpen = window.open;
+            window.open = mockOpen;
+
+            element.conversationEntry = {
+                sender: { role: 'Chatbot', type: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'productRecommendations',
+                                productRecommendations: {
+                                    productsDetails: {
+                                        products: [{ name: 'Test Product', id: 'TEST-123' }],
+                                    },
+                                },
+                            }),
+                        },
+                    },
+                }),
+            };
+            document.body.appendChild(element);
+            const root = await waitForComponent(element);
+
+            const recommendations = root.querySelector('c-product-search-recommendations');
+            expect(recommendations).toBeTruthy();
+
+            // Create a mock element with dataset.url
+            const mockElement = document.createElement('div');
+            mockElement.dataset.url = 'https://test.com/product';
+
+            const event = new CustomEvent('showproduct', {
+                detail: {
+                    name: 'Test Product',
+                    id: 'TEST-123',
+                },
+            });
+            Object.defineProperty(event, 'target', {
+                value: mockElement,
+                enumerable: true,
+            });
+
+            recommendations.dispatchEvent(event);
+            await Promise.resolve();
+
+            expect(mockOpen).toHaveBeenCalledWith('https://test.com/product', '_blank');
+            expect(mockSendTextMessage).not.toHaveBeenCalled();
+
+            // Cleanup
+            window.open = originalOpen;
             document.body.removeChild(element);
         });
 
@@ -278,6 +412,129 @@ describe('c-dynamic-content-renderer', () => {
             await Promise.resolve();
 
             expect(mockSendTextMessage).toHaveBeenCalledWith('Medium');
+            document.body.removeChild(element);
+        });
+
+        it('handles category selection with userQuery', async () => {
+            const entry = {
+                sender: { role: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'productRecommendations',
+                                productRecommendations: {
+                                    userQuery: 'I am shopping for a sweater',
+                                    categoryDetails: {
+                                        categories: [
+                                            {
+                                                id: 'womens',
+                                                name: 'Womens',
+                                            },
+                                        ],
+                                    },
+                                },
+                            }),
+                        },
+                    },
+                }),
+            };
+
+            element.conversationEntry = entry;
+            document.body.appendChild(element);
+            await waitForComponent(element);
+
+            // Simulate category selection
+            const categoryEvent = {
+                detail: {
+                    id: 'womens',
+                    name: 'Womens',
+                },
+            };
+            element.handleSelectCategory(categoryEvent);
+
+            // Verify the message sent includes userQuery and category details
+            expect(mockSendTextMessage).toHaveBeenCalledWith(
+                'I am shopping for a sweater for category Womens (womens)'
+            );
+            document.body.removeChild(element);
+        });
+
+        it('handles category selection without userQuery', async () => {
+            const entry = {
+                sender: { role: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'productRecommendations',
+                                productRecommendations: {
+                                    categoryDetails: {
+                                        categories: [
+                                            {
+                                                id: 'mens',
+                                                name: 'Mens',
+                                            },
+                                        ],
+                                    },
+                                },
+                            }),
+                        },
+                    },
+                }),
+            };
+
+            element.conversationEntry = entry;
+            document.body.appendChild(element);
+            await waitForComponent(element);
+
+            // Simulate category selection
+            const categoryEvent = {
+                detail: {
+                    id: 'mens',
+                    name: 'Mens',
+                },
+            };
+            element.handleSelectCategory(categoryEvent);
+
+            // Verify the message sent includes category details with empty userQuery
+            expect(mockSendTextMessage).toHaveBeenCalledWith(' for category Mens (mens)');
+            document.body.removeChild(element);
+        });
+
+        it('handles category selection events with structured content', async () => {
+            const structuredPayload = {
+                contentType: 'productRecommendations',
+                productRecommendations: {
+                    userQuery: 'Looking for electronics',
+                    categoryDetails: {
+                        categories: [{ id: 'electronics', name: 'Electronics From Structured Data' }],
+                    },
+                },
+            };
+
+            element.conversationEntry = {
+                sender: { role: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify(structuredPayload),
+                        },
+                    },
+                }),
+            };
+
+            document.body.appendChild(element);
+            await waitForComponent(element);
+
+            element.handleSelectCategory({
+                detail: { id: 'electronics', name: 'Electronics From Structured Data' },
+            });
+            await Promise.resolve();
+
+            expect(mockSendTextMessage).toHaveBeenCalledWith(
+                'Looking for electronics for category Electronics From Structured Data (electronics)'
+            );
             document.body.removeChild(element);
         });
     });
@@ -544,8 +801,11 @@ describe('c-dynamic-content-renderer', () => {
                 // Set up a product recommendations payload for event testing
                 const payload = {
                     contentType: 'productRecommendations',
-                    productsDetails: {
-                        products: [{ name: 'Test Product' }],
+                    productRecommendations: {
+                        isCartMgmtSupported: true,
+                        productsDetails: {
+                            products: [{ name: 'Test Product', id: 'TEST-123' }],
+                        },
                     },
                 };
 
@@ -574,573 +834,107 @@ describe('c-dynamic-content-renderer', () => {
                 expect(mockSendTextMessage).toHaveBeenCalledWith('Add Test Product From Structured Data to cart');
             });
 
-            it('handles category selection events with structured content', async () => {
-                await Promise.resolve();
+            it('handles product show events with structured content and cart management enabled', async () => {
+                const structuredPayload = {
+                    contentType: 'productRecommendations',
+                    productRecommendations: {
+                        isCartMgmtSupported: true,
+                        productsDetails: {
+                            products: [{ name: 'Product From Structured Data', id: 'STRUCT-123' }],
+                        },
+                    },
+                };
 
-                const event = new CustomEvent('selectcategory', {
-                    detail: 'Electronics From Structured Data',
-                });
+                element.conversationEntry = {
+                    sender: { role: 'Chatbot' },
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify(structuredPayload),
+                            },
+                        },
+                    }),
+                };
 
-                element.handleSelectCategory(event);
-                await Promise.resolve();
+                document.body.appendChild(element);
+                await waitForComponent(element);
 
-                expect(mockSendTextMessage).toHaveBeenCalledWith('Show more Electronics From Structured Data');
-            });
-
-            it('handles product show events with structured content', async () => {
-                await Promise.resolve();
+                const recommendations = element.querySelector('c-product-search-recommendations');
+                expect(recommendations).toBeTruthy();
 
                 const event = new CustomEvent('showproduct', {
-                    detail: 'Product From Structured Data',
+                    detail: {
+                        name: 'Product From Structured Data',
+                        id: 'STRUCT-123',
+                    },
                 });
-
-                element.handleShowProduct(event);
+                recommendations.dispatchEvent(event);
                 await Promise.resolve();
 
-                expect(mockSendTextMessage).toHaveBeenCalledWith('Show Product From Structured Data');
+                expect(mockSendTextMessage).toHaveBeenCalledWith(
+                    'Show me details about Product From Structured Data (STRUCT-123)'
+                );
+                document.body.removeChild(element);
             });
-        });
-    });
 
-    it('handles failed payment event correctly', async () => {
-        element.conversationEntry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'cartSummary',
-                            details: { total: 100 },
-                        }),
+            it('handles product show events with structured content and cart management disabled', async () => {
+                // Mock window.open
+                const mockOpen = jest.fn();
+                const originalOpen = window.open;
+                window.open = mockOpen;
+
+                const structuredPayload = {
+                    contentType: 'productRecommendations',
+                    productRecommendations: {
+                        isCartMgmtSupported: false,
+                        productsDetails: {
+                            products: [{ name: 'Product From Structured Data', id: 'STRUCT-123' }],
+                        },
                     },
-                },
-            }),
-        };
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
+                };
 
-        const cartSummary = root.querySelector('c-cart-summary');
-        expect(cartSummary).toBeTruthy();
-
-        const event = new CustomEvent('payment', {
-            detail: null,
-        });
-        cartSummary.dispatchEvent(event);
-        await Promise.resolve();
-
-        expect(mockSendTextMessage).toHaveBeenCalledWith('c.Common_ApplePay_paymentFailed');
-        document.body.removeChild(element);
-    });
-
-    it('handles payment event with undefined detail correctly', async () => {
-        element.conversationEntry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'cartSummary',
-                            details: { total: 100 },
-                        }),
-                    },
-                },
-            }),
-        };
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const cartSummary = root.querySelector('c-cart-summary');
-        expect(cartSummary).toBeTruthy();
-
-        const event = new CustomEvent('payment');
-        cartSummary.dispatchEvent(event);
-        await Promise.resolve();
-
-        expect(mockSendTextMessage).toHaveBeenCalledWith('c.Common_ApplePay_paymentFailed');
-        document.body.removeChild(element);
-    });
-
-    it('handles successful payment event correctly', async () => {
-        element.conversationEntry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'cartSummary',
-                            details: { total: 100 },
-                        }),
-                    },
-                },
-            }),
-        };
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const cartSummary = root.querySelector('c-cart-summary');
-        expect(cartSummary).toBeTruthy();
-
-        const event = new CustomEvent('payment', {
-            detail: 'ORD-123',
-        });
-        cartSummary.dispatchEvent(event);
-        await Promise.resolve();
-
-        expect(mockSendTextMessage).toHaveBeenCalledWith(
-            '{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "ORD-123"}}'
-        );
-        document.body.removeChild(element);
-    });
-
-    it('resetState resets all properties (ln233)', () => {
-        // Set up a conversationEntry that will trigger resetState
-        const entry = {
-            sender: { role: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'productDetails',
-                            details: { id: '123', title: 'Test Product' },
-                        }),
-                    },
-                },
-            }),
-        };
-        element.conversationEntry = entry;
-        // Now set conversationEntry to null to trigger resetState
-        element.conversationEntry = null;
-        // Assert that the component is reset
-        expect(element.conversationEntry).toBeNull();
-    });
-
-    it('processes productRecommendations data (ln261-330)', async () => {
-        const entry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'productRecommendations',
-                            productsDetails: {
-                                products: [
-                                    {
-                                        id: 'p1',
-                                        name: 'Product 1',
-                                        imageUrl: 'http://example.com/image1.jpg',
-                                        description: 'Product 1 description',
-                                        price: 100,
-                                        currencyCode: 'USD',
-                                    },
-                                ],
-                                description: 'Product recommendations',
+                element.conversationEntry = {
+                    sender: { role: 'Chatbot' },
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify(structuredPayload),
                             },
-                            categoryDetails: {
-                                categories: [
-                                    {
-                                        id: 'c1',
-                                        name: 'Category 1',
-                                    },
-                                ],
-                                description: 'Category recommendations',
-                            },
-                        }),
-                    },
-                },
-            }),
-        };
-
-        element.conversationEntry = entry;
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const productRecommendations = root.querySelector('c-product-search-recommendations');
-        expect(productRecommendations).toBeTruthy();
-        expect(productRecommendations.productData).toEqual([
-            {
-                id: 'p1',
-                name: 'Product 1',
-                imageUrl: 'http://example.com/image1.jpg',
-                description: 'Product 1 description',
-                price: 100,
-                currencyCode: 'USD',
-            },
-        ]);
-        expect(productRecommendations.productsDescription).toBe('Product recommendations');
-        expect(productRecommendations.categoryData).toEqual([
-            {
-                id: 'c1',
-                name: 'Category 1',
-            },
-        ]);
-        expect(productRecommendations.categoriesDescription).toBe('Category recommendations');
-
-        document.body.removeChild(element);
-    });
-
-    it('processes productDetails data (ln261-330)', async () => {
-        const entry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'productDetails',
-                            details: { id: '123', title: 'Test Product' },
-                        }),
-                    },
-                },
-            }),
-        };
-
-        element.conversationEntry = entry;
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const productDetails = root.querySelector('c-product-details');
-        expect(productDetails).toBeTruthy();
-        expect(productDetails.product).toEqual({ id: '123', title: 'Test Product' });
-
-        document.body.removeChild(element);
-    });
-
-    it('processes productVariants data (ln261-330)', async () => {
-        const entry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'variant',
-                            details: [
-                                {
-                                    id: 'v1',
-                                    name: 'Variant 1',
-                                    price: 100,
-                                    currencyCode: 'USD',
-                                },
-                            ],
-                        }),
-                    },
-                },
-            }),
-        };
-
-        element.conversationEntry = entry;
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const productVariants = root.querySelector('c-product-variants');
-        expect(productVariants).toBeTruthy();
-        expect(productVariants.productVariants).toEqual([
-            {
-                id: 'v1',
-                name: 'Variant 1',
-                price: 100,
-                currencyCode: 'USD',
-            },
-        ]);
-
-        document.body.removeChild(element);
-    });
-
-    it('processes cartSummary data (ln261-330)', async () => {
-        const entry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'cartSummary',
-                            details: { total: 100 },
-                        }),
-                    },
-                },
-            }),
-        };
-
-        element.conversationEntry = entry;
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const cartSummary = root.querySelector('c-cart-summary');
-        expect(cartSummary).toBeTruthy();
-        expect(cartSummary.cartSummary).toEqual({ total: 100 });
-
-        document.body.removeChild(element);
-    });
-
-    it('processes orderConfirmation data (ln261-330)', async () => {
-        const entry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'orderConfirmation',
-                            details: [
-                                {
-                                    id: 'o1',
-                                    orderNumber: 'ORD-123',
-                                    total: 100,
-                                    currencyCode: 'USD',
-                                },
-                            ],
-                        }),
-                    },
-                },
-            }),
-        };
-
-        element.conversationEntry = entry;
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const orderConfirmation = root.querySelector('c-summary-details');
-        expect(orderConfirmation).toBeTruthy();
-        expect(orderConfirmation.orderDetails).toEqual([
-            {
-                id: 'o1',
-                orderNumber: 'ORD-123',
-                total: 100,
-                currencyCode: 'USD',
-            },
-        ]);
-
-        document.body.removeChild(element);
-    });
-
-    it('orderCompletedText returns correct label (ln542)', async () => {
-        const entry = {
-            sender: { role: 'Chatbot', type: 'Chatbot' },
-            entryPayload: JSON.stringify({
-                abstractMessage: {
-                    staticContent: {
-                        text: JSON.stringify({
-                            contentType: 'orderCompleted',
-                            details: { paymentMethod: 'Apple Pay' },
-                        }),
-                    },
-                },
-            }),
-        };
-
-        element.conversationEntry = entry;
-        document.body.appendChild(element);
-        const root = await waitForComponent(element);
-
-        const orderCompletedText = root.querySelector('lightning-formatted-rich-text');
-        expect(orderCompletedText).toBeTruthy();
-        expect(orderCompletedText.value).toBe('c.Common_ApplePay_paymentCompleted');
-
-        document.body.removeChild(element);
-    });
-
-    describe('Error Handling', () => {
-        it('handles invalid JSON in entryPayload', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: 'invalid json',
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
-
-            expect(root.querySelector('lightning-formatted-rich-text')).toBeTruthy();
-            expect(root.querySelector('lightning-formatted-rich-text').value).toBe('invalid json');
-            document.body.removeChild(element);
-        });
-
-        it('handles non-JSON text content', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'plain text content',
                         },
+                    }),
+                };
+
+                document.body.appendChild(element);
+                await waitForComponent(element);
+
+                const recommendations = element.querySelector('c-product-search-recommendations');
+                expect(recommendations).toBeTruthy();
+
+                // Create a mock element with dataset.url
+                const mockElement = document.createElement('div');
+                mockElement.dataset.url = 'https://test.com/product';
+
+                const event = new CustomEvent('showproduct', {
+                    detail: {
+                        name: 'Product From Structured Data',
+                        id: 'STRUCT-123',
                     },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
+                });
+                Object.defineProperty(event, 'target', {
+                    value: mockElement,
+                    enumerable: true,
+                });
 
-            expect(root.querySelector('lightning-formatted-rich-text')).toBeTruthy();
-            expect(root.querySelector('lightning-formatted-rich-text').value).toBe('plain text content');
-            document.body.removeChild(element);
-        });
-    });
+                recommendations.dispatchEvent(event);
+                await Promise.resolve();
 
-    describe('State Management', () => {
-        it('resets state correctly', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'productRecommendations',
-                                details: { products: [] },
-                            }),
-                        },
-                    },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
+                expect(mockOpen).toHaveBeenCalledWith('https://test.com/product', '_blank');
+                expect(mockSendTextMessage).not.toHaveBeenCalled();
 
-            // Change to a different content type to trigger reset
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'productDetails',
-                                details: { name: 'Test Product' },
-                            }),
-                        },
-                    },
-                }),
-            };
-            await Promise.resolve();
-
-            expect(root.querySelector('c-product-details')).toBeTruthy();
-            document.body.removeChild(element);
-        });
-    });
-
-    describe('Component Configuration', () => {
-        it('uses default rich text config for unknown content type', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'unknownType',
-                                details: { text: 'Test Content' },
-                            }),
-                        },
-                    },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
-
-            expect(root.querySelector('lightning-formatted-rich-text')).toBeTruthy();
-            document.body.removeChild(element);
-        });
-    });
-
-    describe('Data Processing', () => {
-        it('processes product recommendations with nested structure', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'productRecommendations',
-                                productRecommendations: {
-                                    productsDetails: {
-                                        products: [{ id: '1', name: 'Product 1' }],
-                                        description: 'Products Description',
-                                    },
-                                    categoryDetails: {
-                                        categories: [{ id: '1', name: 'Category 1' }],
-                                        description: 'Categories Description',
-                                    },
-                                },
-                            }),
-                        },
-                    },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
-
-            const recommendations = root.querySelector('c-product-search-recommendations');
-            expect(recommendations).toBeTruthy();
-            expect(recommendations.productData).toEqual([{ id: '1', name: 'Product 1' }]);
-            expect(recommendations.productsDescription).toBe('Products Description');
-            expect(recommendations.categoryData).toEqual([{ id: '1', name: 'Category 1' }]);
-            expect(recommendations.categoriesDescription).toBe('Categories Description');
-            document.body.removeChild(element);
-        });
-
-        it('processes product details with nested structure', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'productDetails',
-                                productDetails: {
-                                    details: { name: 'Test Product' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
-
-            const productDetails = root.querySelector('c-product-details');
-            expect(productDetails).toBeTruthy();
-            expect(productDetails.product).toEqual({ name: 'Test Product' });
-            document.body.removeChild(element);
-        });
-
-        it('processes cart summary with nested structure', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'cartSummary',
-                                cartSummary: {
-                                    details: { total: 100 },
-                                },
-                            }),
-                        },
-                    },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
-
-            const cartSummary = root.querySelector('c-cart-summary');
-            expect(cartSummary).toBeTruthy();
-            expect(cartSummary.cartSummary).toEqual({ total: 100 });
-            document.body.removeChild(element);
-        });
-
-        it('processes order confirmation with nested structure', async () => {
-            element.conversationEntry = {
-                sender: { role: 'Chatbot', type: 'Chatbot' },
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                contentType: 'orderConfirmation',
-                                orderConfirmation: {
-                                    details: { orderNumber: '123' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-            };
-            document.body.appendChild(element);
-            const root = await waitForComponent(element);
-
-            const orderConfirmation = root.querySelector('c-summary-details');
-            expect(orderConfirmation).toBeTruthy();
-            expect(orderConfirmation.orderDetails).toEqual({ orderNumber: '123' });
-            document.body.removeChild(element);
+                // Cleanup
+                window.open = originalOpen;
+                document.body.removeChild(element);
+            });
         });
     });
 

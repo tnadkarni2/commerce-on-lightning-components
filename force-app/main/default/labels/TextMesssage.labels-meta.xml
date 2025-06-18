@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<UtteranceLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>TextMessage_categoryRecommendations</fullName>
+        <value>{0} for category {1} ({2})</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TextMessage_categoryRecommendations</shortDescription>
+    </labels>
+    <labels>
+        <fullName>TextMessage_productSelection</fullName>
+        <value>Show me details about {0} ({1})</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TextMessage_productSelection</shortDescription>
+    </labels>
+</UtteranceLabels>

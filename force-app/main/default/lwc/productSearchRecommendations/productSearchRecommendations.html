@@ -23,7 +23,9 @@
                             <a
                                 class="product-name"
                                 onclick={handleShowProduct}
-                                name={product.name}>
+                                name={product.name}
+                                data-id={product.id}
+                                data-url={product.url}>
                                 {product.name}
                             </a>
                         </strong>
@@ -71,6 +73,7 @@
                         key={category.id}>
                         <button
                             name={category.name}
+                            data-id={category.id}
                             onclick={handleSelectCategory}
                             class="category-button">
                             {category.name}

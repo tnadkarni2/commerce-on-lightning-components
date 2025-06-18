@@ -109,7 +109,14 @@ describe('c-product-search-recommendations', () => {
     });
 
     it('handles "Show Product" button click', async () => {
-        const productData = [{ name: 'Test Product', price: 9.99 }];
+        const productData = [
+            {
+                name: 'Test Product',
+                id: 'TEST-123',
+                url: 'https://test.com/product',
+                price: 9.99,
+            },
+        ];
         element.productData = productData;
         const handleShowProduct = jest.fn();
         element.addEventListener('showproduct', handleShowProduct);
@@ -117,7 +124,17 @@ describe('c-product-search-recommendations', () => {
         await Promise.resolve();
 
         const productName = element.querySelector('.product-name');
+        expect(productName.dataset.id).toBe('TEST-123');
+        expect(productName.dataset.url).toBe('https://test.com/product');
+
         productName.click();
-        expect(handleShowProduct).toHaveBeenCalled();
+        expect(handleShowProduct).toHaveBeenCalledWith(
+            expect.objectContaining({
+                detail: {
+                    name: 'Test Product',
+                    id: 'TEST-123',
+                },
+            })
+        );
     });
 });

@@ -6,7 +6,12 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
-import { applePayFailedLabel, applePayCompletedLabel } from './labels';
+import {
+    applePayFailedLabel,
+    applePayCompletedLabel,
+    categoryRecommendationTextMessageLabel,
+    productSelectionTextMessageLabel,
+} from './labels';
 
 const MESSAGE_CONTENT_CLASS = 'embedded-messaging-message-content';
 const ENDUSER = 'EndUser';
@@ -135,6 +140,12 @@ export default class DynamicContentRenderer extends LightningElement {
     /** @type {string} */
     categoriesDescription = '';
 
+    /** @type {string} */
+    userQuery = '';
+
+    /** @type {boolean} */
+    isCartMgmtSupported = false;
+
     /** @type {Array<object>} */
     productVariants = [];
 
@@ -200,6 +211,11 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.productsDescription =
                     this.parsedText?.productsDetails?.description ||
                     this.parsedText?.productRecommendations?.productsDetails?.description;
+                this.userQuery = this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
+                this.isCartMgmtSupported =
+                    this.parsedText?.isCartMgmtSupported ||
+                    this.parsedText?.productRecommendations?.isCartMgmtSupported ||
+                    false;
             }
 
             if (
@@ -212,6 +228,7 @@ export default class DynamicContentRenderer extends LightningElement {
                 this.categoriesDescription =
                     this.parsedText?.categoryDetails?.description ||
                     this.parsedText?.productRecommendations?.categoryDetails?.description;
+                this.userQuery = this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
             }
 
             if (this.isProductVariants && (this.parsedText?.details || this.parsedText?.productVariants?.details)) {
@@ -245,6 +262,8 @@ export default class DynamicContentRenderer extends LightningElement {
         this.productsDescription = '';
         this.categoryData = [];
         this.categoriesDescription = '';
+        this.userQuery = '';
+        this.isCartMgmtSupported = false;
         this.cartSummary = {};
         this.entryPayload = {};
         this.staticText = undefined;
@@ -273,6 +292,12 @@ export default class DynamicContentRenderer extends LightningElement {
             this.componentData.productsDescription =
                 this.parsedText?.productsDetails?.description ||
                 this.parsedText?.productRecommendations?.productsDetails?.description;
+            this.componentData.userQuery =
+                this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
+            this.componentData.isCartMgmtSupported =
+                this.parsedText?.isCartMgmtSupported ||
+                this.parsedText?.productRecommendations?.isCartMgmtSupported ||
+                false;
         }
         if (this.parsedText?.categoryDetails || this.parsedText?.productRecommendations?.categoryDetails) {
             this.componentData.categoryData =
@@ -281,6 +306,8 @@ export default class DynamicContentRenderer extends LightningElement {
             this.componentData.categoriesDescription =
                 this.parsedText?.categoryDetails?.description ||
                 this.parsedText?.productRecommendations?.categoryDetails?.description;
+            this.componentData.userQuery =
+                this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
         }
         return this.componentData;
     }
@@ -461,9 +488,14 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     @api
     handleSelectCategory(event) {
-        const categoryName = event?.detail;
-        if (categoryName) {
-            this.configuration.util.sendTextMessage(`Show more ${categoryName}`);
+        const category = event?.detail;
+        if (category) {
+            const userQuery = this.userQuery || '';
+            const message = categoryRecommendationTextMessageLabel
+                .replace('{0}', userQuery)
+                .replace('{1}', category.name)
+                .replace('{2}', category.id);
+            this.configuration.util.sendTextMessage(message);
         }
     }
 
@@ -473,9 +505,24 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     @api
     handleShowProduct(event) {
-        const productName = event?.detail;
-        if (productName) {
-            this.configuration.util.sendTextMessage(`Show ${productName}`);
+        if (!this.isCartMgmtSupported) {
+            // Traverse up to find the element with data-url
+            let entry = event.target;
+            while (entry && !entry.dataset.url && entry !== this) {
+                entry = entry.parentNode;
+            }
+
+            if (entry?.dataset?.url) {
+                window.open(entry.dataset.url, '_blank');
+            }
+        } else {
+            const product = event?.detail;
+            if (product) {
+                const message = productSelectionTextMessageLabel
+                    .replace('{0}', product.name)
+                    .replace('{1}', product.id);
+                this.configuration.util.sendTextMessage(message);
+            }
         }
     }
 

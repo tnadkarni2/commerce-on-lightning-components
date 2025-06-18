@@ -7,5 +7,12 @@
  */
 import applePayFailedLabel from '@salesforce/label/c.Common_ApplePay_paymentFailed';
 import applePayCompletedLabel from '@salesforce/label/c.Common_ApplePay_paymentCompleted';
+import categoryRecommendationTextMessageLabel from '@salesforce/label/c.TextMessage_categoryRecommendations';
+import productSelectionTextMessageLabel from '@salesforce/label/c.TextMessage_productSelection';
 
-export { applePayFailedLabel, applePayCompletedLabel };
+export {
+    applePayFailedLabel,
+    applePayCompletedLabel,
+    categoryRecommendationTextMessageLabel,
+    productSelectionTextMessageLabel,
+};
