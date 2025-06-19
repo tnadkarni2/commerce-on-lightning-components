@@ -66,7 +66,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {Array} Array of items with added formattedPrice property
      */
     get items() {
-        return (this.orderDetails?.items || []).map((item) => ({
+        return (this.orderDetails?.items ?? []).map((item) => ({
             ...item,
             formattedPrice: this.formatPrice(item.itemSubtotal, this.orderDetails?.currencyCode),
         }));
@@ -166,7 +166,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {string} Order identifier
      */
     get id() {
-        return this.orderDetails?.id || '';
+        return this.orderDetails?.id ?? '';
     }
 
     /**
@@ -174,7 +174,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {number} Total count of items
      */
     get totalItems() {
-        return this.orderDetails?.items?.length || 0;
+        return this.orderDetails?.items?.length ?? 0;
     }
 
     /**
@@ -258,6 +258,14 @@ export default class SummaryDetails extends LightningElement {
      */
     get confirmationTitleClasses() {
         return `confirmation-title${this.isCartSummary ? ' cart-summary-title' : ''}`;
+    }
+
+    /**
+     * Gets the footer message
+     * @returns {string} Footer message
+     */
+    get footerMessage() {
+        return this.orderDetails?.footerMessage ?? 'Is there anything else I can help you with?';
     }
 
     handleToggleExpanded() {

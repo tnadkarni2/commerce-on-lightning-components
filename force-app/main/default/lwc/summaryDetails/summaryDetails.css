@@ -108,3 +108,13 @@
     line-height: 20px;
     padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
 }
+
+/* Footer Message */
+.footer-message {
+    margin-top: var(--dxp-g-spacing-small, 0.75rem);
+    padding-top: var(--dxp-g-spacing-small, 0.75rem);
+    border-top: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
+    font-size: 14px;
+    color: var(--dxp-g-neutral-4, #444);
+    line-height: 20px;
+}

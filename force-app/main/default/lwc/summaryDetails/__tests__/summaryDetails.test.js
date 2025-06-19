@@ -20,6 +20,7 @@ const mockOrderData = {
     taxes: 8.0,
     total: 118.0,
     bodyMessage: 'Expected delivery tomorrow.',
+    footerMessage: 'Is there anything else I can help you with?',
 };
 
 const mockOrderDataFreeShipping = {
@@ -77,6 +78,11 @@ describe('c-summary-details', () => {
 
         const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
         expect(productSummaryEls.length).toBe(0);
+
+        // Footer message should be visible with default message when no order details are provided
+        const footerEl = element.shadowRoot.querySelector('.footer-message lightning-formatted-rich-text');
+        expect(footerEl).not.toBeNull();
+        expect(footerEl.value).toBe('Is there anything else I can help you with?');
     });
 
     it('renders correctly with provided orderData when expanded', async () => {
@@ -123,6 +129,11 @@ describe('c-summary-details', () => {
                 formattedPrice: `$${mockOrderData.items[index].itemSubtotal.toFixed(2)}`,
             });
         });
+
+        // Footer message should be visible when Order Details are expanded
+        const footerEl = element.shadowRoot.querySelector('.footer-message lightning-formatted-rich-text');
+        expect(footerEl).not.toBeNull();
+        expect(footerEl.value).toBe('Is there anything else I can help you with?');
     });
 
     it('toggles expanded/collapsed state when clickable row is clicked', async () => {
@@ -748,5 +759,18 @@ describe('c-summary-details', () => {
             const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
         });
+    });
+
+    it('displays footer message when collapsed with order details', async () => {
+        const element = await createComponent({ orderDetails: mockOrderData });
+
+        // Component should be collapsed by default
+        const caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        expect(caretIcon.iconName).toBe('utility:chevrondown');
+
+        // Footer message should be visible when Order Details are collapsed
+        const footerEl = element.shadowRoot.querySelector('.footer-message lightning-formatted-rich-text');
+        expect(footerEl).not.toBeNull();
+        expect(footerEl.value).toBe('Is there anything else I can help you with?');
     });
 });

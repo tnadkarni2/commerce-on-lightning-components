@@ -79,5 +79,11 @@
                 </div>
             </div>
         </template>
+
+        <template if:true={footerMessage}>
+            <div class="footer-message">
+                <lightning-formatted-rich-text value={footerMessage}></lightning-formatted-rich-text>
+            </div>
+        </template>
     </div>
 </template>
