@@ -223,10 +223,6 @@ describe('c-summary-details', () => {
             // Check that cart summary message is displayed
             const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
             expect(deliveryMsgEl).not.toBeNull();
-
-            // Check for cart summary parts
-            const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
-            expect(cartTotalsElements.length).toBe(2); // Should have 2 bold elements (item count and total)
         });
 
         it('uses headerMessage as confirmation title when contentType is cartSummary', async () => {
@@ -313,34 +309,6 @@ describe('c-summary-details', () => {
 
             const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
             expect(richTextEl.value).toBe('');
-        });
-
-        it('handles single vs plural item labels correctly', async () => {
-            // Test with single item
-            const singleItemData = {
-                ...mockCartData,
-                items: [{ name: 'Product A', quantity: 1, itemSubtotal: 50.0, imageUrl: 'imgA.jpg' }],
-            };
-
-            const elementSingle = await createComponent({
-                isCartSummary: true,
-                orderDetails: singleItemData,
-            });
-
-            const deliveryMsgSingle = elementSingle.shadowRoot.querySelector('.delivery-message');
-            expect(deliveryMsgSingle.textContent).toContain('c.Order_itemSingular');
-
-            // Clean up
-            document.body.removeChild(elementSingle);
-
-            // Test with multiple items
-            const elementMultiple = await createComponent({
-                isCartSummary: true,
-                orderDetails: mockCartData,
-            });
-
-            const deliveryMsgMultiple = elementMultiple.shadowRoot.querySelector('.delivery-message');
-            expect(deliveryMsgMultiple.textContent).toContain('c.Order_itemPlural');
         });
     });
 

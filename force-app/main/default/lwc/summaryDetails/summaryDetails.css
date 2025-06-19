@@ -72,11 +72,6 @@
     line-height: 20px;
 }
 
-.cart-totals {
-    margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    margin-right: var(--dxp-g-spacing-xxsmall, 0.25rem);
-}
-
 /* Order Summary */
 .order-totals {
     padding-bottom: var(--dxp-g-spacing-small, 0.75rem);

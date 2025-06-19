@@ -194,6 +194,17 @@ export default class SummaryDetails extends LightningElement {
     }
 
     /**
+     * Gets the body message for cart summary when in cart summary mode
+     * @returns {object | null} Summary of cart sections
+     */
+    get cartSummaryBodyMessage() {
+        if (this.isCartSummary) {
+            return this.orderDetails?.bodyMessage;
+        }
+        return null;
+    }
+
+    /**
      * Gets the cart summary display parts when in cart summary mode
      * @returns {object | null} Summary of cart sections
      */

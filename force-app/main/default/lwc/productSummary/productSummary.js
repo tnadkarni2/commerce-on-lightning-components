@@ -29,11 +29,34 @@ export default class ProductSummaryComponent extends LightningElement {
     }
 
     /**
-     * Gets the product variants (attributes/characteristics)
-     * @returns {Array} Array of product variants or empty array
+     * Gets the product variants (attributes/characteristics) with their labels
+     * @returns {Array} Array of product variants with labels or empty array
      */
     get facets() {
-        return this.item?.variants || [];
+        // Return an empty array immediately if item or item.variants is not a valid array.
+        // This handles undefined, null, and non-array types for item.variants.
+        if (!Array.isArray(this.item?.variants)) {
+            return [];
+        }
+
+        // Create a Map for lookup of variationAttributes by their ID.
+        const variationAttributesMap = new Map();
+        if (Array.isArray(this.item.variationAttributes)) {
+            this.item.variationAttributes.forEach((attr) => {
+                variationAttributesMap.set(attr.id, attr.label);
+            });
+        }
+
+        return this.item.variants.map((variant) => {
+            // Attempt to get the label from the pre-built map.
+            // Fallback to variant.type if no matching attribute label is found.
+            const label = variationAttributesMap.get(variant.type) || variant.type;
+
+            return {
+                ...variant,
+                label: label,
+            };
+        });
     }
 
     /**

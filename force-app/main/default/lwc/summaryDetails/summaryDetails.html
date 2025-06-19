@@ -15,18 +15,9 @@
                     class="clickable-row slds-grid slds-grid_align-spread"
                     onclick={handleToggleExpanded}>
                     <template if:true={isCartSummary}>
-                        <p class="delivery-message slds-col">
-                            {cartSummaryParts.prefix}
-                            <strong class="cart-totals">{cartSummaryParts.itemCount}</strong>
-                            <template if:true={isSingleItem}>
-                                <strong>{i18n.itemSingular}</strong>
-                            </template>
-                            <template if:false={isSingleItem}>
-                                <strong>{i18n.itemPlural}</strong>
-                            </template>
-                            {cartSummaryParts.middle}
-                            <strong class="cart-totals">{cartSummaryParts.total}</strong>
-                        </p>
+                        <lightning-formatted-rich-text
+                            class="delivery-message slds-col"
+                            value={cartSummaryBodyMessage}></lightning-formatted-rich-text>
                     </template>
                     <template if:false={isCartSummary}>
                         <p class="delivery-message slds-col">{summaryMessage}</p>
