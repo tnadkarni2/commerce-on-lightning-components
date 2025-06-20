@@ -13,20 +13,20 @@
                 value={product.name}></lightning-formatted-rich-text>
         </div>
         <template lwc:if={product}>
-            <template lwc:if={product.price}>
+            <template lwc:if={product.pr}>
                 <div class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small">
                     <strong>
                         <lightning-formatted-number
                             class="product-price"
-                            value={product.price.currentPrice}
+                            value={product.pr.currentPrice}
                             format-style="currency"
-                            currency-code={product.price.currencyCode}></lightning-formatted-number>
+                            currency-code={product.ccy}></lightning-formatted-number>
                     </strong>
                     <lightning-formatted-number
                         class="strikethrough-price"
-                        value={product.price.originalPrice}
+                        value={product.pr.originalPrice}
                         format-style="currency"
-                        currency-code={product.price.currencyCode}></lightning-formatted-number>
+                        currency-code={product.ccy}></lightning-formatted-number>
                 </div>
             </template>
         </template>

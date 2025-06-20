@@ -70,7 +70,7 @@ describe('c-common-carousel', () => {
          * Uses mock product data to test image rendering.
          */
         it('renders all product images when productImageLinks is provided', () => {
-            const mockImages = productData.productImageGroups[0].images;
+            const mockImages = productData.imgGroups[0].images;
             element.productImageLinks = mockImages;
             return Promise.resolve().then(() => {
                 const images = element.querySelectorAll('.image-carousel-image');
@@ -88,10 +88,10 @@ describe('c-common-carousel', () => {
          * Tests dynamic updates to the carousel content.
          */
         it('updates carousel when productImageLinks changes', () => {
-            const initialImages = productData.productImageGroups[0].images;
+            const initialImages = productData.imgGroups[0].images;
             element.productImageLinks = initialImages;
             return Promise.resolve().then(() => {
-                const newImages = productData.productImageGroups[1].images;
+                const newImages = productData.imgGroups[1].images;
                 element.productImageLinks = newImages;
                 return Promise.resolve().then(() => {
                     const images = element.querySelectorAll('.image-carousel-image');

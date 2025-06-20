@@ -30,11 +30,11 @@ export default class ProductDetails extends LightningElement {
     }
 
     get productVariants() {
-        return this._productData?.variationAttributes || [];
+        return this._productData?.vattr || [];
     }
 
     /**
-     * Initializes the selected variants object with default values from variationAttributes.
+     * Initializes the selected variants object with default values from vattr.
      * If a variant has a 'selected' property, it will be used as the default value.
      * @returns {object} Object containing the initial selected variants
      */
@@ -57,11 +57,11 @@ export default class ProductDetails extends LightningElement {
      * @returns {Array} Array of matching variants from the variant matrix
      */
     getFilteredVariants() {
-        if (!this._productData?.variationMatrix?.length || !Object.keys(this.selectedVariants).length) {
+        if (!this._productData?.vmat?.length || !Object.keys(this.selectedVariants).length) {
             return [];
         }
 
-        return this._productData.variationMatrix.filter((variant) => {
+        return this._productData.vmat.filter((variant) => {
             return Object.entries(this.selectedVariants).every(([key, value]) => {
                 return variant?.variationAttributeValues?.[key] === value;
             });
@@ -77,22 +77,22 @@ export default class ProductDetails extends LightningElement {
      * @returns {Array} Array of image objects for the selected color variant
      */
     getFilteredImages(viewType = 'large', optionvalue = undefined) {
-        if (!this._productData?.productImageGroups?.length) {
+        if (!this._productData?.imgGroups?.length) {
             return [];
         }
 
         const colorValue = optionvalue || this.selectedVariants?.color;
 
-        const defaultImages = this._productData?.productImageGroups?.[0]?.images || [];
+        const defaultImages = this._productData?.imgGroups?.[0]?.images || [];
         // If no color is selected, return default images
         if (!colorValue) {
             return defaultImages;
         }
 
-        const filteredGroups = this._productData.productImageGroups.filter((imageGroup) => {
+        const filteredGroups = this._productData.imgGroups.filter((imageGroup) => {
             return (
                 imageGroup?.viewType === viewType &&
-                imageGroup?.variationAttributes?.some(
+                imageGroup?.vattr?.some(
                     (attr) => attr?.id === 'color' && attr?.values?.some((val) => val === colorValue)
                 )
             );
@@ -132,10 +132,10 @@ export default class ProductDetails extends LightningElement {
      * @returns {boolean} True if the variant option is orderable, false otherwise
      */
     isVariantOrderable(variantId, optionValue) {
-        if (!this._productData?.variationMatrix?.length || !variantId || !optionValue) {
+        if (!this._productData?.vmat?.length || !variantId || !optionValue) {
             return false;
         }
-        return this._productData.variationMatrix.some((matrixVariant) => {
+        return this._productData.vmat.some((matrixVariant) => {
             return (
                 matrixVariant?.variationAttributeValues?.[variantId] === optionValue &&
                 matrixVariant?.orderable === true
@@ -198,7 +198,7 @@ export default class ProductDetails extends LightningElement {
         const filteredVariants = this.getFilteredVariants();
         this._productData = {
             ...this._productData,
-            price: filteredVariants[0].price,
+            pr: filteredVariants[0].pr,
         };
     }
 
