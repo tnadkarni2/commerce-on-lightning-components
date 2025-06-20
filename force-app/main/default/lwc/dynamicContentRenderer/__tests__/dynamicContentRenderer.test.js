@@ -1090,4 +1090,103 @@ describe('c-dynamic-content-renderer', () => {
             document.body.removeChild(element);
         });
     });
+
+    describe('c-dynamic-content-renderer cart summary processing', () => {
+        it('should process cart summary from parsedText.details', async () => {
+            const mockCartData = {
+                id: 'cart123',
+                items: [{ name: 'Product 1', price: 100 }],
+                total: 100,
+            };
+
+            element.conversationEntry = {
+                sender: { role: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'cartSummary',
+                                details: mockCartData,
+                            }),
+                        },
+                    },
+                }),
+            };
+
+            document.body.appendChild(element);
+            const root = await waitForComponent(element);
+
+            const cartSummaryComponent = root.querySelector('c-cart-summary');
+            expect(cartSummaryComponent).toBeTruthy();
+            expect(cartSummaryComponent.cartSummary).toEqual(mockCartData);
+
+            document.body.removeChild(element);
+        });
+
+        it('should process cart summary from parsedText.cartSummary.details', async () => {
+            const mockCartData = {
+                id: 'cart456',
+                items: [{ name: 'Product 2', price: 200 }],
+                total: 200,
+            };
+
+            element.conversationEntry = {
+                sender: { role: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'cartSummary',
+                                cartSummary: {
+                                    details: mockCartData,
+                                },
+                            }),
+                        },
+                    },
+                }),
+            };
+
+            document.body.appendChild(element);
+            const root = await waitForComponent(element);
+
+            const cartSummaryComponent = root.querySelector('c-cart-summary');
+            expect(cartSummaryComponent).toBeTruthy();
+            expect(cartSummaryComponent.cartSummary).toEqual(mockCartData);
+
+            document.body.removeChild(element);
+        });
+
+        it('should process cart summary from parsedText.cartSummary.cartDetails', async () => {
+            const mockCartData = {
+                id: 'cart789',
+                items: [{ name: 'Product 3', price: 300 }],
+                total: 300,
+            };
+
+            element.conversationEntry = {
+                sender: { role: 'Chatbot' },
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                contentType: 'cartSummary',
+                                cartSummary: {
+                                    cartDetails: mockCartData,
+                                },
+                            }),
+                        },
+                    },
+                }),
+            };
+
+            document.body.appendChild(element);
+            const root = await waitForComponent(element);
+
+            const cartSummaryComponent = root.querySelector('c-cart-summary');
+            expect(cartSummaryComponent).toBeTruthy();
+            expect(cartSummaryComponent.cartSummary).toEqual(mockCartData);
+
+            document.body.removeChild(element);
+        });
+    });
 });

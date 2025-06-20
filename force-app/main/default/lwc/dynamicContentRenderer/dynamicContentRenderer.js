@@ -243,8 +243,16 @@ export default class DynamicContentRenderer extends LightningElement {
                     : {};
             }
 
-            if (this.isCartSummary && (this.parsedText?.details || this.parsedText?.cartSummary?.details)) {
-                this.cartSummary = this.parsedText?.details || this.parsedText?.cartSummary?.details;
+            if (
+                this.isCartSummary &&
+                (this.parsedText?.details ||
+                    this.parsedText?.cartSummary?.details ||
+                    this.parsedText?.cartSummary?.cartDetails)
+            ) {
+                this.cartSummary =
+                    this.parsedText?.details ||
+                    this.parsedText?.cartSummary?.details ||
+                    this.parsedText?.cartSummary?.cartDetails;
             }
 
             if (this.isOrderConfirmation && (this.parsedText?.details || this.parsedText?.orderConfirmation?.details)) {
