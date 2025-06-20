@@ -1,0 +1,93 @@
+<template lwc:render-mode="light">
+    <!-- Image Carousel Mode -->
+    <template lwc:if={isImageCarousel}>
+        <template lwc:if={filteredProductImageLinks.length}>
+            <div class="slds-carousel-container image-carousel-container">
+                <!-- Native horizontal scrolling carousel for product images -->
+                <div class="slds-scrollable_x carousel-scroll-container image-scroll-container">
+                    <template
+                        for:each={filteredProductImageLinks}
+                        for:item="imageLink"
+                        for:index="index">
+                        <div
+                            key={imageLink.link}
+                            class="slds-carousel__panel image-panel"
+                            data-index={index}>
+                            <img
+                                src={imageLink.link}
+                                alt={imageLink.alt}
+                                title={imageLink.title}
+                                class="image-carousel-image"
+                                loading="lazy" />
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </template>
+
+    <!-- Product Cards Carousel Mode -->
+    <template lwc:elseif={isProductCardsCarousel}>
+        <template lwc:if={hasProductData}>
+            <div class="product-cards-carousel-container">
+                <div class="carousel-scroll-container">
+                    <template
+                        for:each={productData}
+                        for:item="product"
+                        for:index="productIndex">
+                        <button
+                            key={product.id}
+                            class="product-card"
+                            aria-label={product.name}
+                            onclick={handleShowProduct}
+                            name={product.name}
+                            data-id={product.id}>
+                            <!-- Product Image -->
+                            <div class="product-image-container">
+                                <img
+                                    src={product.imageUrl}
+                                    alt={product.name}
+                                    class="product-image"
+                                    loading="lazy" />
+                            </div>
+
+                            <!-- Product Info -->
+                            <div class="product-info">
+                                <div class="product-name">
+                                    <span class="product-link">{product.name}</span>
+                                </div>
+
+                                <template lwc:if={product.description}>
+                                    <div class="product-description">
+                                        <p
+                                            class="description-text"
+                                            title={product.description}>
+                                            {product.description}
+                                        </p>
+                                    </div>
+                                </template>
+
+                                <div
+                                    class="product-price"
+                                    aria-label="Product Price">
+                                    <lightning-formatted-number
+                                        value={product.price}
+                                        format-style="currency"
+                                        currency-code={product.currencyCode}></lightning-formatted-number>
+                                    <template lwc:if={product.originalPrice}>
+                                        <span class="original-price">
+                                            <lightning-formatted-number
+                                                value={product.originalPrice}
+                                                format-style="currency"
+                                                currency-code={product.currencyCode}></lightning-formatted-number>
+                                        </span>
+                                    </template>
+                                </div>
+                            </div>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </template>
+</template>

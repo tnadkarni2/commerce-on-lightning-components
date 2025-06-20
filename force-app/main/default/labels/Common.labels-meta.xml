@@ -42,4 +42,39 @@
         <protected>false</protected>
         <shortDescription>Common_ApplePay_paymentCompleted</shortDescription>
     </labels>
+    <labels>
+        <fullName>Common_Carousel_AddToCart</fullName>
+        <value>Add to Cart</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Carousel Add to Cart button label</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Common_Carousel_ProductImageAltText</fullName>
+        <value>Product Image</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Carousel product image alt text</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Common_Carousel_Next</fullName>
+        <value>Next</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Carousel next navigation label</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Common_Carousel_Previous</fullName>
+        <value>Previous</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Carousel previous navigation label</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Common_Carousel_Indicator</fullName>
+        <value>Carousel indicator</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Carousel indicator label</shortDescription>
+    </labels>
 </CustomLabels>

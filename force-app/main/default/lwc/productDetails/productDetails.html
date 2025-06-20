@@ -1,18 +1,9 @@
 <template lwc:render-mode="light">
     <div class="slds-grid slds-grid_vertical">
         <div class="slds-col">
-            <lightning-carousel disable-auto-scroll>
-                <template
-                    for:each={productImageLinks}
-                    for:item="imageLink"
-                    for:index="index">
-                    <lightning-carousel-image
-                        key={imageLink.link}
-                        src={imageLink.link}
-                        alternative-text=""
-                        href=""></lightning-carousel-image>
-                </template>
-            </lightning-carousel>
+            <c-common-carousel
+                display-mode="productDetailImageCarousel"
+                product-image-links={productImageLinks}></c-common-carousel>
         </div>
         <div
             class="slds-col slds-p-left_xx-small slds-p-right_xx-small"

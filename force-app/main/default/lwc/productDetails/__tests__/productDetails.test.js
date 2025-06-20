@@ -67,7 +67,7 @@ describe('c-product-details positive cases', () => {
     it('renders all product images in the carousel', () => {
         // The getter flattens all images
         const expectedImageCount = mockProduct.productImageGroups[0].images.length;
-        const images = element.querySelectorAll('lightning-carousel-image');
+        const images = element.querySelectorAll('.image-carousel-image');
         expect(images.length).toBe(expectedImageCount);
     });
 
@@ -106,7 +106,7 @@ describe('c-product-details negative cases', () => {
     });
 
     it('handles product with no images', () => {
-        const images = element.querySelectorAll('lightning-carousel-image');
+        const images = element.querySelectorAll('.image-carousel-image');
         expect(images.length).toBe(0);
     });
 });

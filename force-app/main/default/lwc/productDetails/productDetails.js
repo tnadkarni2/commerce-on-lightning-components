@@ -72,8 +72,8 @@ export default class ProductDetails extends LightningElement {
      * Filters product images based on the selected color variant.
      * If a color is selected, returns images for that color variant.
      * If no color is selected or no matching images found, returns default images.
-     * @param viewType
-     * @param optionvalue
+     * @param {string} viewType - The image group view type to filter by (e.g., 'large', 'swatch'). Defaults to 'large'.
+     * @param {string} optionvalue - The variant value (e.g., color) to filter images for. Defaults to undefined.
      * @returns {Array} Array of image objects for the selected color variant
      */
     getFilteredImages(viewType = 'large', optionvalue = undefined) {
@@ -180,6 +180,17 @@ export default class ProductDetails extends LightningElement {
         });
     }
 
+    /**
+     * Fires 'addtocart' event with the product name as detail.
+     */
+    handleAddToCart() {
+        this.dispatchEvent(
+            new CustomEvent('addtocart', {
+                detail: this._productData.name,
+            })
+        );
+    }
+
     handleVariantClick(event) {
         const variantName = event.currentTarget.dataset.variantName;
         const variantValue = event.currentTarget.dataset.value;
@@ -189,45 +200,6 @@ export default class ProductDetails extends LightningElement {
             ...this._productData,
             price: filteredVariants[0].price,
         };
-    }
-
-    renderedCallback() {
-        let style = document.createElement('style');
-        style.innerText = `.slds-carousel__content {
-            display: none;
-        }
-        .slds-carousel__indicator-action {
-            width: 0.5rem;
-            height: 0.5rem;
-            background: var(--dxp-g-neutral-1, #d9d7d5);
-            border: none;
-            border-radius: 50%;
-        }
-        .slds-carousel__indicator-action:focus {
-            box-shadow: var(--dxp-g-success-contrast, #000000);
-        }
-        .slds-carousel__indicator-action:hover {
-            background-color: var(--dxp-g-neutral-2, #b2aeaa);
-        }
-        .slds-carousel__indicator-action.slds-is-active, .slds-carousel__indicator-action.slds-is-active:hover {
-            background: var(--dxp-g-success-contrast, #000000);
-            border-color: var(--dxp-g-success-contrast, #000000);
-        }
-        .slds-carousel__image {
-            outline-color: var(--dxp-g-success-contrast, #000000);
-        }
-        .slds-carousel__panel-action:focus {
-            box-shadow: var(--dxp-g-success-contrast, #000000);
-        }`;
-        this.querySelector('lightning-carousel').appendChild(style);
-    }
-
-    handleAddToCart() {
-        this.dispatchEvent(
-            new CustomEvent('addtocart', {
-                detail: this._productData.name,
-            })
-        );
     }
 
     get quantityConfig() {
