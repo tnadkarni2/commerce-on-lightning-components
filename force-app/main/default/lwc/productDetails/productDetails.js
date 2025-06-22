@@ -63,7 +63,7 @@ export default class ProductDetails extends LightningElement {
 
         return this._productData.vmat.filter((variant) => {
             return Object.entries(this.selectedVariants).every(([key, value]) => {
-                return variant?.variationAttributeValues?.[key] === value;
+                return variant?.vattr?.[key] === value;
             });
         });
     }
@@ -120,7 +120,7 @@ export default class ProductDetails extends LightningElement {
      */
     getVariantClass(variant, option) {
         return `variant-button ${variant.id === 'color' ? 'color-button' : ''} ${
-            this.selectedVariants[variant.id] === option.value ? 'selected' : ''
+            this.selectedVariants[variant.id] === option.val ? 'selected' : ''
         }`;
     }
 
@@ -136,10 +136,7 @@ export default class ProductDetails extends LightningElement {
             return false;
         }
         return this._productData.vmat.some((matrixVariant) => {
-            return (
-                matrixVariant?.variationAttributeValues?.[variantId] === optionValue &&
-                matrixVariant?.orderable === true
-            );
+            return matrixVariant?.vattr?.[variantId] === optionValue && matrixVariant?.ord === true;
         });
     }
 
@@ -155,21 +152,22 @@ export default class ProductDetails extends LightningElement {
             return {
                 ...variant,
                 selectedValue: this.selectedVariants[variant.id] || '',
-                options: Array.isArray(variant?.options)
-                    ? variant.options.reduce((acc, option) => {
-                          if (!option?.value) {
+                options: Array.isArray(variant?.opts)
+                    ? variant.opts.reduce((acc, option) => {
+                          if (!option?.val) {
                               return acc;
                           }
-                          const isOrderable = this.isVariantOrderable(variant.id, option.value);
-                          const imageUrl = this.getFilteredImages('swatch', option.value)[0]?.link;
+                          const isOrderable = this.isVariantOrderable(variant.id, option.val);
+                          const imageUrl = this.getFilteredImages('swatch', option.val)[0]?.link;
                           return [
                               ...acc,
                               {
                                   ...option,
+                                  value: option.val, // Add value property for compatibility
                                   disabled: !isOrderable,
                                   isColor: variant.id === 'color',
-                                  ariaPressed: this.selectedVariants[variant.id] === option.value,
-                                  ariaLabel: `Select ${option.label} for ${variant.name}`,
+                                  ariaPressed: this.selectedVariants[variant.id] === option.val,
+                                  ariaLabel: `Select ${option.name} for ${variant.lbl}`,
                                   class: this.getVariantClass(variant, { ...option }),
                                   style: `background-image: url(${imageUrl})`,
                               },
@@ -196,10 +194,12 @@ export default class ProductDetails extends LightningElement {
         const variantValue = event.currentTarget.dataset.value;
         this.selectedVariants[variantName] = variantValue;
         const filteredVariants = this.getFilteredVariants();
-        this._productData = {
-            ...this._productData,
-            pr: filteredVariants[0].pr,
-        };
+        if (filteredVariants.length > 0) {
+            this._productData = {
+                ...this._productData,
+                pr: filteredVariants[0].pr,
+            };
+        }
     }
 
     get quantityConfig() {

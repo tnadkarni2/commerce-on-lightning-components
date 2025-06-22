@@ -50,7 +50,7 @@ describe('c-product-details positive cases', () => {
         // Description
         const description = element.querySelector('.product-description');
         expect(description).not.toBeNull();
-        expect(description.value).toBe(mockProduct.description);
+        expect(description.value).toBe(mockProduct.desc);
 
         // Price - Check that the price element exists and has correct currency
         const productPrice = element.querySelector('.product-price');
@@ -194,33 +194,33 @@ describe('c-product-details variant handling', () => {
         vattr: [
             {
                 id: 'color',
-                name: 'Color',
+                lbl: 'Color',
                 selected: 'JJ169XX',
-                options: [
-                    { value: 'JJ169XX', label: 'Red' },
-                    { value: 'JJI15XX', label: 'Blue' },
+                opts: [
+                    { val: 'JJ169XX', name: 'Red' },
+                    { val: 'JJI15XX', name: 'Blue' },
                 ],
             },
             {
                 id: 'size',
-                name: 'Size',
+                lbl: 'Size',
                 selected: 'M',
-                options: [
-                    { value: '016', label: 'Small' },
-                    { value: 'M', label: 'Medium' },
+                opts: [
+                    { val: '016', name: 'Small' },
+                    { val: 'M', name: 'Medium' },
                 ],
             },
         ],
         vmat: [
             {
-                variationAttributeValues: { color: 'JJ169XX', size: 'M' },
-                orderable: true,
-                pr: { currentPrice: 29.99, originalPrice: 29.99 },
+                vattr: { color: 'JJ169XX', size: 'M' },
+                ord: true,
+                pr: { cur: 29.99, orig: 29.99 },
             },
             {
-                variationAttributeValues: { color: 'JJI15XX', size: '016' },
-                orderable: false,
-                pr: { currentPrice: 29.99, originalPrice: 29.99 },
+                vattr: { color: 'JJI15XX', size: '016' },
+                ord: false,
+                pr: { cur: 29.99, orig: 29.99 },
             },
         ],
         imgGroups: [

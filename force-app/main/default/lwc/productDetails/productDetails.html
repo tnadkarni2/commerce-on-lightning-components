@@ -18,13 +18,13 @@
                     <strong>
                         <lightning-formatted-number
                             class="product-price"
-                            value={product.pr.currentPrice}
+                            value={product.pr.cur}
                             format-style="currency"
                             currency-code={product.ccy}></lightning-formatted-number>
                     </strong>
                     <lightning-formatted-number
                         class="strikethrough-price"
-                        value={product.pr.originalPrice}
+                        value={product.pr.orig}
                         format-style="currency"
                         currency-code={product.ccy}></lightning-formatted-number>
                 </div>
@@ -35,7 +35,7 @@
             lwc:if={product}>
             <lightning-formatted-rich-text
                 class="product-description"
-                value={product.description}></lightning-formatted-rich-text>
+                value={product.desc}></lightning-formatted-rich-text>
         </div>
         <template lwc:if={product}>
             <template lwc:if={product.features}>
@@ -63,7 +63,7 @@
                     for:item="variant">
                     <div key={variant.id}>
                         <div class="variant-message">
-                            <lightning-formatted-rich-text value={variant.label}></lightning-formatted-rich-text>
+                            <lightning-formatted-rich-text value={variant.lbl}></lightning-formatted-rich-text>
                             <lightning-formatted-rich-text
                                 class="variant-selected-value slds-p-left_x-small"
                                 value={variant.selectedValue}></lightning-formatted-rich-text>
@@ -73,10 +73,10 @@
                                 for:each={variant.options}
                                 for:item="option">
                                 <button
-                                    key={option.value}
+                                    key={option.val}
                                     class={option.class}
                                     data-variant-name={variant.id}
-                                    data-value={option.value}
+                                    data-value={option.val}
                                     onclick={handleVariantClick}
                                     style={option.style}
                                     disabled={option.disabled}
@@ -85,11 +85,11 @@
                                     aria-label={option.ariaLabel}
                                     lwc:if={option.isColor}></button>
                                 <c-common-button
-                                    key={option.value}
+                                    key={option.val}
                                     variant="neutral"
                                     class={option.class}
                                     data-variant-name={variant.id}
-                                    data-value={option.value}
+                                    data-value={option.val}
                                     onclick={handleVariantClick}
                                     disabled={option.disabled}
                                     aria-disabled={option.disabled}
