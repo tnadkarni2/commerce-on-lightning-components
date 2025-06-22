@@ -112,4 +112,11 @@
         <protected>false</protected>
         <shortDescription>Order_itemPlural</shortDescription>
     </labels>
+    <labels>
+        <fullName>Order_footerMessage</fullName>
+        <value>Is there anything else I can help you with?</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_footerMessage</shortDescription>
+    </labels>
 </CustomLabels>

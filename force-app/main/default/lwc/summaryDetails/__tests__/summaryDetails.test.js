@@ -8,6 +8,15 @@
 import { createElement } from 'lwc';
 import SummaryDetails from 'c/summaryDetails';
 
+// Mock the footer message label
+jest.mock(
+    '@salesforce/label/c.Order_footerMessage',
+    () => ({ default: 'Is there anything else I can help you with?' }),
+    {
+        virtual: true,
+    }
+);
+
 const mockOrderData = {
     orderNumber: '12345',
     currencyCode: 'USD',

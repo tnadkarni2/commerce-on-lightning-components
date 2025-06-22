@@ -23,6 +23,7 @@ import {
     cartSummaryMiddle,
     itemSingular,
     itemPlural,
+    footerMessage,
 } from './labels';
 
 export default class SummaryDetails extends LightningElement {
@@ -48,6 +49,7 @@ export default class SummaryDetails extends LightningElement {
         cartSummaryMiddle,
         itemSingular,
         itemPlural,
+        footerMessage,
     };
 
     /**
@@ -265,7 +267,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {string} Footer message
      */
     get footerMessage() {
-        return this.orderDetails?.footerMessage ?? 'Is there anything else I can help you with?';
+        return this.orderDetails?.footerMessage ?? this.i18n.footerMessage;
     }
 
     handleToggleExpanded() {

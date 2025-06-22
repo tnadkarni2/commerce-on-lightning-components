@@ -185,19 +185,30 @@ export default class DynamicContentRenderer extends LightningElement {
             this.staticText = this.entryPayload?.abstractMessage?.staticContent;
             this.entryId = this.entryPayload.id;
 
-            if (typeof this.staticText?.text === 'string' && this._conversationEntry?.sender?.role === CHATBOT) {
-                try {
-                    this.parsedText = JSON.parse(this.staticText.text);
-                    this.contentType = this.parsedText?.contentType || Object.keys(this.parsedText)[0] || '';
-                    if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
-                        this.contentType = ''; // Reset to empty for unsupported content types
+            try {
+                if (typeof this.staticText?.text === 'string' && this._conversationEntry?.sender?.role === CHATBOT) {
+                    try {
+                        this.parsedText = JSON.parse(this.staticText.text);
+                        this.contentType = this.parsedText?.contentType || Object.keys(this.parsedText)[0] || '';
+                        if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
+                            this.contentType = ''; // Reset to empty for unsupported content types
+                            this.parsedText = this.staticText?.text;
+                        }
+                    } catch (error) {
+                        // Silently handle non-JSON text content
                         this.parsedText = this.staticText?.text;
                     }
-                } catch (error) {
-                    // Silently handle non-JSON text content
+                } else if (
+                    this._conversationEntry?.sender?.role === ENDUSER &&
+                    Object.keys(JSON.parse(this.staticText.text))[0] === 'orderCompleted'
+                ) {
+                    this.contentType = 'orderCompleted';
+                    this.parsedText = JSON.parse(this.staticText.text);
+                } else {
                     this.parsedText = this.staticText?.text;
                 }
-            } else {
+            } catch (error) {
+                // Silently handle non-JSON text content
                 this.parsedText = this.staticText?.text;
             }
 
@@ -560,9 +571,7 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     handlePayment(event) {
         if (event.detail) {
-            this.configuration.util.sendTextMessage(
-                `{"paymentConfirmed": {"contentType": "orderCompleted", "orderNumber": "${event.detail}"}}`
-            );
+            this.configuration.util.sendTextMessage(`{"orderCompleted": {"orderNumber": "${event.detail}"}}`);
         } else {
             this.configuration.util.sendTextMessage(applePayFailedLabel);
         }

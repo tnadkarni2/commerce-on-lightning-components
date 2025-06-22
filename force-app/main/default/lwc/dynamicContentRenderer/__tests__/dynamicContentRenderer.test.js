@@ -794,6 +794,33 @@ describe('c-dynamic-content-renderer', () => {
                 await Promise.resolve();
                 expect(element.conversationEntry.sender.role).toBe('Chatbot');
             });
+
+            it('process orderCompleted text in the for EndUser', async () => {
+                const entry = {
+                    sender: { role: 'EndUser', type: 'EndUser' },
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify({
+                                    orderCompleted: {
+                                        orderNumber: 'ORD-123',
+                                    },
+                                }),
+                            },
+                        },
+                    }),
+                };
+
+                element.conversationEntry = entry;
+                document.body.appendChild(element);
+                const root = await waitForComponent(element);
+
+                const orderCompletedText = root.querySelector('lightning-formatted-rich-text');
+                expect(orderCompletedText).toBeTruthy();
+                expect(orderCompletedText.value).toBe('c.Common_ApplePay_paymentCompleted');
+
+                document.body.removeChild(element);
+            });
         });
 
         describe('Event Handler Integration', () => {

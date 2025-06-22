@@ -21,6 +21,7 @@ import cartSummaryPrefix from '@salesforce/label/c.Order_cartSummaryPrefix';
 import cartSummaryMiddle from '@salesforce/label/c.Order_cartSummaryMiddle';
 import itemSingular from '@salesforce/label/c.Order_itemSingular';
 import itemPlural from '@salesforce/label/c.Order_itemPlural';
+import footerMessage from '@salesforce/label/c.Order_footerMessage';
 
 export {
     confirmationTitle,
@@ -39,4 +40,5 @@ export {
     cartSummaryMiddle,
     itemSingular,
     itemPlural,
+    footerMessage,
 };
