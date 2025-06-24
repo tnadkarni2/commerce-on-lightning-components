@@ -158,20 +158,4 @@ describe('c-common-carousel', () => {
             });
         });
     });
-
-    describe('Component Properties', () => {
-        /**
-         * Test that verifies default display mode is undefined.
-         */
-        it('has default display mode of undefined', () => {
-            expect(element.displayMode).toBeUndefined();
-        });
-
-        /**
-         * Test that verifies default items per slide is 3.
-         */
-        it('has default items per slide of 3', () => {
-            expect(element.itemsPerSlide).toBe(3);
-        });
-    });
 });

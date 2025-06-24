@@ -1,9 +1,7 @@
 <template lwc:render-mode="light">
-    <!-- Image Carousel Mode -->
     <template lwc:if={isImageCarousel}>
         <template lwc:if={filteredProductImageLinks.length}>
             <div class="slds-carousel-container image-carousel-container">
-                <!-- Native horizontal scrolling carousel for product images -->
                 <div class="slds-scrollable_x carousel-scroll-container image-scroll-container">
                     <template
                         for:each={filteredProductImageLinks}
@@ -26,7 +24,6 @@
         </template>
     </template>
 
-    <!-- Product Cards Carousel Mode -->
     <template lwc:elseif={isProductCardsCarousel}>
         <template lwc:if={hasProductData}>
             <div class="product-cards-carousel-container">
@@ -42,7 +39,6 @@
                             onclick={handleShowProduct}
                             name={product.name}
                             data-id={product.id}>
-                            <!-- Product Image -->
                             <div class="product-image-container">
                                 <img
                                     src={product.imageUrl}
@@ -50,13 +46,10 @@
                                     class="product-image"
                                     loading="lazy" />
                             </div>
-
-                            <!-- Product Info -->
                             <div class="product-info">
                                 <div class="product-name">
                                     <span class="product-link">{product.name}</span>
                                 </div>
-
                                 <template lwc:if={product.description}>
                                     <div class="product-description">
                                         <p
@@ -66,7 +59,6 @@
                                         </p>
                                     </div>
                                 </template>
-
                                 <div
                                     class="product-price"
                                     aria-label="Product Price">

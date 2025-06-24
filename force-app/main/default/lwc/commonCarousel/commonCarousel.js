@@ -35,11 +35,6 @@ export default class CommonCarousel extends LightningElement {
      */
     @api displayMode;
     /**
-     * Number of items to show per slide (product card mode).
-     * @type {number}
-     */
-    @api itemsPerSlide = 3;
-    /**
      * Whether to show dot indicators (not used by default).
      * @type {boolean}
      */

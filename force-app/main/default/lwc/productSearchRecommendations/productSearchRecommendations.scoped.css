@@ -4,7 +4,6 @@
 
 .categories-description {
     font-size: var(--dxp-g-font-size-3, 0.8125rem);
-    margin-top: var(--dxp-g-spacing-medium, 1rem);
 }
 
 .category-button {
