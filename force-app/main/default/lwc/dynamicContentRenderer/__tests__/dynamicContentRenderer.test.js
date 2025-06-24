@@ -39,19 +39,6 @@ jest.mock(
 );
 
 jest.mock(
-    'c-product-variants',
-    () => {
-        return {
-            __esModule: true,
-            default: class MockProductVariants {
-                static renderMode = 'light';
-            },
-        };
-    },
-    { virtual: true }
-);
-
-jest.mock(
     'c-cart-summary',
     () => {
         return {
@@ -240,16 +227,6 @@ jest.mock(
     () => {
         return {
             default: 'Add {0} to cart',
-        };
-    },
-    { virtual: true }
-);
-
-jest.mock(
-    '@salesforce/label/c.TextMessage_variantSelection',
-    () => {
-        return {
-            default: '{0} for {1}',
         };
     },
     { virtual: true }
@@ -717,33 +694,6 @@ describe('DynamicContentRenderer', () => {
             });
         });
 
-        describe('product variants processing', () => {
-            it('should process product variants with valid data', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
-                                        details: [
-                                            { id: 'var1', name: 'Variant 1' },
-                                            { id: 'var2', name: 'Variant 2' },
-                                        ],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
         describe('cart summary processing', () => {
             it('should process cart summary with valid data', () => {
                 const entry = {
@@ -928,29 +878,6 @@ describe('DynamicContentRenderer', () => {
                 element.conversationEntry = entry;
 
                 // Component should handle product details content type
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle product variants content type', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
-                                        details: [{ id: 'var1', name: 'Variant 1' }],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle product variants content type
                 expect(element).toBeDefined();
                 expect(element.conversationEntry).toEqual(entry);
             });
@@ -1326,29 +1253,6 @@ describe('DynamicContentRenderer', () => {
                 element.conversationEntry = entry;
 
                 // Component should render product recommendations with product display
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle variant selection through component rendering', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
-                                        details: [{ id: 'var1', name: 'Variant 1' }],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render product variants with selection functionality
                 expect(element).toBeDefined();
                 expect(element.conversationEntry).toEqual(entry);
             });
@@ -1762,46 +1666,6 @@ describe('DynamicContentRenderer', () => {
                 element.handleShowProduct(event);
 
                 expect(window.open).not.toHaveBeenCalled();
-            });
-        });
-
-        describe('handleVariantSelection', () => {
-            it('should send text message with variant details when valid variant is provided', () => {
-                const event = { detail: { name: 'Test Product', option: 'Red' } };
-
-                element.handleVariantSelection(event);
-
-                expect(mockSendTextMessage).toHaveBeenCalledWith('Red for Test Product');
-            });
-
-            it('should not send message when variant name is missing', () => {
-                const event = { detail: { option: 'Red' } };
-
-                element.handleVariantSelection(event);
-
-                expect(mockSendTextMessage).not.toHaveBeenCalled();
-            });
-
-            it('should not send message when variant option is missing', () => {
-                const event = { detail: { name: 'Test Product' } };
-
-                element.handleVariantSelection(event);
-
-                expect(mockSendTextMessage).not.toHaveBeenCalled();
-            });
-
-            it('should not send message when event detail is null', () => {
-                element.handleVariantSelection({ detail: null });
-
-                expect(mockSendTextMessage).not.toHaveBeenCalled();
-            });
-
-            it('should handle event with undefined detail', () => {
-                const event = {};
-
-                element.handleVariantSelection(event);
-
-                expect(mockSendTextMessage).not.toHaveBeenCalled();
             });
         });
 
@@ -2346,29 +2210,6 @@ describe('DynamicContentRenderer', () => {
                 element.conversationEntry = entry;
 
                 // Component should handle malformed product recommendations
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle malformed product variants', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
-                                        details: 'not an array',
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle malformed product variants
                 expect(element).toBeDefined();
                 expect(element.conversationEntry).toEqual(entry);
             });

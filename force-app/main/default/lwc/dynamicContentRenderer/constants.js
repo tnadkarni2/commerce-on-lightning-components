@@ -18,7 +18,6 @@ export const PARTICIPANT_TYPES = Object.freeze([ENDUSER, AGENT, CHATBOT]);
 // --- Content Type Constants ---
 export const CONTENT_TYPES = Object.freeze({
     PRODUCT_RECOMMENDATIONS: 'productRecommendations',
-    PRODUCT_VARIANTS: 'variant',
     PRODUCT_DETAILS: 'productDetails',
     CART_SUMMARY: 'cartSummary',
     ORDER_CONFIRMATION: 'orderConfirmation',
@@ -36,11 +35,6 @@ export const CONTENT_TYPE_COMPONENT_MAP = Object.freeze({
         componentName: 'c-product-details',
         dataProcessor: 'processProductDetails',
         eventHandlers: ['onaddtocart'],
-    },
-    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
-        componentName: 'c-product-variants',
-        dataProcessor: 'processProductVariants',
-        eventHandlers: ['onvariantselect'],
     },
     [CONTENT_TYPES.CART_SUMMARY]: {
         componentName: 'c-cart-summary',

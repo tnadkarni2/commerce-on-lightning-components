@@ -10,7 +10,6 @@ import applePayCompletedLabel from '@salesforce/label/c.Common_ApplePay_paymentC
 import categoryRecommendationTextMessageLabel from '@salesforce/label/c.TextMessage_categoryRecommendations';
 import productSelectionTextMessageLabel from '@salesforce/label/c.TextMessage_productSelection';
 import addToCartMessageLabel from '@salesforce/label/c.TextMessage_addProductToCart';
-import variantSelectionMessageLabel from '@salesforce/label/c.TextMessage_variantSelection';
 
 export {
     applePayFailedLabel,
@@ -18,5 +17,4 @@ export {
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
     addToCartMessageLabel,
-    variantSelectionMessageLabel,
 };

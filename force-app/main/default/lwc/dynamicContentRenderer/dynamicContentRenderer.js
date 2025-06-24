@@ -12,7 +12,6 @@ import {
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
     addToCartMessageLabel,
-    variantSelectionMessageLabel,
 } from './labels';
 import {
     MESSAGE_CONTENT_CLASS,
@@ -221,22 +220,6 @@ export default class DynamicContentRenderer extends LightningElement {
                     .replace('{1}', product.id);
                 this.configuration.util.sendTextMessage(message);
             }
-        }
-    }
-
-    /**
-     * Handles the selection of a product variant, typically from a product details or variant selection component.
-     * It sends a formatted text message to the conversation system indicating the selected variant.
-     * @param {CustomEvent} event - A custom event with `event.detail` containing `name` (string, e.g., "Color") and `option` (string, e.g., "Blue, Large") of the selected variant.
-     */
-    @api
-    handleVariantSelection(event) {
-        const { name, option } = event?.detail || {};
-        // Basic validation for required variant properties
-        if (name && option) {
-            // Using a custom label for translatability
-            const message = variantSelectionMessageLabel.replace('{0}', option).replace('{1}', name);
-            this.configuration.util.sendTextMessage(message);
         }
     }
 
@@ -477,22 +460,6 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
-     * Processes product variants data from the `_parsedMessageContent`.
-     * It ensures that the `productVariants` property is always an array, even if the source is null or not an array.
-     * @returns {object} An object containing the processed product variants data:
-     * - `productVariants`: An array of product variant objects.
-     * @private
-     */
-    processProductVariants() {
-        const data = {};
-        const productVariants =
-            this._parsedMessageContent?.details || this._parsedMessageContent?.productVariants?.details;
-        // Ensure productVariants is always an array
-        data.productVariants = Array.isArray(productVariants) ? productVariants : [];
-        return data;
-    }
-
-    /**
      * Processes cart summary data from the `_parsedMessageContent`.
      * It extracts the cart summary object, providing a safe default if the data is missing or malformed.
      * @returns {object} An object containing the processed cart summary data:
@@ -568,15 +535,6 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
-     * Indicates whether the current content type is 'productVariants'.
-     * Used for conditional rendering in the HTML template.
-     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.PRODUCT_VARIANTS`, `false` otherwise.
-     */
-    get isProductVariants() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
-    }
-
-    /**
      * Indicates whether the current content type is 'productDetails'.
      * Used for conditional rendering in the HTML template.
      * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.PRODUCT_DETAILS`, `false` otherwise.
@@ -610,14 +568,6 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     get isOrderCompleted() {
         return this.contentType === CONTENT_TYPES.ORDER_COMPLETED;
-    }
-
-    /**
-     * Determines if the content is plain rich text, meaning no specific structured `contentType` was identified.
-     * @returns {boolean} `true` if `contentType` is an empty string; `false` otherwise.
-     */
-    get isRichTextContent() {
-        return this.contentType === '';
     }
 
     /**

@@ -15,11 +15,6 @@
                 product={dynamicComponentData.product}
                 onaddtocart={handleAddToCart}></c-product-details>
         </template>
-        <template lwc:elseif={isProductVariants}>
-            <c-product-variants
-                product-variants={dynamicComponentData.productVariants}
-                onvariantselect={handleVariantSelection}></c-product-variants>
-        </template>
         <template lwc:elseif={isCartSummary}>
             <c-cart-summary
                 cart-summary={dynamicComponentData.cartSummary}
@@ -31,9 +26,6 @@
         </template>
         <template lwc:elseif={isOrderCompleted}>
             <lightning-formatted-rich-text value={orderCompletedText}></lightning-formatted-rich-text>
-        </template>
-        <template lwc:elseif={isRichTextContent}>
-            <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>
         </template>
         <template lwc:else>
             <lightning-formatted-rich-text value={textContent}></lightning-formatted-rich-text>
