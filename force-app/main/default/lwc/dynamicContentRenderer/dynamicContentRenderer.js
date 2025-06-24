@@ -11,513 +11,172 @@ import {
     applePayCompletedLabel,
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
+    addToCartMessageLabel,
+    variantSelectionMessageLabel,
 } from './labels';
-
-const MESSAGE_CONTENT_CLASS = 'embedded-messaging-message-content';
-const ENDUSER = 'EndUser';
-const AGENT = 'Agent';
-const CHATBOT = 'Chatbot';
-const PARTICIPANT_TYPES = [ENDUSER, AGENT, CHATBOT];
-const CONTENT_TYPES = Object.freeze({
-    PRODUCT_RECOMMENDATIONS: 'productRecommendations',
-    PRODUCT_VARIANTS: 'variant',
-    PRODUCT_DETAILS: 'productDetails',
-    CART_SUMMARY: 'cartSummary',
-    ORDER_CONFIRMATION: 'orderConfirmation',
-    ORDER_COMPLETED: 'orderCompleted',
-});
-
-// Dynamic component mapping - easily extensible for new content types
-const CONTENT_TYPE_COMPONENT_MAP = Object.freeze({
-    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-        componentName: 'c-product-search-recommendations',
-        dataProcessor: 'processProductRecommendations',
-        eventHandlers: ['onaddtocart', 'onselectcategory', 'onshowproduct'],
-    },
-    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-        componentName: 'c-product-details',
-        dataProcessor: 'processProductDetails',
-        eventHandlers: ['onaddtocart'],
-    },
-    [CONTENT_TYPES.PRODUCT_VARIANTS]: {
-        componentName: 'c-product-variants',
-        dataProcessor: 'processProductVariants',
-        eventHandlers: ['onvariantselect'],
-    },
-    [CONTENT_TYPES.CART_SUMMARY]: {
-        componentName: 'c-cart-summary',
-        dataProcessor: 'processCartSummary',
-        eventHandlers: ['oncheckout'],
-    },
-    [CONTENT_TYPES.ORDER_CONFIRMATION]: {
-        componentName: 'c-summary-details',
-        dataProcessor: 'processOrderConfirmation',
-        eventHandlers: [],
-    },
-});
-
-// Default fallback for rich text content
-const DEFAULT_RICH_TEXT_CONFIG = {
-    componentName: 'lightning-formatted-rich-text',
-    dataProcessor: null, // Rich text content doesn't need data processing
-    eventHandlers: [],
-};
+import {
+    MESSAGE_CONTENT_CLASS,
+    ENDUSER,
+    CHATBOT,
+    PARTICIPANT_TYPES,
+    CONTENT_TYPES,
+    CONTENT_TYPE_COMPONENT_MAP,
+    DEFAULT_RICH_TEXT_CONFIG,
+} from './constants';
 
 /**
  * A Lightning Web Component (LWC) that renders dynamic content within a commerce messaging interface.
  *
- * This component is designed to handle different types of message payloads, including plain text
- * and structured product recommendation messages. It parses incoming message data, determines
- * how to render it, and provides interaction support such as "Add to Cart" functionality.
+ * This component acts as a versatile renderer, capable of displaying various types of message payloads,
+ * ranging from plain text to complex structured data like product recommendations, product details,
+ * and cart summaries. It intelligently parses incoming `conversationEntry` data, determines the
+ * appropriate rendering strategy, and facilitates interactive commerce actions such as "Add to Cart"
+ * or "Show Product" by sending structured messages back to the messaging system.
  *
- * Key Features:
- * - Parses `conversationEntry` payloads to extract static text or JSON content.
- * - Supports rendering of product recommendation messages.
- * - Supports different sender types: EndUser, Agent, and Chatbot.
- * - Sends structured "Add to Cart" messages through the provided configuration utilities.
- *
- * Usage:
- * Pass a `conversationEntry` object (likely from an agent or bot conversation system)
- * and a `configuration` object that includes a `util.sendTextMessage()` method.
- *
- * Example:
- * <c-dynamic-content-renderer
- * configuration={configuration}
- * conversation-entry={entry}>
- * </c-dynamic-content-renderer>
+ * It operates in **Light DOM**, meaning its internal structure is exposed to the document's global
+ * stylesheet, offering flexibility in styling and simpler accessibility integration.
  * @class
  * @augments LightningElement
+ * @fires CustomEvent#addtocart - Dispatched by a child component when a user clicks 'Add to Cart'. `detail` contains the product name.
+ * @fires CustomEvent#selectcategory - Dispatched by a child component when a user selects a category. `detail` contains category name and ID.
+ * @fires CustomEvent#showproduct - Dispatched by a child component when a user wants to view a product. `detail` contains product name and ID.
+ * @fires CustomEvent#variantselection - Dispatched by a child component when a user selects a product variant. `detail` contains variant name and option.
+ * @fires CustomEvent#payment - Dispatched by a child component upon completion or failure of a payment action. `detail` contains order number on success, or a falsy value on failure.
  */
 export default class DynamicContentRenderer extends LightningElement {
-    static renderMode = 'light';
     /**
-     * Configuration object passed to the component, typically includes utilities like sendTextMessage.
+     * Specifies the render mode for the component.
+     * Setting this to 'light' means the component's content is rendered directly into the host element,
+     * making it accessible to global CSS and standard DOM APIs, simplifying styling and accessibility.
+     * @type {string}
+     */
+    static renderMode = 'light';
+
+    // =========================================================
+    // Public API - Properties and Setters/Getters (@api decorated)
+    // =========================================================
+
+    /**
+     * Configuration object provided to the component, essential for interacting with the messaging system.
+     * It typically includes a `util` object with a `sendTextMessage` method for dispatching messages.
      * @type {object}
+     * @property {object} util - Utility functions.
+     * @property {function(string): void} util.sendTextMessage - A function to send a text message back to the conversation.
      */
     @api configuration;
 
-    _conversationEntry;
-
     /**
-     * Sets the conversation entry and triggers processing of the entry payload.
-     * @param {object} value - The conversation entry containing metadata and payload.
+     * Sets the `conversationEntry` object for the component.
+     * This setter triggers the processing of the incoming message payload to identify its content type
+     * and extract relevant data for rendering. Includes validation to ensure a valid object is received.
+     * If an invalid value is provided, the component's internal state is reset.
+     * @param {object} value - The conversation entry object, typically containing `id`, `sender` (with `role`), and `entryPayload`.
      */
     @api
     set conversationEntry(value) {
+        // --- Input Validation: Ensure 'value' is a valid object ---
+        if (!value || typeof value !== 'object') {
+            this.resetState(); // Reset to clear any previous invalid state
+            return;
+        }
+
         this._conversationEntry = value;
         this.processEntryPayload();
     }
 
     /**
-     * Gets the conversation entry.
-     * @returns {object} The current conversation entry containing metadata and payload.
+     * Gets the current `conversationEntry` object.
+     * @returns {object|undefined} The conversation entry object, or `undefined` if not set or invalid.
      */
     get conversationEntry() {
         return this._conversationEntry;
     }
 
-    /** @type {string} */
-    contentType = '';
-
-    /** @type {object} */
-    entryPayload = {};
-
-    /** @type {string} */
-    entryId = '';
-
-    /** @type {object|string|undefined} */
-    staticText;
-
-    /** @type {Array<object>} */
-    productData = [];
-
-    /** @type {string} */
-    productsDescription = '';
-
-    /** @type {Array<object>} */
-    categoryData = [];
-
-    /** @type {string} */
-    categoriesDescription = '';
-
-    /** @type {string} */
-    userQuery = '';
-
-    /** @type {boolean} */
-    isCartMgmtSupported = false;
-
-    /** @type {Array<object>} */
-    productVariants = [];
-
-    /** @type {object} */
-    productDetails = {};
-
-    /** @type {object} */
-    cartSummary = {};
-
-    /** @type {Array<object>} */
-    orderDetails = [];
-
-    /** @type {object} */
-    componentData = {};
+    // =========================================================
+    // Private Internal State
+    // =========================================================
 
     /**
-     * Processes the raw entry payload to extract contentType, static text, and product data.
-     * Parses JSON content if applicable.
+     * Private property storing the complete conversation entry object.
+     * This object contains metadata about the message, including sender details and the raw payload.
+     * @type {object|undefined}
+     * @private
      */
-    processEntryPayload() {
-        this.resetState();
-        try {
-            const rawPayload = this._conversationEntry?.entryPayload;
-
-            try {
-                this.entryPayload = JSON.parse(rawPayload);
-            } catch {
-                this.entryPayload = {
-                    abstractMessage: {
-                        staticContent: {
-                            text: rawPayload,
-                        },
-                    },
-                };
-            }
-
-            this.staticText = this.entryPayload?.abstractMessage?.staticContent;
-            this.entryId = this.entryPayload.id;
-
-            try {
-                if (typeof this.staticText?.text === 'string' && this._conversationEntry?.sender?.role === CHATBOT) {
-                    try {
-                        this.parsedText = JSON.parse(this.staticText.text);
-                        this.contentType = this.parsedText?.contentType || Object.keys(this.parsedText)[0] || '';
-                        if (!Object.values(CONTENT_TYPES).includes(this.contentType)) {
-                            this.contentType = ''; // Reset to empty for unsupported content types
-                            this.parsedText = this.staticText?.text;
-                        }
-                    } catch (error) {
-                        // Silently handle non-JSON text content
-                        this.parsedText = this.staticText?.text;
-                    }
-                } else if (
-                    this._conversationEntry?.sender?.role === ENDUSER &&
-                    Object.keys(JSON.parse(this.staticText.text))[0] === 'orderCompleted'
-                ) {
-                    this.contentType = 'orderCompleted';
-                    this.parsedText = JSON.parse(this.staticText.text);
-                } else {
-                    this.parsedText = this.staticText?.text;
-                }
-            } catch (error) {
-                // Silently handle non-JSON text content
-                this.parsedText = this.staticText?.text;
-            }
-
-            if (
-                this.isProductRecommendations &&
-                (this.parsedText?.productsDetails || this.parsedText?.productRecommendations?.productsDetails)
-            ) {
-                this.productData =
-                    this.parsedText?.productsDetails?.products ||
-                    this.parsedText?.productRecommendations?.productsDetails?.products;
-                this.productsDescription =
-                    this.parsedText?.productsDetails?.description ||
-                    this.parsedText?.productRecommendations?.productsDetails?.description;
-                this.userQuery = this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
-                this.isCartMgmtSupported =
-                    this.parsedText?.isCartMgmtSupported ||
-                    this.parsedText?.productRecommendations?.isCartMgmtSupported ||
-                    false;
-            }
-
-            if (
-                this.isProductRecommendations &&
-                (this.parsedText?.categoryDetails || this.parsedText?.productRecommendations?.categoryDetails)
-            ) {
-                this.categoryData =
-                    this.parsedText?.categoryDetails?.categories ||
-                    this.parsedText?.productRecommendations?.categoryDetails?.categories;
-                this.categoriesDescription =
-                    this.parsedText?.categoryDetails?.description ||
-                    this.parsedText?.productRecommendations?.categoryDetails?.description;
-                this.userQuery = this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
-            }
-
-            if (this.isProductVariants && (this.parsedText?.details || this.parsedText?.productVariants?.details)) {
-                this.productVariants = this.parsedText?.details || this.parsedText?.productVariants?.details;
-            }
-
-            if (this.isProductDetails && (this.parsedText?.details || this.parsedText?.productDetails?.details)) {
-                this.productDetails = Array.isArray(this.parsedText?.details)
-                    ? this.parsedText?.details[0]
-                    : Array.isArray(this.parsedText?.productDetails?.details)
-                    ? this.parsedText?.productDetails?.details[0]
-                    : {};
-            }
-
-            if (
-                this.isCartSummary &&
-                (this.parsedText?.details ||
-                    this.parsedText?.cartSummary?.details ||
-                    this.parsedText?.cartSummary?.cartDetails)
-            ) {
-                this.cartSummary =
-                    this.parsedText?.details ||
-                    this.parsedText?.cartSummary?.details ||
-                    this.parsedText?.cartSummary?.cartDetails;
-            }
-
-            if (this.isOrderConfirmation && (this.parsedText?.details || this.parsedText?.orderConfirmation?.details)) {
-                this.orderDetails = this.parsedText?.details || this.parsedText?.orderConfirmation?.details;
-            }
-        } catch (error) {
-            console.error('Failed to process entryPayload:', error);
-        }
-    }
+    _conversationEntry;
 
     /**
-     * Resets the state of the component.
+     * Private property storing the processed message content.
+     * Depending on the payload, this can be a raw static text string, or a parsed JavaScript object
+     * representing structured content (e.g., product recommendations, cart summary).
+     * @type {string|object|undefined}
+     * @private
      */
-    resetState() {
-        this.contentType = '';
-        this.productData = [];
-        this.productVariants = [];
-        this.productDetails = {};
-        this.productsDescription = '';
-        this.categoryData = [];
-        this.categoriesDescription = '';
-        this.userQuery = '';
-        this.isCartMgmtSupported = false;
-        this.cartSummary = {};
-        this.entryPayload = {};
-        this.staticText = undefined;
-        this.parsedText = {};
-        this.componentData = {};
-        this.currentComponentConfig = null;
-    }
+    _parsedMessageContent;
 
     /**
-     * Gets the component configuration based on the current contentType.
-     * @returns {object} The component configuration object.
+     * Private property indicating the determined content type of the current message payload.
+     * This internal state drives which specific data processing logic and child component should be used.
+     * If no specific structured content type is identified, it defaults to an empty string,
+     * indicating generic rich text content.
+     * @type {string}
+     * @private
      */
-    getComponentConfig() {
-        return CONTENT_TYPE_COMPONENT_MAP[this.contentType] || DEFAULT_RICH_TEXT_CONFIG;
-    }
+    _currentContentType = '';
 
     /**
-     * Processes product recommendations data.
-     * @returns {object} The processed component data.
+     * Private property used to cache the processed `dynamicComponentData`.
+     * This cache optimizes performance by storing the result of data processing,
+     * preventing redundant calculations if the underlying content has not changed.
+     * @type {object|null}
+     * @private
      */
-    processProductRecommendations() {
-        if (this.parsedText?.productsDetails || this.parsedText?.productRecommendations?.productsDetails) {
-            this.componentData.productData =
-                this.parsedText?.productsDetails?.products ||
-                this.parsedText?.productRecommendations?.productsDetails?.products;
-            this.componentData.productsDescription =
-                this.parsedText?.productsDetails?.description ||
-                this.parsedText?.productRecommendations?.productsDetails?.description;
-            this.componentData.userQuery =
-                this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
-            this.componentData.isCartMgmtSupported =
-                this.parsedText?.isCartMgmtSupported ||
-                this.parsedText?.productRecommendations?.isCartMgmtSupported ||
-                false;
-        }
-        if (this.parsedText?.categoryDetails || this.parsedText?.productRecommendations?.categoryDetails) {
-            this.componentData.categoryData =
-                this.parsedText?.categoryDetails?.categories ||
-                this.parsedText?.productRecommendations?.categoryDetails?.categories;
-            this.componentData.categoriesDescription =
-                this.parsedText?.categoryDetails?.description ||
-                this.parsedText?.productRecommendations?.categoryDetails?.description;
-            this.componentData.userQuery =
-                this.parsedText?.userQuery || this.parsedText?.productRecommendations?.userQuery || '';
-        }
-        return this.componentData;
-    }
+    _cachedDynamicComponentData = null;
 
     /**
-     * Processes product details data.
-     * @returns {object} The processed component data.
+     * Private reactive property storing the ID of the current conversation entry.
+     * This ID can be used for tracking or as a key in HTML templates.
+     * @type {string}
+     * @private
      */
-    processProductDetails() {
-        if (this.parsedText?.details || this.parsedText?.productDetails?.details) {
-            this.componentData.product = Array.isArray(this.parsedText?.details)
-                ? this.parsedText?.details[0]
-                : Array.isArray(this.parsedText?.productDetails?.details)
-                ? this.parsedText?.productDetails?.details[0]
-                : {};
-        }
-        return this.componentData;
-    }
+    _entryId = '';
+
+    // =========================================================
+    // Public API - Methods and Getters (@api decorated)
+    // These methods and getters are exposed to other components or the component's own template.
+    // =========================================================
 
     /**
-     * Processes product variants data.
-     * @returns {object} The processed component data.
-     */
-    processProductVariants() {
-        if (this.parsedText?.details || this.parsedText?.productVariants?.details) {
-            this.componentData.productVariants = this.parsedText?.details || this.parsedText?.productVariants?.details;
-        }
-        return this.componentData;
-    }
-
-    /**
-     * Processes cart summary data.
-     * @returns {object} The processed component data.
-     */
-    processCartSummary() {
-        if (this.parsedText?.details || this.parsedText?.cartSummary?.details) {
-            this.componentData.cartSummary = this.parsedText?.details || this.parsedText?.cartSummary?.details;
-        }
-        return this.componentData;
-    }
-
-    /**
-     * Processes order confirmation data.
-     * @returns {object} The processed component data.
-     */
-    processOrderConfirmation() {
-        if (this.parsedText?.details || this.parsedText?.orderConfirmation?.details) {
-            this.componentData.orderDetails = this.parsedText?.details || this.parsedText?.orderConfirmation?.details;
-        }
-        return this.componentData;
-    }
-
-    /**
-     * Gets the role of the sender from the conversation entry.
-     * @returns {string|undefined} The sender's role (e.g., EndUser, Agent, or Chatbot).
-     */
-    get sender() {
-        return this._conversationEntry?.sender?.role;
-    }
-
-    /**
-     * Determines if the content type is product recommendations.
-     * @returns {boolean} True if the content type is 'productRecommendations'; otherwise, false.
-     */
-    get isProductRecommendations() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_RECOMMENDATIONS;
-    }
-
-    /**
-     * Determines if the content type is product variants.
-     * @returns {boolean} True if the content type is 'productVariants'; otherwise, false.
-     */
-    get isProductVariants() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
-    }
-
-    /**
-     * Determines if the content type is product details.
-     * @returns {boolean} True if the content type is 'productDetails'; otherwise, false.
-     */
-    get isProductDetails() {
-        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
-    }
-
-    /**
-     * Determines if the content type is Cart Summary.
-     * @returns {boolean} True if the content type is 'cartSummary'; otherwise, false.
-     */
-    get isCartSummary() {
-        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
-    }
-
-    /**
-     * Determines if the content type is order confirmations.
-     * @returns {boolean} True if the content type is 'orderConfirmation'; otherwise, false.
-     */
-    get isOrderConfirmation() {
-        return this.contentType === CONTENT_TYPES.ORDER_CONFIRMATION;
-    }
-
-    /**
-     * Determines if the content type is order completed.
-     * @returns {boolean} True if it is for a completed order; otherwise, false.
-     */
-    get isOrderCompleted() {
-        return this.contentType === CONTENT_TYPES.ORDER_COMPLETED;
-    }
-
-    /**
-     * Determines if the content is plain rich text (no contentType specified).
-     * @returns {boolean} True if contentType is empty; otherwise, false.
-     */
-    get isRichTextContent() {
-        return this.contentType === '';
-    }
-
-    /**
-     * Determines if the content has structured data (non-empty contentType).
-     * @returns {boolean} True if contentType is not empty; otherwise, false.
-     */
-    get hasStructuredContent() {
-        return this.contentType !== '';
-    }
-
-    /**
-     * Gets the current content type.
-     * @returns {string} The current content type.
-     */
-    getCurrentContentType() {
-        return this.contentType;
-    }
-
-    /**
-     * Gets the current component configuration.
-     * @returns {object} The component configuration for the current content type.
-     */
-    getCurrentComponentConfiguration() {
-        return this.getComponentConfig();
-    }
-
-    /**
-     * Gets the current component name.
-     * @returns {string} The component name for the current content type.
-     */
-    get componentName() {
-        return this.getComponentConfig().componentName;
-    }
-
-    /**
-     * Gets the dynamic component data for the current content type.
-     * @returns {object} The processed component data.
-     */
-    get dynamicComponentData() {
-        // Check if componentData is empty (no processed data yet)
-        if (!this.componentData || Object.keys(this.componentData).length === 0) {
-            this.componentData = {};
-
-            // Process data using the appropriate processor
-            const config = this.getComponentConfig();
-            if (config.dataProcessor && this[config.dataProcessor]) {
-                this[config.dataProcessor]();
-            }
-        }
-        return this.componentData;
-    }
-
-    /**
-     * Handles the "Add to Cart" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the product name.
+     * Handles the "Add to Cart" action triggered by a child component.
+     * It constructs a structured text message using the product name from the event detail
+     * and sends it back to the conversation system via the `sendTextMessage` utility.
+     * @param {CustomEvent} event - A custom event from a child component with `event.detail` containing the product name (string).
      */
     @api
     handleAddToCart(event) {
         const productName = event?.detail;
         if (productName) {
-            this.configuration.util.sendTextMessage(`Add ${productName} to cart`);
+            // Using a custom label for translatability
+            const message = addToCartMessageLabel.replace('{0}', productName);
+            this.configuration.util.sendTextMessage(message);
         }
     }
 
     /**
-     * Handles the "Select Category" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the category name.
+     * Handles the "Select Category" action, typically from a product recommendations component.
+     * It extracts category name and ID from the event detail and sends a formatted text message
+     * back to the conversation system, including the original user query for context.
+     * @param {CustomEvent} event - A custom event with `event.detail` containing `name` (string) and `id` (string) of the selected category.
      */
     @api
     handleSelectCategory(event) {
         const category = event?.detail;
-        if (category) {
-            const userQuery = this.userQuery || '';
+        // Basic validation for required category properties
+        if (category?.name && category?.id) {
+            // Retrieve userQuery from the processed content if available
+            const userQuery =
+                this._parsedMessageContent?.userQuery ||
+                this._parsedMessageContent?.productRecommendations?.userQuery ||
+                '';
             const message = categoryRecommendationTextMessageLabel
                 .replace('{0}', userQuery)
                 .replace('{1}', category.name)
@@ -527,24 +186,36 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
-     * Handles the "Show Product" button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the product name.
+     * Handles the "Show Product" action.
+     * If cart management is not supported, it attempts to find a product URL in the DOM (`data-url`)
+     * and opens it in a new window. If cart management *is* supported, it sends a structured text message
+     * to the conversation system, indicating product selection.
+     * @param {CustomEvent} event - A custom event with `event.detail` containing product `name` (string) and `id` (string) if cart management is supported. Otherwise, it's a standard DOM event (`event.target` is used for URL lookup).
      */
     @api
     handleShowProduct(event) {
-        if (!this.isCartMgmtSupported) {
-            // Traverse up to find the element with data-url
-            let entry = event.target;
-            while (entry && !entry.dataset.url && entry !== this) {
-                entry = entry.parentNode;
+        // Determine if cart management is supported based on parsed content
+        const isCartMgmtSupported =
+            this._parsedMessageContent?.isCartMgmtSupported ||
+            this._parsedMessageContent?.productRecommendations?.isCartMgmtSupported ||
+            false;
+
+        if (!isCartMgmtSupported) {
+            // If cart management is not supported, find and open a product page URL
+            let element = event.target;
+            // Traverse up the DOM to find an element with a data-url attribute
+            while (element && !element.dataset.url && element !== this) {
+                element = element.parentNode;
             }
 
-            if (entry?.dataset?.url) {
-                window.open(entry.dataset.url, '_blank');
+            if (element?.dataset?.url) {
+                window.open(element.dataset.url, '_blank');
             }
         } else {
+            // If cart management is supported, send a product selection message
             const product = event?.detail;
-            if (product) {
+            // Basic validation for required product properties
+            if (product?.name && product?.id) {
                 const message = productSelectionTextMessageLabel
                     .replace('{0}', product.name)
                     .replace('{1}', product.id);
@@ -554,23 +225,31 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
-     * Handles Variant selection button click by sending a predefined text message.
-     * @param {CustomEvent} event - Event containing the variant details
+     * Handles the selection of a product variant, typically from a product details or variant selection component.
+     * It sends a formatted text message to the conversation system indicating the selected variant.
+     * @param {CustomEvent} event - A custom event with `event.detail` containing `name` (string, e.g., "Color") and `option` (string, e.g., "Blue, Large") of the selected variant.
      */
     @api
     handleVariantSelection(event) {
         const { name, option } = event?.detail || {};
+        // Basic validation for required variant properties
         if (name && option) {
-            this.configuration.util.sendTextMessage(option);
+            // Using a custom label for translatability
+            const message = variantSelectionMessageLabel.replace('{0}', option).replace('{1}', name);
+            this.configuration.util.sendTextMessage(message);
         }
     }
 
     /**
-     * Handles successful completion or failture of express payemnt
-     * @param {CustomEvent} event - Event containing the order details
+     * Handles the outcome of an express payment process.
+     * If `event.detail` contains a truthy value (typically an order number), it sends a structured JSON message
+     * indicating a successful order completion. Otherwise, it sends a predefined failure message.
+     * @param {CustomEvent} event - A custom event with `event.detail` containing the order number (string) on success, or a falsy value (e.g., `false`, `null`, `undefined`) on failure.
      */
+    @api
     handlePayment(event) {
         if (event.detail) {
+            // Note: Consider a custom label for this structured message for better internationalization
             this.configuration.util.sendTextMessage(`{"orderCompleted": {"orderNumber": "${event.detail}"}}`);
         } else {
             this.configuration.util.sendTextMessage(applePayFailedLabel);
@@ -578,38 +257,416 @@ export default class DynamicContentRenderer extends LightningElement {
     }
 
     /**
-     * Returns the class name of the message bubble.
-     * @returns {string} A space-separated string of class names for the message bubble.
-     * @throws Will throw an error if the sender is not a supported participant type.
+     * Checks if the sender is one of the supported participant types.
+     * Supported types are defined in `PARTICIPANT_TYPES` constant.
+     * @returns {boolean} `true` if the sender's role is supported (e.g., 'EndUser', 'Agent', or 'Chatbot'); `false` otherwise.
      */
+    @api
+    isSupportedSender() {
+        return PARTICIPANT_TYPES.includes(this.sender);
+    }
+
+    /**
+     * Returns the class name for the message bubble based on sender role.
+     * Includes a defensive fallback if sender role is not supported.
+     * @returns {string} A space-separated string of class names for the message bubble.
+     */
+    @api
     get generateMessageBubbleClassname() {
         if (this.isSupportedSender()) {
             return `${MESSAGE_CONTENT_CLASS} ${this.sender}`;
         }
-        throw new Error(`Unsupported participant type passed in: ${this.sender}`);
+        return MESSAGE_CONTENT_CLASS; // Default class to ensure styling is applied
     }
 
     /**
-     * Checks if the sender is one of the supported participant types.
-     * @returns {boolean} True if the sender is EndUser, Agent, or Chatbot; otherwise, false.
+     * Returns the localized text for a successfully completed order.
+     * This text is sourced from the imported `applePayCompletedLabel` constant.
+     * @returns {string} The formatted order completion text.
      */
-    isSupportedSender() {
-        return PARTICIPANT_TYPES.some((participantType) => this.sender === participantType);
-    }
-
-    /**
-     * Returns the parsed text content.
-     * @returns {string|object} The extracted or parsed message content from the payload.
-     */
-    get textContent() {
-        return this.parsedText;
-    }
-
-    /**
-     * Returns the succesfully completed order text.
-     * @returns {string} The order completion text.
-     */
+    @api
     get orderCompletedText() {
         return applePayCompletedLabel;
+    }
+
+    // =========================================================
+    // Core Logic Methods (Private)
+    // These methods implement the primary functionality of parsing and state management.
+    // =========================================================
+
+    /**
+     * Processes the raw `entryPayload` from the `_conversationEntry` to identify the message's content type
+     * and extract the primary message content. This method handles parsing JSON strings, including nested JSON
+     * for structured messages, and determines if content is plain text or a recognized structured type based on sender role.
+     * It robustly handles missing or malformed payloads by defaulting to plain text.
+     * @private
+     */
+    processEntryPayload() {
+        this.resetState(); // Clear previous state first
+
+        // Defensive extraction of raw payload and sender role
+        const rawPayload = this._conversationEntry?.entryPayload;
+        const senderRole = this._conversationEntry?.sender?.role;
+
+        // --- Data Structure Validation: Handle missing or empty payload ---
+        if (!rawPayload) {
+            this._parsedMessageContent = ''; // Default to empty string for rich text
+            this._currentContentType = ''; // Indicate rich text content type
+            this._entryId = this._conversationEntry?.id || ''; // Still try to get ID if available
+            return;
+        }
+
+        let parsedPayload;
+        try {
+            // Attempt to parse the top-level entryPayload JSON string
+            parsedPayload = JSON.parse(rawPayload);
+        } catch (e) {
+            // If rawPayload isn't valid JSON, treat it as plain text and wrap it
+            parsedPayload = {
+                abstractMessage: {
+                    staticContent: {
+                        text: rawPayload, // Use the raw payload string as static text content
+                    },
+                },
+            };
+        }
+
+        // Set the entryId from the parsed payload or the outer conversationEntry ID
+        this._entryId = parsedPayload?.id || this._conversationEntry?.id || '';
+
+        // Extract the content from staticContent.text, which might contain nested JSON
+        const staticTextContent = parsedPayload?.abstractMessage?.staticContent?.text;
+
+        // Determine content type based on sender role and attempts to parse nested JSON
+        if (senderRole === CHATBOT && typeof staticTextContent === 'string') {
+            try {
+                const chatbotContent = JSON.parse(staticTextContent);
+                // Attempt to determine content type from 'contentType' property or first key
+                this._currentContentType = chatbotContent?.contentType || Object.keys(chatbotContent)[0] || '';
+
+                // If determined content type is not supported, fall back to rich text
+                if (!Object.values(CONTENT_TYPES).includes(this._currentContentType)) {
+                    this._currentContentType = '';
+                }
+                this._parsedMessageContent = chatbotContent; // Store the successfully parsed object
+            } catch (error) {
+                // Chatbot message's staticContent.text is not valid JSON for structured content
+                this._parsedMessageContent = staticTextContent; // Store as plain string
+                this._currentContentType = ''; // Ensure it's handled as rich text
+            }
+        } else if (senderRole === ENDUSER && typeof staticTextContent === 'string') {
+            try {
+                const userContent = JSON.parse(staticTextContent);
+                // Specifically check for 'orderCompleted' from EndUser, otherwise treat as plain text
+                if (Object.keys(userContent)[0] === CONTENT_TYPES.ORDER_COMPLETED) {
+                    this._currentContentType = CONTENT_TYPES.ORDER_COMPLETED;
+                    this._parsedMessageContent = userContent;
+                } else {
+                    // User message is JSON but not a recognized structured type for display, treat as plain text
+                    this._parsedMessageContent = staticTextContent;
+                    this._currentContentType = '';
+                }
+            } catch (error) {
+                // User message staticContent.text is not valid JSON, treat as plain text
+                this._parsedMessageContent = staticTextContent;
+                this._currentContentType = '';
+            }
+        } else {
+            // Default case for any other sender role or non-string staticContent: treat as plain rich text
+            this._parsedMessageContent = staticTextContent;
+            this._currentContentType = '';
+        }
+    }
+
+    /**
+     * Resets all internal state properties of the component's content.
+     * This is called when a new `conversationEntry` is set or when an invalid entry is received,
+     * ensuring a clean state for the next message.
+     * @private
+     */
+    resetState() {
+        this._currentContentType = '';
+        this._parsedMessageContent = undefined;
+        this._cachedDynamicComponentData = null; // Invalidate cached data on state reset
+        this._entryId = ''; // Reset entryId when state is reset
+    }
+
+    /**
+     * Retrieves the configuration object for the child component that needs to be rendered,
+     * based on the currently identified `contentType`. This configuration typically includes
+     * the child component's name and the data processor method to use.
+     * @returns {object} A configuration object containing `componentName` and `dataProcessor` property.
+     * If the `contentType` is not recognized, it returns `DEFAULT_RICH_TEXT_CONFIG`.
+     * @private
+     */
+    getComponentConfig() {
+        return CONTENT_TYPE_COMPONENT_MAP[this.contentType] || DEFAULT_RICH_TEXT_CONFIG;
+    }
+
+    // =========================================================
+    // Private Data Processing Methods
+    // These methods responsibly extract and structure data from `_parsedMessageContent`
+    // and include defensive checks to ensure valid types/defaults.
+    // =========================================================
+
+    /**
+     * Processes product recommendations data from the `_parsedMessageContent`.
+     * This method extracts and structures product and category details, along with cart management
+     * support status and user query, ensuring safe defaults for missing properties.
+     * @returns {object} An object containing structured data for product recommendations:
+     * - `productData`: An array of product objects.
+     * - `productsDescription`: A string description for products.
+     * - `isCartMgmtSupported`: Boolean indicating if cart management is enabled.
+     * - `categoryData`: An array of category objects.
+     * - `categoriesDescription`: A string description for categories.
+     * - `userQuery`: The user's original query related to recommendations.
+     * @private
+     */
+    processProductRecommendations() {
+        const data = {};
+        const parsed = this._parsedMessageContent;
+
+        // Extract productsDetails, defaulting to empty objects/arrays for safety
+        const productsDetails = parsed?.productsDetails || parsed?.productRecommendations?.productsDetails;
+        if (productsDetails && Array.isArray(productsDetails.products)) {
+            data.productData = productsDetails.products;
+            data.productsDescription = productsDetails.description || '';
+            data.isCartMgmtSupported =
+                parsed?.isCartMgmtSupported || parsed?.productRecommendations?.isCartMgmtSupported || false;
+        } else {
+            data.productData = []; // Ensure it's an array for child component
+            data.productsDescription = '';
+            data.isCartMgmtSupported = false;
+        }
+
+        // Extract categoryDetails, defaulting to empty objects/arrays for safety
+        const categoryDetails = parsed?.categoryDetails || parsed?.productRecommendations?.categoryDetails;
+        if (categoryDetails && Array.isArray(categoryDetails.categories)) {
+            data.categoryData = categoryDetails.categories;
+            data.categoriesDescription = categoryDetails.description || '';
+        } else {
+            data.categoryData = []; // Ensure it's an array for child component
+            data.categoriesDescription = '';
+        }
+
+        // userQuery can be at root or under productRecommendations
+        data.userQuery = parsed?.userQuery || parsed?.productRecommendations?.userQuery || '';
+
+        return data;
+    }
+
+    /**
+     * Processes product details data from the `_parsedMessageContent`.
+     * It extracts the primary product object, handling cases where details might be an array or a single object.
+     * @returns {object} An object containing the processed product data:
+     * - `product`: The product object, or an empty object if not found.
+     * @private
+     */
+    processProductDetails() {
+        const data = {};
+        const details = this._parsedMessageContent?.details || this._parsedMessageContent?.productDetails?.details;
+        if (details) {
+            // If details is an array, take the first element; otherwise, use details directly.
+            // Ensure the result is always an object.
+            const product = Array.isArray(details) && details.length > 0 ? details[0] : details;
+            data.product = typeof product === 'object' && product !== null ? product : {};
+        } else {
+            data.product = {};
+        }
+        return data;
+    }
+
+    /**
+     * Processes product variants data from the `_parsedMessageContent`.
+     * It ensures that the `productVariants` property is always an array, even if the source is null or not an array.
+     * @returns {object} An object containing the processed product variants data:
+     * - `productVariants`: An array of product variant objects.
+     * @private
+     */
+    processProductVariants() {
+        const data = {};
+        const productVariants =
+            this._parsedMessageContent?.details || this._parsedMessageContent?.productVariants?.details;
+        // Ensure productVariants is always an array
+        data.productVariants = Array.isArray(productVariants) ? productVariants : [];
+        return data;
+    }
+
+    /**
+     * Processes cart summary data from the `_parsedMessageContent`.
+     * It extracts the cart summary object, providing a safe default if the data is missing or malformed.
+     * @returns {object} An object containing the processed cart summary data:
+     * - `cartSummary`: The cart summary object, or an empty object if not found.
+     * @private
+     */
+    processCartSummary() {
+        const data = {};
+        const cartSummary =
+            this._parsedMessageContent?.details ||
+            this._parsedMessageContent?.cartSummary?.details ||
+            this._parsedMessageContent?.cartSummary?.cartDetails;
+        // Ensure cartSummary is always an object
+        data.cartSummary = typeof cartSummary === 'object' && cartSummary !== null ? cartSummary : {};
+        return data;
+    }
+
+    /**
+     * Processes order confirmation data from the `_parsedMessageContent`.
+     * It extracts the order details, ensuring they are always presented as an array.
+     * @returns {object} An object containing the processed order confirmation data:
+     * - `orderDetails`: An array of order detail objects.
+     * @private
+     */
+    processOrderConfirmation() {
+        const data = {};
+        const orderDetails =
+            this._parsedMessageContent?.details || this._parsedMessageContent?.orderConfirmation?.details;
+        // Ensure orderDetails is always an array
+        data.orderDetails = Array.isArray(orderDetails) ? orderDetails : [];
+        return data;
+    }
+
+    // =========================================================
+    // Getters for Derived State / Conditional Rendering (Used in HTML and internally)
+    // =========================================================
+
+    /**
+     * Gets the ID of the current conversation entry.
+     * This property is publicly accessible and often used in the component's HTML template for keying or identification.
+     * @returns {string} The ID of the conversation entry, or an empty string if not available.
+     */
+    get entryId() {
+        return this._entryId;
+    }
+
+    /**
+     * Gets the determined content type of the current message.
+     * This value dictates which specific rendering logic and data processing methods should be applied.
+     * @returns {string} The content type (e.g., 'productRecommendations', 'cartSummary', or an empty string for rich text).
+     */
+    get contentType() {
+        return this._currentContentType;
+    }
+
+    /**
+     * Gets the role of the sender from the current `conversationEntry`.
+     * This getter provides a safe way to access nested sender information.
+     * @returns {string|undefined} The sender's role (e.g., 'EndUser', 'Agent', or 'Chatbot'), or `undefined` if not available.
+     */
+    get sender() {
+        // Defensive check for nested properties
+        return this._conversationEntry?.sender?.role;
+    }
+
+    /**
+     * Indicates whether the current content type is 'productRecommendations'.
+     * Used for conditional rendering in the HTML template.
+     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.PRODUCT_RECOMMENDATIONS`, `false` otherwise.
+     */
+    get isProductRecommendations() {
+        return this.contentType === CONTENT_TYPES.PRODUCT_RECOMMENDATIONS;
+    }
+
+    /**
+     * Indicates whether the current content type is 'productVariants'.
+     * Used for conditional rendering in the HTML template.
+     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.PRODUCT_VARIANTS`, `false` otherwise.
+     */
+    get isProductVariants() {
+        return this.contentType === CONTENT_TYPES.PRODUCT_VARIANTS;
+    }
+
+    /**
+     * Indicates whether the current content type is 'productDetails'.
+     * Used for conditional rendering in the HTML template.
+     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.PRODUCT_DETAILS`, `false` otherwise.
+     */
+    get isProductDetails() {
+        return this.contentType === CONTENT_TYPES.PRODUCT_DETAILS;
+    }
+
+    /**
+     * Indicates whether the current content type is 'cartSummary'.
+     * Used for conditional rendering in the HTML template.
+     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.CART_SUMMARY`, `false` otherwise.
+     */
+    get isCartSummary() {
+        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
+    }
+
+    /**
+     * Indicates whether the current content type is 'orderConfirmation'.
+     * Used for conditional rendering in the HTML template.
+     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.ORDER_CONFIRMATION`, `false` otherwise.
+     */
+    get isOrderConfirmation() {
+        return this.contentType === CONTENT_TYPES.ORDER_CONFIRMATION;
+    }
+
+    /**
+     * Indicates whether the current content type is 'orderCompleted'.
+     * Used for conditional rendering in the HTML template.
+     * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.ORDER_COMPLETED`, `false` otherwise.
+     */
+    get isOrderCompleted() {
+        return this.contentType === CONTENT_TYPES.ORDER_COMPLETED;
+    }
+
+    /**
+     * Determines if the content is plain rich text, meaning no specific structured `contentType` was identified.
+     * @returns {boolean} `true` if `contentType` is an empty string; `false` otherwise.
+     */
+    get isRichTextContent() {
+        return this.contentType === '';
+    }
+
+    /**
+     * Returns the content intended for display as rich text by `lightning-formatted-rich-text`.
+     * This can be the original static text string or a raw parsed JSON object if it's an unrecognized
+     * structured type that should still be rendered as text.
+     * @returns {string|object|undefined} The extracted or parsed message content, suitable for rich text rendering.
+     */
+    get textContent() {
+        return this._parsedMessageContent;
+    }
+
+    /**
+     * Computes and returns the dynamic component data for the current content type.
+     * This getter acts as the centralized point for preparing and structuring data
+     * to be passed to child components. It incorporates a caching mechanism to avoid
+     * redundant data processing if the content type or parsed message content has not changed.
+     * @returns {object} The processed data object specific to the `_currentContentType`.
+     * Returns an empty object if no specific data processor is defined or if an error occurs during processing.
+     */
+    get dynamicComponentData() {
+        // Cache invalidation logic: if content type or the raw parsed message content has changed
+        if (
+            this._cachedDynamicComponentData &&
+            this._cachedDynamicComponentData.contentType === this._currentContentType &&
+            this._cachedDynamicComponentData.parsedMessageContent === this._parsedMessageContent
+        ) {
+            return this._cachedDynamicComponentData.data;
+        }
+
+        const config = this.getComponentConfig();
+        let data = {};
+
+        // Only call data processor if it's defined and is a function
+        if (config.dataProcessor && typeof this[config.dataProcessor] === 'function') {
+            try {
+                data = this[config.dataProcessor]();
+            } catch (error) {
+                data = {};
+            }
+        }
+
+        // Store the newly calculated data and the state it was based on
+        this._cachedDynamicComponentData = {
+            contentType: this._currentContentType,
+            parsedMessageContent: this._parsedMessageContent,
+            data: data,
+        };
+
+        return data;
     }
 }

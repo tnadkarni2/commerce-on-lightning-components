@@ -14,4 +14,18 @@
         <protected>false</protected>
         <shortDescription>TextMessage_productSelection</shortDescription>
     </labels>
+    <labels>
+        <fullName>TextMessage_addProductToCart</fullName>
+        <value>Add {0} to cart</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TextMessage_addProductToCart</shortDescription>
+    </labels>
+    <labels>
+        <fullName>TextMessage_variantSelection</fullName>
+        <value>Select {0} option with {1} value</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TextMessage_variantSelection</shortDescription>
+    </labels>
 </CustomLabels>
