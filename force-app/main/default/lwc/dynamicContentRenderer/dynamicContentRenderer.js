@@ -12,7 +12,10 @@ import {
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
     addToCartMessageLabel,
+    dynamicContentRegionAriaLabel,
+    richTextMessageContentAriaLabel,
 } from './labels';
+
 import {
     MESSAGE_CONTENT_CLASS,
     ENDUSER,
@@ -39,7 +42,6 @@ import {
  * @fires CustomEvent#addtocart - Dispatched by a child component when a user clicks 'Add to Cart'. `detail` contains the product name.
  * @fires CustomEvent#selectcategory - Dispatched by a child component when a user selects a category. `detail` contains category name and ID.
  * @fires CustomEvent#showproduct - Dispatched by a child component when a user wants to view a product. `detail` contains product name and ID.
- * @fires CustomEvent#variantselection - Dispatched by a child component when a user selects a product variant. `detail` contains variant name and option.
  * @fires CustomEvent#payment - Dispatched by a child component upon completion or failure of a payment action. `detail` contains order number on success, or a falsy value on failure.
  */
 export default class DynamicContentRenderer extends LightningElement {
@@ -272,6 +274,26 @@ export default class DynamicContentRenderer extends LightningElement {
         return applePayCompletedLabel;
     }
 
+    /**
+     * Returns the aria-label text for the main conversation message content region.
+     * @returns {string} The localized label.
+     */
+    get ariaLabelConversationContent() {
+        const role = this._conversationEntry?.sender?.role;
+        const message = dynamicContentRegionAriaLabel.replace('{0}', role).replace('{1}', this.contentType);
+        return message;
+    }
+
+    /**
+     * Returns the aria-label text for generic rich text message content.
+     * @returns {string} The localized label.
+     */
+    get ariaLabelRichTextContent() {
+        const role = this._conversationEntry?.sender?.role;
+        const message = richTextMessageContentAriaLabel.replace('{0}', role);
+        return message;
+    }
+
     // =========================================================
     // Core Logic Methods (Private)
     // These methods implement the primary functionality of parsing and state management.
@@ -324,7 +346,7 @@ export default class DynamicContentRenderer extends LightningElement {
         if (senderRole === CHATBOT && typeof staticTextContent === 'string') {
             try {
                 const chatbotContent = JSON.parse(staticTextContent);
-                // Attempt to determine content type from 'contentType' property or first key
+                // Attempt to determine content type from 'contentType' or first key
                 this._currentContentType = chatbotContent?.contentType || Object.keys(chatbotContent)[0] || '';
 
                 // If determined content type is not supported, fall back to rich text

@@ -10,6 +10,8 @@ import applePayCompletedLabel from '@salesforce/label/c.Common_ApplePay_paymentC
 import categoryRecommendationTextMessageLabel from '@salesforce/label/c.TextMessage_categoryRecommendations';
 import productSelectionTextMessageLabel from '@salesforce/label/c.TextMessage_productSelection';
 import addToCartMessageLabel from '@salesforce/label/c.TextMessage_addProductToCart';
+import dynamicContentRegionAriaLabel from '@salesforce/label/c.Common_DynamicContent_Region_Aria_Label';
+import richTextMessageContentAriaLabel from '@salesforce/label/c.Common_DynamicContent_RichText_Region_Aria_Label';
 
 export {
     applePayFailedLabel,
@@ -17,4 +19,6 @@ export {
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
     addToCartMessageLabel,
+    dynamicContentRegionAriaLabel,
+    richTextMessageContentAriaLabel,
 };
