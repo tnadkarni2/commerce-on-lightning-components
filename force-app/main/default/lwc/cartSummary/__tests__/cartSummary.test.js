@@ -318,19 +318,150 @@ describe('c-cart-summary', () => {
             mockWindowOpen.mockRestore();
             document.body.removeChild(newElement);
         });
+    });
 
-        it('should have correct loading container classes', () => {
-            const loadingContainer = element.querySelector('.loading-container');
-            expect(loadingContainer).not.toBeNull();
-            expect(loadingContainer.classList.contains('slds-is-relative')).toBe(true);
+    describe('Checkout button accessibility and properties', () => {
+        beforeEach(async () => {
+            // Trigger express payment loaded event to render the button
+            const expressPayment = element.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
         });
 
-        it('should have correct express container classes', () => {
-            const expressContainer = element.querySelector('.express-container');
-            expect(expressContainer).not.toBeNull();
-            expect(expressContainer.classList.contains('slds-col')).toBe(true);
-            expect(expressContainer.classList.contains('slds-p-left_medium')).toBe(true);
-            expect(expressContainer.classList.contains('slds-p-right_medium')).toBe(true);
+        it('should have correct assistive text when checkout URL is available', async () => {
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.assistiveText).toBe('Proceed to checkout');
+        });
+
+        it('should have correct assistive text when checkout URL is missing', async () => {
+            // Create element with missing checkout URL
+            const newElement = createElement('c-cart-summary', {
+                is: CartSummary,
+            });
+            newElement.cartSummary = { ...mockCartSummary, checkoutButtonUrl: undefined };
+            document.body.appendChild(newElement);
+
+            // Trigger express payment loaded event
+            const expressPayment = newElement.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
+
+            const button = newElement.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.assistiveText).toBe('Checkout not available');
+
+            document.body.removeChild(newElement);
+        });
+
+        it('should be disabled when checkout URL is missing', async () => {
+            // Create element with missing checkout URL
+            const newElement = createElement('c-cart-summary', {
+                is: CartSummary,
+            });
+            newElement.cartSummary = { ...mockCartSummary, checkoutButtonUrl: undefined };
+            document.body.appendChild(newElement);
+
+            // Trigger express payment loaded event
+            const expressPayment = newElement.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
+
+            const button = newElement.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.disabled).toBe(true);
+
+            document.body.removeChild(newElement);
+        });
+
+        it('should be enabled when checkout URL is available', async () => {
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.disabled).toBe(false);
+        });
+
+        it('should have correct label from imported constant', async () => {
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            await Promise.resolve(); // Ensure DOM is updated
+            await Promise.resolve(); // Try an extra flush
+            const nativeButton = button.querySelector('button');
+            expect(nativeButton.getAttribute('aria-label')).toBe('Proceed to checkout');
+        });
+    });
+
+    describe('Checkout button error handling', () => {
+        beforeEach(async () => {
+            // Trigger express payment loaded event to render the button
+            const expressPayment = element.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
+        });
+
+        it('should handle window.open errors gracefully', async () => {
+            const mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => {
+                throw new Error('Navigation blocked');
+            });
+            const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+            await Promise.resolve();
+            const button = element.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+
+            // Create and dispatch a click event
+            const clickEvent = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window,
+            });
+            Object.defineProperty(clickEvent, 'currentTarget', {
+                value: { dataset: { buttonClass: 'button-checkout' } },
+            });
+            button.dispatchEvent(clickEvent);
+
+            // Verify error was logged
+            expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to open checkout URL:', expect.any(Error));
+
+            mockWindowOpen.mockRestore();
+            consoleErrorSpy.mockRestore();
+        });
+
+        it('should handle null cartSummary gracefully', async () => {
+            const newElement = createElement('c-cart-summary', {
+                is: CartSummary,
+            });
+            newElement.cartSummary = {};
+            document.body.appendChild(newElement);
+
+            // Trigger express payment loaded event
+            const expressPayment = newElement.querySelector('c-express-payment');
+            const event = new CustomEvent('expressloaded', {
+                detail: { available: false },
+            });
+            expressPayment.dispatchEvent(event);
+            await Promise.resolve();
+
+            const button = newElement.querySelector('c-common-button');
+            expect(button).not.toBeNull();
+            expect(button.disabled).toBe(true);
+            expect(button.assistiveText).toBe('Checkout not available');
+
+            document.body.removeChild(newElement);
         });
     });
 

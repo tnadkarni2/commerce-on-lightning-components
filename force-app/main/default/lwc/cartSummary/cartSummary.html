@@ -21,21 +21,22 @@
                 style={expressContainerStyle}>
                 <c-express-payment
                     entry-id={entryId}
-                    express-payment-url={cartSummary.expressPaymentUrl}
+                    express-payment-url={expressPaymentUrl}
                     onexpressloaded={handleExpressLoaded}></c-express-payment>
             </div>
 
             <!-- Buttons - only shown after express payment loads -->
-            <template if:true={isExpressLoaded}>
-                <div class="slds-col slds-p-left_medium slds-p-right_medium">
+            <template if:true={shouldShowButton}>
+                <div class="slds-p-left_medium slds-p-right_medium">
                     <c-common-button
-                        data-button-class={button.class}
                         class={button.class}
                         variant={button.variant}
                         width="stretch"
-                        onclick={handleButtonClick}>
-                        {button.buttonLabel}
-                    </c-common-button>
+                        label={button.buttonLabel}
+                        disabled={button.disabled}
+                        assistive-text={button.assistiveText}
+                        data-button-class={button.class}
+                        onclick={handleButtonClick}></c-common-button>
                 </div>
             </template>
         </div>
@@ -45,7 +46,7 @@
             data-id="footer">
             <lightning-formatted-rich-text
                 class="cart-summary-footer"
-                value={cartSummary.footerMessage}></lightning-formatted-rich-text>
+                value={footerMessage}></lightning-formatted-rich-text>
         </div>
     </div>
 </template>

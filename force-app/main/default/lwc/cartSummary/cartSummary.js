@@ -32,6 +32,9 @@ import CHECKOUT_BUTTON_LABEL from '@salesforce/label/c.Cart_checkoutButtonLabel'
 export default class CartSummary extends LightningElement {
     static renderMode = 'light';
 
+    // Button class constant
+    static BUTTON_CLASS = 'button-checkout';
+
     /**
      * @description Cart summary data containing button information
      * @type {CartSummaryData}
@@ -55,6 +58,22 @@ export default class CartSummary extends LightningElement {
      * @type {boolean}
      */
     @track isExpressAvailable = false;
+
+    /**
+     * @description Gets the express payment URL safely handling null cartSummary
+     * @returns {string} Express payment URL or empty string
+     */
+    get expressPaymentUrl() {
+        return this.cartSummary?.expressPaymentUrl || '';
+    }
+
+    /**
+     * @description Gets the footer message safely handling null cartSummary
+     * @returns {string} Footer message or empty string
+     */
+    get footerMessage() {
+        return this.cartSummary?.footerMessage || '';
+    }
 
     /**
      * @description Handles the expressLoaded event from c-express-payment component
@@ -96,15 +115,33 @@ export default class CartSummary extends LightningElement {
      * @param {Event} event - The click event
      */
     handleButtonClick(event) {
-        const buttonClass = event.currentTarget.dataset.buttonClass;
+        const buttonElement = event.currentTarget;
+        const buttonClass = buttonElement.dataset.buttonClass;
 
-        if (!buttonClass || buttonClass !== 'button-checkout') {
+        // Verify this is the checkout button
+        if (buttonClass !== CartSummary.BUTTON_CLASS) {
             return;
         }
 
-        if (this.button?.buttonLink) {
-            window.open(this.button.buttonLink, '_blank');
+        const checkoutUrl = this.cartSummary?.checkoutButtonUrl;
+
+        if (!checkoutUrl) {
+            return;
         }
+
+        try {
+            window.open(checkoutUrl, '_blank');
+        } catch (error) {
+            console.error('Failed to open checkout URL:', error);
+        }
+    }
+
+    /**
+     * @description Determines if the checkout button should be displayed
+     * @returns {boolean} True if button should be shown
+     */
+    get shouldShowButton() {
+        return this.isExpressLoaded;
     }
 
     /**
@@ -112,11 +149,15 @@ export default class CartSummary extends LightningElement {
      * @returns {object} Button object with class and variant properties
      */
     get button() {
+        const hasCheckoutUrl = !!this.cartSummary?.checkoutButtonUrl;
+
         return {
             buttonLabel: CHECKOUT_BUTTON_LABEL,
-            buttonLink: this.cartSummary.checkoutButtonUrl,
-            class: 'button-checkout',
+            buttonLink: this.cartSummary?.checkoutButtonUrl,
+            class: CartSummary.BUTTON_CLASS,
             variant: this.isExpressAvailable ? 'secondary' : 'primary',
+            disabled: !hasCheckoutUrl,
+            assistiveText: hasCheckoutUrl ? 'Proceed to checkout' : 'Checkout not available',
         };
     }
 }
