@@ -226,7 +226,17 @@ jest.mock(
     '@salesforce/label/c.TextMessage_addProductToCart',
     () => {
         return {
-            default: 'Add {0} to cart',
+            default: 'Add {0} with {1} of quantity {2} to cart',
+        };
+    },
+    { virtual: true }
+);
+
+jest.mock(
+    '@salesforce/label/c.TextMessage_addProductToCartWithNoVariations',
+    () => {
+        return {
+            default: 'Add {0} of quantity {1} to cart',
         };
     },
     { virtual: true }
@@ -1386,12 +1396,12 @@ describe('DynamicContentRenderer', () => {
         });
 
         describe('handleAddToCart', () => {
-            it('should send text message with product name when event detail is provided', () => {
+            it('should not send text message with when event detail is a string', () => {
                 const event = { detail: 'Test Product' };
 
                 element.handleAddToCart(event);
 
-                expect(mockSendTextMessage).toHaveBeenCalledWith('Add Test Product to cart');
+                expect(mockSendTextMessage).not.toHaveBeenCalled();
             });
 
             it('should not send message when event detail is missing', () => {
@@ -1410,6 +1420,91 @@ describe('DynamicContentRenderer', () => {
 
             it('should not send message when event detail is falsy', () => {
                 const event = { detail: '' };
+
+                element.handleAddToCart(event);
+
+                expect(mockSendTextMessage).not.toHaveBeenCalled();
+            });
+
+            it('should handle new object format with quantity, productName, and variantDetails', () => {
+                const event = {
+                    detail: {
+                        quantity: 3,
+                        productName: 'Cotton T-shirt',
+                        variantDetails: [
+                            {
+                                id: 'size',
+                                label: 'Size',
+                                value: 'medium',
+                                displayName: 'medium',
+                            },
+                            {
+                                id: 'color',
+                                label: 'Color',
+                                value: 'white',
+                                displayName: 'white',
+                            },
+                        ],
+                    },
+                };
+
+                element.handleAddToCart(event);
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith(
+                    'Add Cotton T-shirt with size medium, color white of quantity 3 to cart'
+                );
+            });
+
+            it('should handle object format without variantDetails', () => {
+                const event = {
+                    detail: {
+                        quantity: 1,
+                        productName: 'Simple Product',
+                    },
+                };
+
+                element.handleAddToCart(event);
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Add Simple Product of quantity 1 to cart');
+            });
+
+            it('should handle object format with empty variantDetails', () => {
+                const event = {
+                    detail: {
+                        quantity: 2,
+                        productName: 'Product',
+                        variantDetails: [],
+                    },
+                };
+
+                element.handleAddToCart(event);
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Add Product of quantity 2 to cart');
+            });
+
+            it('should not send message when object detail is missing required properties', () => {
+                const event = {
+                    detail: {
+                        quantity: 1,
+                        // Missing productName
+                    },
+                };
+
+                element.handleAddToCart(event);
+
+                expect(mockSendTextMessage).not.toHaveBeenCalled();
+            });
+
+            it('should not send message when object detail is null', () => {
+                const event = { detail: null };
+
+                element.handleAddToCart(event);
+
+                expect(mockSendTextMessage).not.toHaveBeenCalled();
+            });
+
+            it('should not send message when object detail is not an object', () => {
+                const event = { detail: 123 };
 
                 element.handleAddToCart(event);
 

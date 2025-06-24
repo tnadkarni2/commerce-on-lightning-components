@@ -85,34 +85,6 @@
         <shortDescription>Order_defaultDeliveryMessage</shortDescription>
     </labels>
     <labels>
-        <fullName>Order_cartSummaryPrefix</fullName>
-        <value>Your cart has</value>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Order_cartSummaryPrefix</shortDescription>
-    </labels>
-    <labels>
-        <fullName>Order_cartSummaryMiddle</fullName>
-        <value>with a total of</value>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Order_cartSummaryMiddle</shortDescription>
-    </labels>
-    <labels>
-        <fullName>Order_itemSingular</fullName>
-        <value>item</value>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Order_itemSingular</shortDescription>
-    </labels>
-    <labels>
-        <fullName>Order_itemPlural</fullName>
-        <value>items</value>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Order_itemPlural</shortDescription>
-    </labels>
-    <labels>
         <fullName>Order_footerMessage</fullName>
         <value>Is there anything else I can help you with?</value>
         <language>en_US</language>

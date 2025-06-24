@@ -12,6 +12,7 @@ import {
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
     addToCartMessageLabel,
+    addToCartMessageWithNoVariationsLabel,
     dynamicContentRegionAriaLabel,
     richTextMessageContentAriaLabel,
 } from './labels';
@@ -150,15 +151,39 @@ export default class DynamicContentRenderer extends LightningElement {
      * Handles the "Add to Cart" action triggered by a child component.
      * It constructs a structured text message using the product name from the event detail
      * and sends it back to the conversation system via the `sendTextMessage` utility.
-     * @param {CustomEvent} event - A custom event from a child component with `event.detail` containing the product name (string).
+     * @param {CustomEvent} event - A custom event from a child component with `event.detail` containing product details object.
      */
     @api
     handleAddToCart(event) {
-        const productName = event?.detail;
-        if (productName) {
-            // Using a custom label for translatability
-            const message = addToCartMessageLabel.replace('{0}', productName);
-            this.configuration.util.sendTextMessage(message);
+        const detail = event?.detail;
+        if (!detail) {
+            return;
+        }
+        const { quantity, productName, variantDetails } = detail;
+
+        // Validate required properties
+        if (quantity && productName) {
+            let variantText = '';
+
+            // Handle variantDetails as JSON object array
+            if (Array.isArray(variantDetails) && variantDetails.length > 0) {
+                variantText = variantDetails
+                    .map((variant) => `${variant.label.toLowerCase()} ${variant.displayName}`)
+                    .join(', ');
+            }
+
+            if (!variantText) {
+                const message = addToCartMessageWithNoVariationsLabel
+                    .replace('{0}', productName)
+                    .replace('{1}', quantity);
+                this.configuration.util.sendTextMessage(message);
+            } else {
+                const message = addToCartMessageLabel
+                    .replace('{0}', productName)
+                    .replace('{1}', variantText)
+                    .replace('{2}', quantity);
+                this.configuration.util.sendTextMessage(message);
+            }
         }
     }
 

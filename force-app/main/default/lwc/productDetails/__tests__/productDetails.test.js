@@ -81,7 +81,18 @@ describe('c-product-details positive cases', () => {
         button.click();
 
         expect(handler).toHaveBeenCalled();
-        expect(handler.mock.calls[0][0].detail).toBe(mockProduct.name);
+        expect(handler.mock.calls[0][0].detail).toEqual({
+            productName: 'Mini Print Jacket',
+            quantity: 0.5,
+            variantDetails: [
+                {
+                    id: 'color',
+                    label: 'Color',
+                    value: 'JJ169XX',
+                    displayName: 'Black',
+                },
+            ],
+        });
     });
 });
 

@@ -19,10 +19,6 @@ import {
     tbdLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
-    cartSummaryPrefix,
-    cartSummaryMiddle,
-    itemSingular,
-    itemPlural,
     footerMessage,
 } from './labels';
 
@@ -45,10 +41,6 @@ export default class SummaryDetails extends LightningElement {
         tbdLabel,
         freeShippingLabel,
         defaultDeliveryMessage,
-        cartSummaryPrefix,
-        cartSummaryMiddle,
-        itemSingular,
-        itemPlural,
         footerMessage,
     };
 
@@ -202,22 +194,6 @@ export default class SummaryDetails extends LightningElement {
     get cartSummaryBodyMessage() {
         if (this.isCartSummary) {
             return this.orderDetails?.bodyMessage;
-        }
-        return null;
-    }
-
-    /**
-     * Gets the cart summary display parts when in cart summary mode
-     * @returns {object | null} Summary of cart sections
-     */
-    get cartSummaryParts() {
-        if (this.isCartSummary) {
-            return {
-                prefix: this.i18n.cartSummaryPrefix,
-                itemCount: this.totalItems,
-                middle: this.i18n.cartSummaryMiddle,
-                total: this.total,
-            };
         }
         return null;
     }

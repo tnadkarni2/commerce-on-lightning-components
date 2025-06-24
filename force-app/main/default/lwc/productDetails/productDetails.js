@@ -63,7 +63,7 @@ export default class ProductDetails extends LightningElement {
 
         return this._productData.vmat.filter((variant) => {
             return Object.entries(this.selectedVariants).every(([key, value]) => {
-                return variant?.vattr?.[key] === value;
+                return variant?.vars?.[key] === value;
             });
         });
     }
@@ -136,7 +136,10 @@ export default class ProductDetails extends LightningElement {
             return false;
         }
         return this._productData.vmat.some((matrixVariant) => {
-            return matrixVariant?.vattr?.[variantId] === optionValue && matrixVariant?.ord === true;
+            return (
+                matrixVariant?.vars?.[variantId] === optionValue &&
+                (matrixVariant?.ord ? true : this._productData.dfOrd)
+            );
         });
     }
 
@@ -182,9 +185,28 @@ export default class ProductDetails extends LightningElement {
      * Fires 'addtocart' event with the product name as detail.
      */
     handleAddToCart() {
+        const variantDetails = Object.entries(this.selectedVariants).map(([variantId, variantValue]) => {
+            const variantDef = this.productVariants.find((v) => v.id === variantId);
+            const variantLabel = variantDef?.lbl || variantId;
+            const option = variantDef?.opts?.find((opt) => opt.val === variantValue);
+            const displayName = option?.name || variantValue;
+            return {
+                id: variantId,
+                label: variantLabel,
+                value: variantValue,
+                displayName: displayName,
+            };
+        });
+
+        const detail = {
+            quantity: this.quantity,
+            productName: this._productData.name,
+            variantDetails: variantDetails,
+        };
+
         this.dispatchEvent(
             new CustomEvent('addtocart', {
-                detail: this._productData.name,
+                detail: detail,
             })
         );
     }

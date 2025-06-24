@@ -112,12 +112,10 @@ export const mockProduct = {
             opts: [
                 {
                     name: 'Black & White',
-                    ord: true,
                     val: 'JJI15XX',
                 },
                 {
                     name: 'Black',
-                    ord: true,
                     val: 'JJ169XX',
                 },
             ],
@@ -126,24 +124,23 @@ export const mockProduct = {
             id: 'size',
             lbl: 'Size',
             opts: [
-                { name: '4', ord: true, val: '004' },
-                { name: '6', ord: true, val: '006' },
-                { name: '8', ord: true, val: '008' },
-                { name: '10', ord: true, val: '010' },
-                { name: '12', ord: true, val: '012' },
-                { name: '14', ord: true, val: '014' },
-                { name: '16', ord: true, val: '016' },
+                { name: '4', val: '004' },
+                { name: '6', val: '006' },
+                { name: '8', val: '008' },
+                { name: '10', val: '010' },
+                { name: '12', val: '012' },
+                { name: '14', val: '014' },
+                { name: '16', val: '016' },
             ],
         },
     ],
     vmat: [
         {
             pid: '701643472239M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '006',
             },
-            ord: true,
             pr: {
                 cur: 110.99,
                 orig: 110.99,
@@ -151,11 +148,10 @@ export const mockProduct = {
         },
         {
             pid: '701643472246M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '008',
             },
-            ord: true,
             pr: {
                 cur: 120.99,
                 orig: 130.99,
@@ -163,7 +159,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472208M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '016',
             },
@@ -175,7 +171,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472192M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '014',
             },
@@ -187,11 +183,10 @@ export const mockProduct = {
         },
         {
             pid: '701643472239M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '006',
             },
-            ord: true,
             pr: {
                 cur: 110.99,
                 orig: 110.99,
@@ -199,7 +194,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472246M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '008',
             },
@@ -211,11 +206,10 @@ export const mockProduct = {
         },
         {
             pid: '701643472208M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '016',
             },
-            ord: true,
             pr: {
                 cur: 120.99,
                 orig: 110.99,
@@ -223,7 +217,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472192M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '014',
             },

@@ -17,10 +17,6 @@ import totalLabel from '@salesforce/label/c.Order_totalLabel';
 import tbdLabel from '@salesforce/label/c.Order_tbdLabel';
 import freeShippingLabel from '@salesforce/label/c.Order_freeShippingLabel';
 import defaultDeliveryMessage from '@salesforce/label/c.Order_defaultDeliveryMessage';
-import cartSummaryPrefix from '@salesforce/label/c.Order_cartSummaryPrefix';
-import cartSummaryMiddle from '@salesforce/label/c.Order_cartSummaryMiddle';
-import itemSingular from '@salesforce/label/c.Order_itemSingular';
-import itemPlural from '@salesforce/label/c.Order_itemPlural';
 import footerMessage from '@salesforce/label/c.Order_footerMessage';
 
 export {
@@ -36,9 +32,5 @@ export {
     tbdLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
-    cartSummaryPrefix,
-    cartSummaryMiddle,
-    itemSingular,
-    itemPlural,
     footerMessage,
 };

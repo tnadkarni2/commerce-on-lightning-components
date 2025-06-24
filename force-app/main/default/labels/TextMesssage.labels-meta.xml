@@ -16,10 +16,17 @@
     </labels>
     <labels>
         <fullName>TextMessage_addProductToCart</fullName>
-        <value>Add {0} to cart</value>
+        <value>Add {0} with {1} of quantity {2} to cart</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>TextMessage_addProductToCart</shortDescription>
+    </labels>
+    <labels>
+        <fullName>TextMessage_addProductToCartWithNoVariations</fullName>
+        <value>Add {0} of quantity {1} to cart</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TextMessage_addProductToCartWithNoVariations</shortDescription>
     </labels>
     <labels>
         <fullName>TextMessage_variantSelection</fullName>
