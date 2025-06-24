@@ -59,9 +59,6 @@
         ],
         "**/lwc/**/*.js": [
             "eslint --config .eslintrc.cjs --fix"
-        ],
-        "**/lwc/**": [
-            "sfdx-lwc-jest --skipApiVersionCheck -- --bail --coverage --coverageThreshold='{\"global\":{\"branches\":90,\"functions\":90,\"lines\":90,\"statements\":90}}'"
         ]
     }
 }

@@ -7,7 +7,7 @@
  */
 import { createElement } from 'lwc';
 import ProductDetails from 'c/productDetails';
-import { mockProduct as productData } from '../data/mockData';
+import { mockProduct as productData } from './mockData';
 
 jest.mock(
     'experience/styling',

@@ -7,7 +7,7 @@
  */
 import { createElement } from 'lwc';
 import CommonCarousel from 'c/commonCarousel';
-import { mockProduct as productData } from '../../productDetails/data/mockData';
+import { mockProduct as productData } from './mockData';
 
 // Mock product cards data for testing
 const mockProductCards = [
