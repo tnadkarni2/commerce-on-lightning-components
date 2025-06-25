@@ -34,11 +34,6 @@ export default class CommonCarousel extends LightningElement {
      * @type {string}
      */
     @api displayMode;
-    /**
-     * Whether to show dot indicators (not used by default).
-     * @type {boolean}
-     */
-    @api showDots = false;
 
     // Private properties for product image links
     _productImageLinks = [];
@@ -61,9 +56,7 @@ export default class CommonCarousel extends LightningElement {
     // Computed getter for filtered product images - updates reactively
     get filteredProductImageLinks() {
         if (Array.isArray(this._productImageLinks)) {
-            return this._productImageLinks.filter(
-                (imageObj) => imageObj && imageObj.link && imageObj.link.trim() !== ''
-            );
+            return this._productImageLinks.filter((imageObj) => imageObj && imageObj.url && imageObj.url.trim() !== '');
         }
         return [];
     }
@@ -134,14 +127,5 @@ export default class CommonCarousel extends LightningElement {
                 })
             );
         }
-    }
-
-    // Accessibility getters
-    get getImageAriaLabel() {
-        return 'Product image';
-    }
-
-    get getProductLinkAriaLabel() {
-        return 'View product details';
     }
 }

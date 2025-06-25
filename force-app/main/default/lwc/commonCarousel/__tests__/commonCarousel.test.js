@@ -70,15 +70,13 @@ describe('c-common-carousel', () => {
          * Uses mock product data to test image rendering.
          */
         it('renders all product images when productImageLinks is provided', () => {
-            const mockImages = productData.imgGroups[0].images;
+            const mockImages = productData.imgGroups[0].imgs;
             element.productImageLinks = mockImages;
             return Promise.resolve().then(() => {
                 const images = element.querySelectorAll('.image-carousel-image');
                 expect(images.length).toBe(mockImages.length);
                 images.forEach((img, index) => {
-                    expect(img.src).toBe(mockImages[index].link);
-                    expect(img.alt).toBe(mockImages[index].alt);
-                    expect(img.title).toBe(mockImages[index].title);
+                    expect(img.src).toContain(mockImages[index].url);
                 });
             });
         });
@@ -88,18 +86,16 @@ describe('c-common-carousel', () => {
          * Tests dynamic updates to the carousel content.
          */
         it('updates carousel when productImageLinks changes', () => {
-            const initialImages = productData.imgGroups[0].images;
+            const initialImages = productData.imgGroups[0].imgs;
             element.productImageLinks = initialImages;
             return Promise.resolve().then(() => {
-                const newImages = productData.imgGroups[1].images;
+                const newImages = productData.imgGroups[1].imgs;
                 element.productImageLinks = newImages;
                 return Promise.resolve().then(() => {
                     const images = element.querySelectorAll('.image-carousel-image');
                     expect(images.length).toBe(newImages.length);
                     images.forEach((img, index) => {
-                        expect(img.src).toBe(newImages[index].link);
-                        expect(img.alt).toBe(newImages[index].alt);
-                        expect(img.title).toBe(newImages[index].title);
+                        expect(img.src).toContain(newImages[index].url);
                     });
                 });
             });

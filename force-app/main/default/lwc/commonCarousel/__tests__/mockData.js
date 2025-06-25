@@ -10,35 +10,36 @@ export const mockProduct = {
     name: 'Mini Print Jacket',
     desc: 'This mini-print jacket with seaming detail and two front pockets is a wardrobe completer.',
     slugUrl: 'https://www.phased-launch-testing.com/mini-print-jacket/701643472246M.html?lang=en_US',
+    baseUrl: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/',
     imgGroups: [
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7b33c762/images/large/PG.10215243.JJDS0XX.PZ.jpg',
+                    url: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7b33c762/images/large/PG.10215243.JJDS0XX.PZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
+                    url: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
             ],
         },
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd85244e4/images/large/PG.10232592.JJ0DDXX.PZ.jpg',
+                    url: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd85244e4/images/large/PG.10232592.JJ0DDXX.PZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
+                    url: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
             ],
@@ -51,11 +52,11 @@ export const mockProduct = {
             viewType: 'large',
         },
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black & White, swatch',
                     disBaseLink: null,
-                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJI15XX.CP.jpg',
+                    url: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJI15XX.CP.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
             ],
@@ -68,13 +69,13 @@ export const mockProduct = {
             viewType: 'swatch',
         },
         {
-            images: [
+            imgs: [
                 {
-                    link: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwaf088cc2/images/large/PG.10215243.JJ0NLB9.PZ.jpg',
+                    url: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwaf088cc2/images/large/PG.10215243.JJ0NLB9.PZ.jpg',
                     title: 'Novelty Stitch Belted Cardigan, ',
                 },
                 {
-                    link: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw0d79f319/images/large/PG.10215243.JJ0NLB9.BZ.jpg',
+                    url: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw0d79f319/images/large/PG.10215243.JJ0NLB9.BZ.jpg',
                     title: 'Novelty Stitch Belted Cardigan, ',
                 },
             ],
@@ -87,11 +88,11 @@ export const mockProduct = {
             viewType: 'large',
         },
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black, swatch',
                     disBaseLink: null,
-                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJ169XX.CP.jpg',
+                    url: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJ169XX.CP.jpg',
                     title: 'Mini Print Jacket, Black',
                 },
             ],
@@ -112,12 +113,10 @@ export const mockProduct = {
             opts: [
                 {
                     name: 'Black & White',
-                    ord: true,
                     val: 'JJI15XX',
                 },
                 {
                     name: 'Black',
-                    ord: true,
                     val: 'JJ169XX',
                 },
             ],
@@ -126,24 +125,23 @@ export const mockProduct = {
             id: 'size',
             lbl: 'Size',
             opts: [
-                { name: '4', ord: true, val: '004' },
-                { name: '6', ord: true, val: '006' },
-                { name: '8', ord: true, val: '008' },
-                { name: '10', ord: true, val: '010' },
-                { name: '12', ord: true, val: '012' },
-                { name: '14', ord: true, val: '014' },
-                { name: '16', ord: true, val: '016' },
+                { name: '4', val: '004' },
+                { name: '6', val: '006' },
+                { name: '8', val: '008' },
+                { name: '10', val: '010' },
+                { name: '12', val: '012' },
+                { name: '14', val: '014' },
+                { name: '16', val: '016' },
             ],
         },
     ],
     vmat: [
         {
             pid: '701643472239M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '006',
             },
-            ord: true,
             pr: {
                 cur: 110.99,
                 orig: 110.99,
@@ -151,11 +149,10 @@ export const mockProduct = {
         },
         {
             pid: '701643472246M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '008',
             },
-            ord: true,
             pr: {
                 cur: 120.99,
                 orig: 130.99,
@@ -163,7 +160,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472208M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '016',
             },
@@ -175,7 +172,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472192M',
-            vattr: {
+            vars: {
                 color: 'JJI15XX',
                 size: '014',
             },
@@ -187,11 +184,10 @@ export const mockProduct = {
         },
         {
             pid: '701643472239M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '006',
             },
-            ord: true,
             pr: {
                 cur: 110.99,
                 orig: 110.99,
@@ -199,7 +195,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472246M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '008',
             },
@@ -211,11 +207,10 @@ export const mockProduct = {
         },
         {
             pid: '701643472208M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '016',
             },
-            ord: true,
             pr: {
                 cur: 120.99,
                 orig: 110.99,
@@ -223,7 +218,7 @@ export const mockProduct = {
         },
         {
             pid: '701643472192M',
-            vattr: {
+            vars: {
                 color: 'JJ169XX',
                 size: '014',
             },

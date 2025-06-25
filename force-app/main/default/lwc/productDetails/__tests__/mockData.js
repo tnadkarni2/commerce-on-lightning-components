@@ -10,35 +10,36 @@ export const mockProduct = {
     name: 'Mini Print Jacket',
     desc: 'This mini-print jacket with seaming detail and two front pockets is a wardrobe completer.',
     slugUrl: 'https://www.phased-launch-testing.com/mini-print-jacket/701643472246M.html?lang=en_US',
+    baseUrl: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/',
     imgGroups: [
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7b33c762/images/large/PG.10215243.JJDS0XX.PZ.jpg',
+                    url: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7b33c762/images/large/PG.10215243.JJDS0XX.PZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
+                    url: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
             ],
         },
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd85244e4/images/large/PG.10232592.JJ0DDXX.PZ.jpg',
+                    url: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd85244e4/images/large/PG.10232592.JJ0DDXX.PZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
                 {
                     alt: 'Mini Print Jacket, Black & White, large',
                     disBaseLink: null,
-                    link: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
+                    url: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw8b04613e/images/large/PG.10232592.JJ0DDXX.BZ.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
             ],
@@ -51,11 +52,11 @@ export const mockProduct = {
             viewType: 'large',
         },
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black & White, swatch',
                     disBaseLink: null,
-                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJI15XX.CP.jpg',
+                    url: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJI15XX.CP.jpg',
                     title: 'Mini Print Jacket, Black & White',
                 },
             ],
@@ -68,13 +69,13 @@ export const mockProduct = {
             viewType: 'swatch',
         },
         {
-            images: [
+            imgs: [
                 {
-                    link: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwaf088cc2/images/large/PG.10215243.JJ0NLB9.PZ.jpg',
+                    url: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwaf088cc2/images/large/PG.10215243.JJ0NLB9.PZ.jpg',
                     title: 'Novelty Stitch Belted Cardigan, ',
                 },
                 {
-                    link: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw0d79f319/images/large/PG.10215243.JJ0NLB9.BZ.jpg',
+                    url: 'https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw0d79f319/images/large/PG.10215243.JJ0NLB9.BZ.jpg',
                     title: 'Novelty Stitch Belted Cardigan, ',
                 },
             ],
@@ -87,11 +88,11 @@ export const mockProduct = {
             viewType: 'large',
         },
         {
-            images: [
+            imgs: [
                 {
                     alt: 'Mini Print Jacket, Black, swatch',
                     disBaseLink: null,
-                    link: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJ169XX.CP.jpg',
+                    url: 'https://edge.disstg.commercecloud.salesforce.com/dw/image/v2/ZZEU_052/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd0f65a3e/images/swatch/PG.10217073.JJ169XX.CP.jpg',
                     title: 'Mini Print Jacket, Black',
                 },
             ],

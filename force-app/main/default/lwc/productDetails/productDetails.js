@@ -74,7 +74,7 @@ export default class ProductDetails extends LightningElement {
      * If no color is selected or no matching images found, returns default images.
      * @param {string} viewType - The image group view type to filter by (e.g., 'large', 'swatch'). Defaults to 'large'.
      * @param {string} optionvalue - The variant value (e.g., color) to filter images for. Defaults to undefined.
-     * @returns {Array} Array of image objects for the selected color variant
+     * @returns {Array} Array of image objects for the selected color variant with baseUrl prepended to url values
      */
     getFilteredImages(viewType = 'large', optionvalue = undefined) {
         if (!this._productData?.imgGroups?.length) {
@@ -82,29 +82,39 @@ export default class ProductDetails extends LightningElement {
         }
 
         const colorValue = optionvalue || this.selectedVariants?.color;
+        const baseUrl = this._productData?.baseUrl;
 
-        const defaultImages = this._productData?.imgGroups?.[0]?.images || [];
-        // If no color is selected, return default images
+        const defaultImages = this._productData?.imgGroups?.[0]?.imgs || [];
+        // If no color is selected, return default images with baseUrl prepended
         if (!colorValue) {
-            return defaultImages;
+            return defaultImages.map((img) => ({
+                ...img,
+                url: baseUrl + (img.url || ''),
+            }));
         }
 
         const filteredGroups = this._productData.imgGroups.filter((imageGroup) => {
             return (
                 imageGroup?.viewType === viewType &&
-                imageGroup?.vattr?.some(
-                    (attr) => attr?.id === 'color' && attr?.values?.some((val) => val === colorValue)
-                )
+                imageGroup?.vattr?.some((attr) => attr?.id === 'color' && attr?.vals?.some((val) => val === colorValue))
             );
         });
 
-        // If we found filtered groups, return their images
-        if (filteredGroups?.[0]?.images) {
-            return filteredGroups[0].images;
+        // If we found filtered groups, return their images with baseUrl prepended
+        if (filteredGroups?.[0]?.imgs && baseUrl) {
+            return filteredGroups[0].imgs.map((img) => ({
+                ...img,
+                url: baseUrl + (img.url || ''),
+            }));
         }
 
-        // Fallback: for large view type, return default images; otherwise return empty array
-        return viewType === 'large' ? defaultImages : [];
+        // Fallback: for large view type, return default images with baseUrl prepended; otherwise return empty array
+        return viewType === 'large'
+            ? defaultImages.map((img) => ({
+                  ...img,
+                  url: baseUrl + (img.url || ''),
+              }))
+            : [];
     }
 
     connectedCallback() {

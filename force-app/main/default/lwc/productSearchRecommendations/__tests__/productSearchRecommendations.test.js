@@ -65,7 +65,6 @@ describe('c-product-search-recommendations', () => {
         const carousel = element.querySelector('c-common-carousel');
         expect(carousel).not.toBeNull();
         expect(carousel.displayMode).toBe('productSearchRecommendations');
-        expect(carousel.itemsPerSlide).toBe('3'); // Comes from template as string
     });
 
     it('displays categories description', async () => {

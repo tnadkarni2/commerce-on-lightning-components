@@ -67,7 +67,7 @@ describe('c-product-details positive cases', () => {
 
     it('renders all product images in the carousel', async () => {
         // The getter flattens all images from imgGroups
-        const expectedImageCount = mockProduct.imgGroups[0].images.length;
+        const expectedImageCount = mockProduct.imgGroups[0].imgs.length;
         const images = element.querySelectorAll('.image-carousel-image');
         expect(images.length).toBe(expectedImageCount);
     });
@@ -236,9 +236,9 @@ describe('c-product-details variant handling', () => {
         ],
         imgGroups: [
             {
-                images: [
+                imgs: [
                     {
-                        link: 'https://example.com/swatch1.jpg',
+                        url: 'https://example.com/swatch1.jpg',
                         alt: 'Red swatch',
                         title: 'Red',
                     },
@@ -249,7 +249,7 @@ describe('c-product-details variant handling', () => {
             {
                 images: [
                     {
-                        link: 'https://example.com/swatch2.jpg',
+                        url: 'https://example.com/swatch2.jpg',
                         alt: 'Blue swatch',
                         title: 'Blue',
                     },

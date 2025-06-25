@@ -1,34 +1,40 @@
 <template lwc:render-mode="light">
+    <!-- Main container with vertical grid layout -->
     <div
         lwc:if={productData}
         class="slds-grid slds-grid_vertical">
+        <!-- Products description section -->
         <div class="slds-col slds-m-bottom_small">
             <p class="products-description">{productsDescription}</p>
         </div>
 
-        <!-- Product Carousel -->
+        <!-- Product Carousel Section -->
+        <!-- Uses the common carousel component to display product recommendations -->
         <div
             lwc:if={productData}
             class="slds-col">
             <c-common-carousel
                 product-data={productData}
                 display-mode="productSearchRecommendations"
-                items-per-slide="3"
                 onproductselected={handleShowProduct}></c-common-carousel>
         </div>
 
         <!-- Categories Section -->
+        <!-- Displays clickable category buttons for filtering -->
         <div
             lwc:if={categoryData}
             class="slds-col">
             <p class="categories-description slds-m-top_x-small">{categoriesDescription}</p>
+            <!-- Grid layout for category buttons -->
             <div class="slds-grid slds-wrap slds-m-top_x-small">
                 <template
                     for:each={categoryData}
                     for:item="category">
+                    <!-- Individual category button container -->
                     <div
                         class="slds-col slds-m-right_xx-small slds-m-bottom_xx-small"
                         key={category.id}>
+                        <!-- Clickable category button with hover effects -->
                         <button
                             name={category.name}
                             data-id={category.id}
