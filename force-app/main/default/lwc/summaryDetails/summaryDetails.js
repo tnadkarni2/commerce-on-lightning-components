@@ -27,6 +27,7 @@ export default class SummaryDetails extends LightningElement {
     @api isCartSummary = false;
 
     isExpanded = false;
+    firstRender = true;
 
     i18n = {
         confirmationTitle,
@@ -236,6 +237,14 @@ export default class SummaryDetails extends LightningElement {
      */
     get confirmationTitleClasses() {
         return `confirmation-title${this.isCartSummary ? ' cart-summary-title' : ''}`;
+    }
+
+    /**
+     * Determines if the summary details component should show the footer
+     * @returns {boolean} True if the footer should be shown
+     */
+    get shouldShowFooter() {
+        return !this.isCartSummary && this.orderDetails?.footerMessage;
     }
 
     /**

@@ -6,6 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import applePayFailedLabel from '@salesforce/label/c.Common_ApplePay_paymentFailed';
+import applePayCanceledLabel from '@salesforce/label/c.Common_ApplePay_paymentCanceled';
 import applePayCompletedLabel from '@salesforce/label/c.Common_ApplePay_paymentCompleted';
 import categoryRecommendationTextMessageLabel from '@salesforce/label/c.TextMessage_categoryRecommendations';
 import productSelectionTextMessageLabel from '@salesforce/label/c.TextMessage_productSelection';
@@ -16,6 +17,7 @@ import richTextMessageContentAriaLabel from '@salesforce/label/c.Common_DynamicC
 
 export {
     applePayFailedLabel,
+    applePayCanceledLabel,
     applePayCompletedLabel,
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,

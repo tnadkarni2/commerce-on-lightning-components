@@ -193,6 +193,16 @@ jest.mock(
 );
 
 jest.mock(
+    '@salesforce/label/c.Common_ApplePay_paymentCanceled',
+    () => {
+        return {
+            default: 'Apple Pay canceled',
+        };
+    },
+    { virtual: true }
+);
+
+jest.mock(
     '@salesforce/label/c.Common_ApplePay_paymentCompleted',
     () => {
         return {
@@ -1773,7 +1783,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).toHaveBeenCalledWith('{"orderCompleted": {"orderNumber": "ORD-123"}}');
             });
 
-            it('should send apple pay failed message when event detail is falsy', () => {
+            it('should send apple pay failed message when event detail is null', () => {
                 const event = { detail: null };
 
                 element.handlePayment(event);
@@ -1795,6 +1805,22 @@ describe('DynamicContentRenderer', () => {
                 element.handlePayment(event);
 
                 expect(mockSendTextMessage).toHaveBeenCalledWith('Apple Pay failed');
+            });
+
+            it('should send apple pay failed message when event detail has failure status', () => {
+                const event = { detail: { status: 'failure' } };
+
+                element.handlePayment(event);
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Apple Pay failed');
+            });
+
+            it('should send apple pay canceled message when event detail has cancel status', () => {
+                const event = { detail: { status: 'cancel' } };
+
+                element.handlePayment(event);
+
+                expect(mockSendTextMessage).toHaveBeenCalledWith('Apple Pay canceled');
             });
         });
     });

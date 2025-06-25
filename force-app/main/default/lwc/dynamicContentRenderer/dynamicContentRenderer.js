@@ -8,6 +8,7 @@
 import { api, LightningElement } from 'lwc';
 import {
     applePayFailedLabel,
+    applePayCanceledLabel,
     applePayCompletedLabel,
     categoryRecommendationTextMessageLabel,
     productSelectionTextMessageLabel,
@@ -258,10 +259,14 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     @api
     handlePayment(event) {
-        if (event.detail) {
-            // Note: Consider a custom label for this structured message for better internationalization
+        if (event.detail && typeof event.detail === 'string') {
+            // Success case - event.detail is the orderId string
             this.configuration.util.sendTextMessage(`{"orderCompleted": {"orderNumber": "${event.detail}"}}`);
+        } else if (event.detail && typeof event.detail === 'object' && event.detail.status === 'cancel') {
+            // Cancel case
+            this.configuration.util.sendTextMessage(applePayCanceledLabel);
         } else {
+            // Failure case (null, undefined, or status: 'failure')
             this.configuration.util.sendTextMessage(applePayFailedLabel);
         }
     }
@@ -533,10 +538,9 @@ export default class DynamicContentRenderer extends LightningElement {
      */
     processOrderConfirmation() {
         const data = {};
-        const orderDetails =
-            this._parsedMessageContent?.details || this._parsedMessageContent?.orderConfirmation?.details;
-        // Ensure orderDetails is always an array
-        data.orderDetails = Array.isArray(orderDetails) ? orderDetails : [];
+        const orderDetails = this._parsedMessageContent?.orderConfirmation || this._parsedMessageContent;
+        // Ensure orderDetails is always an object
+        data.orderDetails = typeof orderDetails === 'object' && orderDetails !== null ? orderDetails : {};
         return data;
     }
 

@@ -80,7 +80,7 @@
             </div>
         </template>
 
-        <template if:true={footerMessage}>
+        <template if:true={shouldShowFooter}>
             <div class="footer-message">
                 <lightning-formatted-rich-text value={footerMessage}></lightning-formatted-rich-text>
             </div>

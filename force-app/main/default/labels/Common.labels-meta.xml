@@ -36,6 +36,13 @@
         <shortDescription>Common_ApplePay_paymentFailed</shortDescription>
     </labels>
     <labels>
+        <fullName>Common_ApplePay_paymentCanceled</fullName>
+        <value>Apple Pay canceled</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Common_ApplePay_paymentCanceled</shortDescription>
+    </labels>
+    <labels>
         <fullName>Common_ApplePay_paymentCompleted</fullName>
         <value>Paid with Apple Pay</value>
         <language>en_US</language>

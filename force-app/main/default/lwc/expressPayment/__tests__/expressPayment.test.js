@@ -65,6 +65,22 @@ describe('c-express-payment', () => {
     });
 
     describe('window message handling', () => {
+        beforeEach(() => {
+            // Set a valid URL so the component sets up the message listener
+            element.expressPaymentUrl = 'https://example.com/express';
+            element.entryId = 'test-entry-123';
+
+            // Connect the component to trigger connectedCallback and set up event listeners
+            document.body.appendChild(element);
+        });
+
+        afterEach(() => {
+            // Clean up by removing the component
+            if (document.body.contains(element)) {
+                document.body.removeChild(element);
+            }
+        });
+
         it('should dispatch expressloaded event when available message received', () => {
             const mockDispatchEvent = jest.fn();
             element.dispatchEvent = mockDispatchEvent;
@@ -143,7 +159,28 @@ describe('c-express-payment', () => {
                 expect.objectContaining({
                     type: 'payment',
                     bubbles: true,
-                    detail: null,
+                    detail: { status: 'failure' },
+                })
+            );
+        });
+
+        it('should dispatch payment event when cancel message received', () => {
+            const mockDispatchEvent = jest.fn();
+            element.dispatchEvent = mockDispatchEvent;
+
+            const mockEvent = {
+                data: {
+                    type: 'express.payment.cancel',
+                },
+            };
+
+            window.dispatchEvent(new MessageEvent('message', mockEvent));
+
+            expect(mockDispatchEvent).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    type: 'payment',
+                    bubbles: true,
+                    detail: { status: 'cancel' },
                 })
             );
         });
@@ -153,6 +190,10 @@ describe('c-express-payment', () => {
         it('should add and remove message listener', () => {
             const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
             const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+            // Set valid URL so the component sets up the message listener
+            element.expressPaymentUrl = 'https://example.com/express';
+            element.entryId = 'test-entry-123';
 
             // Create and append element (addEventListener called in connectedCallback)
             document.body.appendChild(element);
