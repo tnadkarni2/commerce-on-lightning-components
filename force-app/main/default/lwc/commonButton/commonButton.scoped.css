@@ -220,3 +220,6 @@
         var(--ref-c-common-button-radius-border, var(--dxp-s-button-large-radius-border))
     );
 }
+.button_icon-border {
+    box-shadow: none;
+}

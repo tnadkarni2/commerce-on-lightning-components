@@ -66,6 +66,7 @@ export default class CommonButton extends LightningElement {
     get buttonClasses() {
         return [
             'slds-button',
+            'button_icon-border',
             generateButtonStyleClass(this.variant ?? null),
             generateButtonSizeClass(this.size ?? null),
             generateButtonStretchClass(this.width ?? null),

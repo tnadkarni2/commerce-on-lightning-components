@@ -233,7 +233,7 @@ export default class ProductDetails extends LightningElement {
         if (filteredVariants.length > 0) {
             this._productData = {
                 ...this._productData,
-                pr: filteredVariants[0].pr,
+                pr: filteredVariants[0].pr || this._productData.pr,
             };
         }
     }
