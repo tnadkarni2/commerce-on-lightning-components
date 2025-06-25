@@ -162,16 +162,20 @@ export default class ProductDetails extends LightningElement {
             return [];
         }
         return this.productVariants.map((variant) => {
+            // Find the selected option to get its name
+            const selectedOption = variant?.opts?.find((option) => option.val === this.selectedVariants[variant.id]);
+            const selectedValue = selectedOption?.name || this.selectedVariants[variant.id] || '';
+
             return {
                 ...variant,
-                selectedValue: this.selectedVariants[variant.id] || '',
+                selectedValue: selectedValue,
                 options: Array.isArray(variant?.opts)
                     ? variant.opts.reduce((acc, option) => {
                           if (!option?.val) {
                               return acc;
                           }
                           const isOrderable = this.isVariantOrderable(variant.id, option.val);
-                          const imageUrl = this.getFilteredImages('swatch', option.val)[0]?.link;
+                          const imageUrl = this.getFilteredImages('swatch', option.val)[0]?.url;
                           return [
                               ...acc,
                               {

@@ -150,3 +150,7 @@ ul:not(.browser-default) li {
     color: var(--dxp-g-neutral-2);
     margin-left: 10px;
 }
+
+.variant-selected-value {
+    font-weight: bold;
+}
