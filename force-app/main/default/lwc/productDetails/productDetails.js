@@ -6,7 +6,19 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { api, LightningElement } from 'lwc';
-import { addToCartAssistiveText, quantityLabelAssistiveText } from './labels';
+import {
+    addToCartAssistiveText,
+    quantityLabelAssistiveText,
+    currentPriceAssistiveText,
+    originalPriceAssistiveText,
+    pricingSectionAssistiveText,
+    featuresSectionAssistiveText,
+    variantsSectionAssistiveText,
+    quantitySectionAssistiveText,
+    quantityControlsAssistiveText,
+    decreaseQuantityAssistiveText,
+    increaseQuantityAssistiveText,
+} from './labels';
 
 export default class ProductDetails extends LightningElement {
     static renderMode = 'light';
@@ -21,7 +33,19 @@ export default class ProductDetails extends LightningElement {
         this._productData = value;
     }
 
-    i18n = { addToCartAssistiveText, quantityLabelAssistiveText };
+    i18n = {
+        addToCartAssistiveText,
+        quantityLabelAssistiveText,
+        currentPriceAssistiveText,
+        originalPriceAssistiveText,
+        pricingSectionAssistiveText,
+        featuresSectionAssistiveText,
+        variantsSectionAssistiveText,
+        quantitySectionAssistiveText,
+        quantityControlsAssistiveText,
+        decreaseQuantityAssistiveText,
+        increaseQuantityAssistiveText,
+    };
 
     selectedVariants = {};
 
@@ -176,6 +200,8 @@ export default class ProductDetails extends LightningElement {
                           }
                           const isOrderable = this.isVariantOrderable(variant.id, option.val);
                           const imageUrl = this.getFilteredImages('swatch', option.val)[0]?.url;
+                          const isSelected = this.selectedVariants[variant.id] === option.val;
+
                           return [
                               ...acc,
                               {
@@ -183,8 +209,8 @@ export default class ProductDetails extends LightningElement {
                                   value: option.val, // Add value property for compatibility
                                   disabled: !isOrderable,
                                   isColor: variant.id === 'color',
-                                  ariaPressed: this.selectedVariants[variant.id] === option.val,
-                                  ariaLabel: `Select ${option.name} for ${variant.lbl}`,
+                                  ariaPressed: isSelected,
+                                  ariaLabel: this.generateAccessibleLabel(variant, option, isSelected),
                                   class: this.getVariantClass(variant, { ...option }),
                                   style: `background-image: url(${imageUrl})`,
                               },
@@ -193,6 +219,19 @@ export default class ProductDetails extends LightningElement {
                     : [],
             };
         });
+    }
+
+    /**
+     * Generates accessible labels for variant options
+     * @param {object} variant - The variant object
+     * @param {object} option - The option object
+     * @param {boolean} isSelected - Whether the option is selected
+     * @returns {string} Accessible label
+     */
+    generateAccessibleLabel(variant, option, isSelected) {
+        const status = isSelected ? 'selected' : 'not selected';
+        const availability = option.disabled ? 'unavailable' : 'available';
+        return `${option.name} ${variant.lbl}, ${status}, ${availability}`;
     }
 
     /**
