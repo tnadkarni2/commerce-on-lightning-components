@@ -244,7 +244,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {boolean} True if the footer should be shown
      */
     get shouldShowFooter() {
-        return !this.isCartSummary && this.orderDetails?.footerMessage;
+        return !this.isCartSummary && this.footerMessage;
     }
 
     /**

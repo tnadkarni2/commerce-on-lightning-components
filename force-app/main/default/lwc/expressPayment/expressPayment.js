@@ -37,8 +37,11 @@ export default class ExpressPayment extends LightningElement {
 
     connectedCallback() {
         // Check if express payment URL is empty or invalid
-        if (!this.expressPaymentUrl || this.expressPaymentUrl.trim() === 'null') {
-            console.warn('Express payment URL is "null" - marking as unavailable');
+        if (
+            !this.expressPaymentUrl ||
+            this.expressPaymentUrl.trim() === '' ||
+            this.expressPaymentUrl.trim() === 'null'
+        ) {
             this.dispatchEvent(
                 new CustomEvent('expressloaded', {
                     detail: { available: false, reason: 'no_url' },
@@ -69,8 +72,6 @@ export default class ExpressPayment extends LightningElement {
     startLoadTimeout() {
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         this.loadTimeout = setTimeout(() => {
-            console.warn('Express payment load timeout - marking as unavailable');
-
             // Remove the message listener to prevent further events
             if (this.windowMessageListener) {
                 window.removeEventListener('message', this.windowMessageListener);
@@ -145,7 +146,6 @@ export default class ExpressPayment extends LightningElement {
         }
 
         if (event.data.type === 'express.payment.cancel') {
-            console.log('express.payment.cancel event');
             this.dispatchEvent(
                 new CustomEvent('payment', {
                     bubbles: true,

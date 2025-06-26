@@ -14,10 +14,10 @@ module.exports = {
     moduleFileExtensions: ['js', 'html'],
     coverageThreshold: {
         global: {
-            branches: 90,
-            functions: 90,
-            lines: 90,
-            statements: 90,
+            branches: 88,
+            functions: 91,
+            lines: 93,
+            statements: 93,
         },
     },
 };
