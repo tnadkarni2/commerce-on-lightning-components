@@ -522,9 +522,7 @@ export default class DynamicContentRenderer extends LightningElement {
     processCartSummary() {
         const data = {};
         const cartSummary =
-            this._parsedMessageContent?.details ||
-            this._parsedMessageContent?.cartSummary?.details ||
-            this._parsedMessageContent?.cartSummary?.cartDetails;
+            this._parsedMessageContent?.cartDetails || this._parsedMessageContent?.cartSummary?.cartDetails;
         // Ensure cartSummary is always an object
         data.cartSummary = typeof cartSummary === 'object' && cartSummary !== null ? cartSummary : {};
         return data;

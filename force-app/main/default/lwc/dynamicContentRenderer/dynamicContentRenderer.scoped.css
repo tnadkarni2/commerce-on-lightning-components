@@ -60,7 +60,7 @@
     display: block; /* Ensures the div behaves as a block for float and margins */
     clear: both; /* Important for ensuring bubbles don't overlap when floated */
     margin-bottom: var(--ref-c-dynamic-content-renderer-bubble-spacing-bottom);
-    max-width: 75%; /* Common for chat bubbles to prevent taking full width */
+    max-width: 100%; /* Common for chat bubbles to prevent taking full width */
     word-wrap: break-word; /* Prevents long words/URLs from overflowing the bubble */
 }
 
