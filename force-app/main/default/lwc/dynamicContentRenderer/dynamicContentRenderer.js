@@ -377,7 +377,8 @@ export default class DynamicContentRenderer extends LightningElement {
             try {
                 const chatbotContent = JSON.parse(staticTextContent);
                 // Attempt to determine content type from 'contentType' or first key
-                this._currentContentType = chatbotContent?.contentType || Object.keys(chatbotContent)[0] || '';
+                this._currentContentType =
+                    chatbotContent?.contentType || chatbotContent?.className || Object.keys(chatbotContent)[0] || '';
 
                 // If determined content type is not supported, fall back to rich text
                 if (!Object.values(CONTENT_TYPES).includes(this._currentContentType)) {

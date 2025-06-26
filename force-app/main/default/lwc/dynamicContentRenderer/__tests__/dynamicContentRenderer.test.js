@@ -1134,6 +1134,31 @@ describe('DynamicContentRenderer', () => {
                 expect(element).toBeDefined();
                 expect(element.conversationEntry).toEqual(entry);
             });
+
+            it('should process data correctly when using className as fallback for contentType', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify({
+                                    className: CONTENT_TYPES.PRODUCT_RECOMMENDATIONS,
+                                    productRecommendations: {
+                                        productsDetails: { products: [{ id: '1', name: 'Product 1' }] },
+                                        categoryDetails: { categories: [{ id: 'cat1', name: 'Category 1' }] },
+                                    },
+                                }),
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+
+                // Component should process the entry without errors when using className fallback
+                expect(element).toBeDefined();
+                expect(element.conversationEntry).toEqual(entry);
+            });
         });
 
         describe('message bubble class generation', () => {

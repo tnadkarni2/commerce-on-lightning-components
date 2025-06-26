@@ -19,7 +19,7 @@ export const PARTICIPANT_TYPES = Object.freeze([ENDUSER, AGENT, CHATBOT]);
 export const CONTENT_TYPES = Object.freeze({
     PRODUCT_RECOMMENDATIONS: 'productRecommendations',
     PRODUCT_DETAILS: 'productDetails',
-    CART_SUMMARY: 'cartSummary',
+    CART_SUMMARY: 'B2CCartSummaryRepresentation',
     ORDER_CONFIRMATION: 'orderConfirmation',
     ORDER_COMPLETED: 'orderCompleted',
 });
