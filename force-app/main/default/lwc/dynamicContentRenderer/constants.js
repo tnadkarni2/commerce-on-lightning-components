@@ -22,6 +22,7 @@ export const CONTENT_TYPES = Object.freeze({
     CART_SUMMARY: 'B2CCartSummaryRepresentation',
     ORDER_CONFIRMATION: 'orderConfirmation',
     ORDER_COMPLETED: 'orderCompleted',
+    CART_SUMMARY_V2: 'cartSummary',
 });
 
 // --- Component Configuration Mapping ---
@@ -37,6 +38,11 @@ export const CONTENT_TYPE_COMPONENT_MAP = Object.freeze({
         eventHandlers: ['onaddtocart'],
     },
     [CONTENT_TYPES.CART_SUMMARY]: {
+        componentName: 'c-cart-summary',
+        dataProcessor: 'processCartSummary',
+        eventHandlers: ['oncheckout'],
+    },
+    [CONTENT_TYPES.CART_SUMMARY_V2]: {
         componentName: 'c-cart-summary',
         dataProcessor: 'processCartSummary',
         eventHandlers: ['oncheckout'],

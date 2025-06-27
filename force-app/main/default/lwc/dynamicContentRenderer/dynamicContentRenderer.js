@@ -599,7 +599,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.CART_SUMMARY`, `false` otherwise.
      */
     get isCartSummary() {
-        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
+        return this.contentType === CONTENT_TYPES.CART_SUMMARY || this.contentType === CONTENT_TYPES.CART_SUMMARY_V2;
     }
 
     /**
