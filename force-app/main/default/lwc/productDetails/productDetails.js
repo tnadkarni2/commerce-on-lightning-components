@@ -267,7 +267,8 @@ export default class ProductDetails extends LightningElement {
     handleVariantClick(event) {
         const variantName = event.currentTarget.dataset.variantName;
         const variantValue = event.currentTarget.dataset.value;
-        this.selectedVariants[variantName] = variantValue;
+        // Use a new object for reactivity
+        this.selectedVariants = { ...this.selectedVariants, [variantName]: variantValue };
         const filteredVariants = this.getFilteredVariants();
         if (filteredVariants.length > 0) {
             this._productData = {

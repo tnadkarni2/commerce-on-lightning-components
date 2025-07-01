@@ -195,6 +195,20 @@ describe('c-product-details quantity buttons', () => {
         expect(quantityValue.textContent).toBe(String(mockProduct.quantity.maxQuantity));
         expect(incrementButton.disabled).toBe(true);
     });
+
+    it('should handle quantity setter with invalid values', () => {
+        element.product = mockProduct;
+
+        // Test invalid quantity values
+        element.quantity = 'invalid';
+        expect(element.quantity).toBe(0.5); // Should default to minQuantity
+
+        element.quantity = null;
+        expect(element.quantity).toBe(0.5); // Should default to minQuantity
+
+        element.quantity = undefined;
+        expect(element.quantity).toBe(0.5); // Should default to minQuantity
+    });
 });
 
 describe('c-product-details variant handling', () => {
@@ -321,5 +335,475 @@ describe('c-product-details variant handling', () => {
         const nonOrderableButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="016"]');
         expect(nonOrderableButton).not.toBeNull();
         expect(nonOrderableButton.disabled).toBe(true);
+    });
+
+    it('should handle correct images for non-large viewType', async () => {
+        const productWithSwatchImages = {
+            ...mockProduct,
+            imgGroups: [
+                {
+                    imgs: [{ url: '/default1.jpg', alt: 'Default 1' }],
+                },
+                {
+                    imgs: [{ url: '/swatch1.jpg', alt: 'Swatch 1' }],
+                    vattr: [{ id: 'color', vals: ['RED'] }],
+                    viewType: 'swatch',
+                },
+            ],
+            baseUrl: 'https://example.com',
+        };
+        element.product = productWithSwatchImages;
+        await Promise.resolve();
+        // Should return empty array for non-large viewType when no matches found
+        // This tests the fallback case in getFilteredImages
+        const images = element.querySelectorAll('.image-carousel-image');
+        expect(images.length).toBe(1); // Only default images
+    });
+});
+
+describe('c-product-details getFilteredVariants and price updates', () => {
+    let element;
+
+    const mockProductWithPriceVariants = {
+        ...mockProduct,
+        vattr: [
+            {
+                id: 'color',
+                lbl: 'Color',
+                selected: 'JJ169XX',
+                opts: [
+                    { val: 'JJ169XX', name: 'Black' },
+                    { val: 'JJI15XX', name: 'Blue' },
+                ],
+            },
+            {
+                id: 'size',
+                lbl: 'Size',
+                selected: '008',
+                opts: [
+                    { val: '006', name: 'Small' },
+                    { val: '008', name: 'Medium' },
+                    { val: '010', name: 'Large' },
+                ],
+            },
+        ],
+        vmat: [
+            {
+                vars: { color: 'JJ169XX', size: '006' },
+                ord: true,
+                pr: { cur: 110.99, orig: 110.99 },
+            },
+            {
+                vars: { color: 'JJ169XX', size: '008' },
+                ord: true,
+                pr: { cur: 125.99, orig: 130.99 },
+            },
+            {
+                vars: { color: 'JJ169XX', size: '010' },
+                ord: true,
+                pr: { cur: 135.99, orig: 140.99 },
+            },
+            {
+                vars: { color: 'JJI15XX', size: '006' },
+                ord: true,
+                pr: { cur: 120.99, orig: 120.99 },
+            },
+            {
+                vars: { color: 'JJI15XX', size: '008' },
+                ord: true,
+                pr: { cur: 130.99, orig: 135.99 },
+            },
+            {
+                vars: { color: 'JJI15XX', size: '010' },
+                ord: true,
+                pr: { cur: 140.99, orig: 145.99 },
+            },
+        ],
+        pr: { cur: 125.99, orig: 130.99 }, // Initial price for selected variant
+    };
+
+    beforeEach(async () => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        element.product = mockProductWithPriceVariants;
+        document.body.appendChild(element);
+        await Promise.resolve();
+    });
+
+    afterEach(() => {
+        document.body.removeChild(element);
+    });
+
+    it('should initialize with correct price based on selected variants', () => {
+        // Initial price should match the selected variant (color: JJ169XX, size: 008)
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(priceElement.currencyCode).toBe(mockProductWithPriceVariants.ccy);
+    });
+
+    it('should update price when color variant is changed', async () => {
+        // Get the blue color button
+        const blueColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJI15XX"]'
+        );
+        expect(blueColorButton).not.toBeNull();
+
+        // Click the blue color button
+        blueColorButton.click();
+        await Promise.resolve();
+
+        // The price should be updated to match the new variant combination
+        // (color: JJI15XX, size: 008) which has price 130.99
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(130.99);
+    });
+
+    it('should update price when size variant is changed', async () => {
+        // Get the large size button
+        const largeSizeButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="010"]');
+        expect(largeSizeButton).not.toBeNull();
+
+        // Click the large size button
+        largeSizeButton.click();
+        await Promise.resolve();
+
+        // The price should be updated to match the new variant combination
+        // (color: JJ169XX, size: 010) which has price 135.99
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(135.99);
+    });
+
+    it('should update price when both color and size variants are changed', async () => {
+        // First change color to blue
+        const blueColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJI15XX"]'
+        );
+        blueColorButton.click();
+        await Promise.resolve();
+
+        // Then change size to large
+        const largeSizeButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="010"]');
+        largeSizeButton.click();
+        await Promise.resolve();
+
+        // The price should be updated to match the new variant combination
+        // (color: JJI15XX, size: 010) which has price 140.99
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(140.99);
+    });
+
+    it('should handle variant selection with multiple price changes', async () => {
+        // Change color to blue (should update price)
+        const blueColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJI15XX"]'
+        );
+        blueColorButton.click();
+        await Promise.resolve();
+
+        // Verify price updated to 130.99 (color: JJI15XX, size: 008)
+        let priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(130.99);
+
+        // Change size to small (should update price again)
+        const smallSizeButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="006"]');
+        smallSizeButton.click();
+        await Promise.resolve();
+
+        // Verify price updated to 120.99 (color: JJI15XX, size: 006)
+        priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(120.99);
+
+        // Change back to original color (should update price again)
+        const blackColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJ169XX"]'
+        );
+        blackColorButton.click();
+        await Promise.resolve();
+
+        // Verify price updated to 110.99 (color: JJ169XX, size: 006)
+        priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(110.99);
+    });
+
+    it('should update selected variant state when variant buttons are clicked', async () => {
+        // Get the blue color button
+        const blueColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJI15XX"]'
+        );
+        expect(blueColorButton).not.toBeNull();
+
+        // Initially, the blue button should not be selected
+        expect(blueColorButton.getAttribute('aria-pressed')).toBe('false');
+
+        // Click the blue color button
+        blueColorButton.click();
+        await Promise.resolve();
+
+        // Now the blue button should be selected
+        expect(blueColorButton.getAttribute('aria-pressed')).toBe('true');
+
+        // The original black button should no longer be selected
+        const blackColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJ169XX"]'
+        );
+        expect(blackColorButton.getAttribute('aria-pressed')).toBe('false');
+
+        // Verify price updated to 130.99 (color: JJI15XX, size: 008)
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(130.99);
+    });
+
+    it('should maintain size selection when only color is changed', async () => {
+        // Get the large size button and click it first
+        const largeSizeButton = element.querySelector('c-common-button[data-variant-name="size"][data-value="010"]');
+        largeSizeButton.click();
+        await Promise.resolve();
+
+        // Verify large size is selected
+        expect(largeSizeButton.getAttribute('aria-pressed')).toBe('true');
+
+        // Verify price updated to 135.99 (color: JJ169XX, size: 010)
+        let priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(135.99);
+
+        // Now change color to blue
+        const blueColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJI15XX"]'
+        );
+        blueColorButton.click();
+        await Promise.resolve();
+
+        // Large size should still be selected
+        expect(largeSizeButton.getAttribute('aria-pressed')).toBe('true');
+
+        // Blue color should be selected
+        expect(blueColorButton.getAttribute('aria-pressed')).toBe('true');
+
+        // Verify price updated to 140.99 (color: JJI15XX, size: 010)
+        priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        expect(Number(priceElement.value)).toBe(140.99);
+    });
+
+    it('should handle variant selection with non-orderable variants', async () => {
+        // Create a product with some non-orderable variants
+        const productWithNonOrderableVariants = {
+            ...mockProductWithPriceVariants,
+            vattr: [
+                {
+                    id: 'color',
+                    lbl: 'Color',
+                    selected: 'JJ169XX',
+                    opts: [
+                        { val: 'JJ169XX', name: 'Black' },
+                        { val: 'JJI15XX', name: 'Blue' },
+                    ],
+                },
+                {
+                    id: 'size',
+                    lbl: 'Size',
+                    selected: '006',
+                    opts: [
+                        { val: '006', name: 'Small' },
+                        { val: '008', name: 'Medium' },
+                    ],
+                },
+            ],
+            vmat: [
+                {
+                    vars: { color: 'JJ169XX', size: '006' },
+                    ord: true,
+                    pr: { cur: 110.99, orig: 110.99 },
+                },
+                {
+                    vars: { color: 'JJ169XX', size: '008' },
+                    ord: false, // Non-orderable
+                    pr: { cur: 125.99, orig: 130.99 },
+                },
+                {
+                    vars: { color: 'JJI15XX', size: '006' },
+                    ord: true,
+                    pr: { cur: 120.99, orig: 120.99 },
+                },
+            ],
+        };
+
+        element.product = productWithNonOrderableVariants;
+        await Promise.resolve();
+
+        // The non-orderable variant should be disabled
+        const nonOrderableButton = element.querySelector('c-common-button[data-variant-name="size"][data-value="008"]');
+        expect(nonOrderableButton.disabled).toBe(true);
+
+        // Clicking a valid variant should still work
+        const validColorButton = element.querySelector(
+            '.variant-button[data-variant-name="color"][data-value="JJI15XX"]'
+        );
+        validColorButton.click();
+        await Promise.resolve();
+        await Promise.resolve(); // ensure re-render
+
+        // Check if the button is selected by aria-pressed or class
+        const isSelected =
+            validColorButton.getAttribute('aria-pressed') === 'true' || validColorButton.classList.contains('selected');
+        expect(isSelected).toBe(true);
+
+        const sizeButton = element.querySelector('.variant-button[data-variant-name="size"][data-value="006"]');
+        sizeButton.click();
+        await Promise.resolve();
+        // Verify that the price updates correctly for the selected variant
+        const priceElement = element.querySelector('.product-price');
+        expect(priceElement).not.toBeNull();
+        // The expected price for color: 'JJI15XX', size: '006' (default size) is 120.99
+        expect(Number(priceElement.value)).toBe(120.99);
+    });
+});
+
+describe('c-product-details edge cases', () => {
+    let element;
+
+    beforeEach(async () => {
+        element = createElement('c-product-details', {
+            is: ProductDetails,
+        });
+        document.body.appendChild(element);
+        await Promise.resolve();
+    });
+
+    afterEach(() => {
+        document.body.removeChild(element);
+    });
+
+    it('should handle variant options without val property', async () => {
+        const productWithInvalidOptions = {
+            ...mockProduct,
+            vattr: [
+                {
+                    id: 'color',
+                    lbl: 'Color',
+                    selected: 'JJ169XX',
+                    opts: [
+                        { val: 'JJ169XX', name: 'Black' },
+                        { name: 'Invalid Option' }, // Missing val property
+                        { val: 'JJI15XX', name: 'Blue' },
+                    ],
+                },
+            ],
+        };
+        element.product = productWithInvalidOptions;
+        await Promise.resolve();
+        // Should filter out options without val property
+        const variantButtons = element.querySelectorAll('.variant-button');
+        expect(variantButtons.length).toBe(2); // Should only render valid options
+    });
+    it('should handle variant buttons when no variant matrix exists', () => {
+        const productWithoutVmat = {
+            ...mockProduct,
+            vmat: null,
+        };
+        element.product = productWithoutVmat;
+
+        // Should handle gracefully when vmat is null/undefined
+        const variantButtons = element.querySelectorAll('.variant-button');
+        expect(variantButtons.length).toBe(0);
+    });
+
+    it('should handle handleAddToCart with missing variant definitions', async () => {
+        const productWithMissingVariants = {
+            ...mockProduct,
+            vattr: [
+                {
+                    id: 'color',
+                    lbl: 'Color',
+                    selected: 'JJ169XX',
+                    opts: [{}],
+                },
+            ],
+        };
+        element.product = productWithMissingVariants;
+        const handler = jest.fn();
+        element.addEventListener('addtocart', handler);
+        const variantOptions = element.querySelector('.variant-options');
+        expect(variantOptions).toBeNull();
+    });
+
+    it('should return default images when no color is selecteds', async () => {
+        const productWithImages = {
+            ...mockProduct,
+            imgGroups: [
+                {
+                    imgs: [
+                        { url: '/image1.jpg', alt: 'Default Image 1' },
+                        { url: '/image2.jpg', alt: 'Default Image 2' },
+                    ],
+                },
+            ],
+            baseUrl: 'https://example.com',
+        };
+        element.product = productWithImages;
+        await Promise.resolve();
+
+        // Should return default images with baseUrl prepended
+        const images = element.querySelectorAll('.image-carousel-image');
+        expect(images.length).toBe(2);
+    });
+
+    it('should handle getFilteredImages fallback for large viewType', async () => {
+        element.selectedVariants = { color: 'JJI15XX' };
+        element.product = mockProduct;
+        await Promise.resolve();
+        // Should fallback to default images for large viewType
+        const images = element.querySelectorAll('.image-carousel-image');
+        expect(images.length).toBe(2); // Should show default images
+    });
+
+    it('should handle isVariantOrderable with default orderable flag', async () => {
+        const productWithDfOrd = {
+            ...mockProduct,
+            dfOrd: true, // Default orderable flag
+            vattr: [
+                {
+                    id: 'color',
+                    lbl: 'Color',
+                    selected: 'JJ169XX',
+                    opts: [
+                        { val: 'JJ169XX', name: 'Black' },
+                        { val: 'JJI15XX', name: 'Blue' },
+                    ],
+                },
+            ],
+            vmat: [
+                {
+                    vars: { color: 'JJ169XX' },
+                    // No ord property, should use dfOrd
+                    pr: { cur: 110.99, orig: 110.99 },
+                },
+                {
+                    vars: { color: 'JJI15XX' },
+                    // No ord property, should use dfOrd
+                    pr: { cur: 120.99, orig: 120.99 },
+                },
+            ],
+        };
+        element.product = productWithDfOrd;
+        await Promise.resolve(); // Wait for component to render
+
+        // Should consider variant orderable when dfOrd is true and no ord property
+        // Look for either button elements with variant-button class or c-common-button components
+        const variantButtons = element.querySelectorAll('button.variant-button, c-common-button');
+        expect(variantButtons.length).toBeGreaterThan(0);
+
+        // Check that buttons are not disabled (orderable)
+        const disabledButtons = element.querySelectorAll('button.variant-button[disabled], c-common-button[disabled]');
+        expect(disabledButtons.length).toBe(0);
     });
 });

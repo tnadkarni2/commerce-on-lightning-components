@@ -46,7 +46,7 @@ export const mockProduct = {
             vattr: [
                 {
                     id: 'color',
-                    values: ['JJI15XX'],
+                    vals: ['JJI15XX'],
                 },
             ],
             viewType: 'large',
@@ -63,7 +63,7 @@ export const mockProduct = {
             vattr: [
                 {
                     id: 'color',
-                    values: ['JJI15XX'],
+                    vals: ['JJI15XX'],
                 },
             ],
             viewType: 'swatch',
@@ -82,7 +82,7 @@ export const mockProduct = {
             vattr: [
                 {
                     id: 'color',
-                    values: ['JJ169XX'],
+                    vals: ['JJ169XX'],
                 },
             ],
             viewType: 'large',
@@ -99,7 +99,7 @@ export const mockProduct = {
             vattr: [
                 {
                     id: 'color',
-                    values: ['JJ169XX'],
+                    vals: ['JJ169XX'],
                 },
             ],
             viewType: 'swatch',
