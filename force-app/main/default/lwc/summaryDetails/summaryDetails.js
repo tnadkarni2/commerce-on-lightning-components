@@ -3,7 +3,7 @@
  * All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  * For full license text, see the LICENSE file in the repo
- * root or https://opensource.org/licenses/apache-2-0/
+ * root or https://opensource.org/licenses/apache-2.0/
  */
 import { LightningElement, api } from 'lwc';
 import {
@@ -20,6 +20,16 @@ import {
     freeShippingLabel,
     defaultDeliveryMessage,
     footerMessage,
+    orderSummaryAssistiveText,
+    cartSummaryAssistiveText,
+    toggleExpandAssistiveText,
+    toggleCollapseAssistiveText,
+    toggleExpandCartAssistiveText,
+    toggleCollapseCartAssistiveText,
+    orderItemsAssistiveText,
+    cartItemsAssistiveText,
+    orderTotalsAssistiveText,
+    cartTotalsAssistiveText,
 } from './labels';
 
 export default class SummaryDetails extends LightningElement {
@@ -43,6 +53,16 @@ export default class SummaryDetails extends LightningElement {
         freeShippingLabel,
         defaultDeliveryMessage,
         footerMessage,
+        orderSummaryAssistiveText,
+        cartSummaryAssistiveText,
+        toggleExpandAssistiveText,
+        toggleCollapseAssistiveText,
+        toggleExpandCartAssistiveText,
+        toggleCollapseCartAssistiveText,
+        orderItemsAssistiveText,
+        cartItemsAssistiveText,
+        orderTotalsAssistiveText,
+        cartTotalsAssistiveText,
     };
 
     /**
@@ -253,6 +273,43 @@ export default class SummaryDetails extends LightningElement {
      */
     get footerMessage() {
         return this.orderDetails?.footerMessage ?? this.i18n.footerMessage;
+    }
+
+    /**
+     * Gets the ARIA label for the order summary region
+     * @returns {string} ARIA label for the order summary
+     */
+    get orderSummaryAriaLabel() {
+        return this.isCartSummary ? this.i18n.cartSummaryAssistiveText : this.i18n.orderSummaryAssistiveText;
+    }
+
+    /**
+     * Gets the ARIA label for the toggle button
+     * @returns {string} ARIA label for the expand/collapse button
+     */
+    get toggleButtonAriaLabel() {
+        if (this.isCartSummary) {
+            return this.isExpanded
+                ? this.i18n.toggleCollapseCartAssistiveText
+                : this.i18n.toggleExpandCartAssistiveText;
+        }
+        return this.isExpanded ? this.i18n.toggleCollapseAssistiveText : this.i18n.toggleExpandAssistiveText;
+    }
+
+    /**
+     * Gets the ARIA label for the order items list
+     * @returns {string} ARIA label for the items list
+     */
+    get orderItemsAriaLabel() {
+        return this.isCartSummary ? this.i18n.cartItemsAssistiveText : this.i18n.orderItemsAssistiveText;
+    }
+
+    /**
+     * Gets the ARIA label for the order totals section
+     * @returns {string} ARIA label for the totals section
+     */
+    get orderTotalsAriaLabel() {
+        return this.isCartSummary ? this.i18n.cartTotalsAssistiveText : this.i18n.orderTotalsAssistiveText;
     }
 
     handleToggleExpanded() {

@@ -91,4 +91,74 @@
         <protected>false</protected>
         <shortDescription>Order_footerMessage</shortDescription>
     </labels>
+    <labels>
+        <fullName>Order_orderSummaryAssistiveText</fullName>
+        <value>Order Summary</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_orderSummaryAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_cartSummaryAssistiveText</fullName>
+        <value>Cart Summary</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_cartSummaryAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_toggleExpandAssistiveText</fullName>
+        <value>Expand order details</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_toggleExpandAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_toggleCollapseAssistiveText</fullName>
+        <value>Collapse order details</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_toggleCollapseAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_toggleExpandCartAssistiveText</fullName>
+        <value>Expand cart details</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_toggleExpandCartAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_toggleCollapseCartAssistiveText</fullName>
+        <value>Collapse cart details</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_toggleCollapseCartAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_orderItemsAssistiveText</fullName>
+        <value>Order Items</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_orderItemsAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_cartItemsAssistiveText</fullName>
+        <value>Cart Items</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_cartItemsAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_orderTotalsAssistiveText</fullName>
+        <value>Order Total Breakdown</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_orderTotalsAssistiveText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Order_cartTotalsAssistiveText</fullName>
+        <value>Cart Total Breakdown</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_cartTotalsAssistiveText</shortDescription>
+    </labels>
 </CustomLabels>
