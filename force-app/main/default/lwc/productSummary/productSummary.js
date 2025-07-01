@@ -9,6 +9,8 @@ import { LightningElement, api } from 'lwc';
 import { quantityLabelAssistiveText } from './labels';
 
 export default class ProductSummaryComponent extends LightningElement {
+    static renderMode = 'light';
+
     i18n = { quantityLabelAssistiveText };
     @api item;
 
@@ -30,15 +32,9 @@ export default class ProductSummaryComponent extends LightningElement {
 
     /**
      * Gets the product variants (attributes/characteristics) with their labels
-     * @returns {Array} Array of product variants with labels or empty array
+     * @returns {Array} Array of product variants with labels
      */
     get facets() {
-        // Return an empty array immediately if item or item.variants is not a valid array.
-        // This handles undefined, null, and non-array types for item.variants.
-        if (!Array.isArray(this.item?.variants)) {
-            return [];
-        }
-
         // Create a Map for lookup of variationAttributes by their ID.
         const variationAttributesMap = new Map();
         if (Array.isArray(this.item.variationAttributes)) {
