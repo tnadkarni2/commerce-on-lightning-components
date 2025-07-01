@@ -47,9 +47,11 @@ describe('c-summary-details', () => {
     });
 
     /**
-     * Creates and appends the c-summary-details to the DOM.
-     * @param {object} [config] - Configuration object to assign to the component element.
-     * @returns {Promise<HTMLElement>} A promise that resolves to the component element after it has rendered.
+     * Creates and appends the c-summary-details component to the DOM for testing
+     * @param {object} [config] - Configuration object with component properties (e.g., { orderDetails: mockData, isCartSummary: true })
+     * @param {object} [config.orderDetails] - Order data object containing items, totals, discounts, etc.
+     * @param {boolean} [config.isCartSummary] - Whether the component should render in cart summary mode
+     * @returns {Promise<HTMLElement>} Promise that resolves to the rendered component element
      */
     async function createComponent(config = {}) {
         const element = createElement('c-summary-details', {
@@ -337,8 +339,8 @@ describe('c-summary-details', () => {
             taxes: 98.3,
             status: 'created',
             shippingCost: 15.99,
-            shippingDiscount: 10.0,
-            promotionsDiscount: 25.0,
+            shippingDiscount: -10.0,
+            promotionsDiscount: -25.0,
             total: 2064.21,
             subtotal: 1949.92,
             orderNumber: '00000601',
@@ -644,14 +646,22 @@ describe('c-summary-details', () => {
             clickableEl.click();
             await Promise.resolve();
 
-            // Check that promotions row is NOT displayed for negative value
-            // This is correct behavior because hasPromotions only returns true for positive values
+            // Check that promotions row IS displayed for negative value
+            // hasPromotions returns true when promotionsDiscount < 0
             const promotionsLabels = element.shadowRoot.querySelectorAll('.summary-label');
 
             const promotionsLabelFound = Array.from(promotionsLabels).some(
                 (label) => label.textContent === 'c.Order_promotionsLabel'
             );
-            expect(promotionsLabelFound).toBe(false); // Should be false for negative values
+            expect(promotionsLabelFound).toBe(true); // Should be true for negative values
+
+            // Check that the promotions value is formatted correctly with minus sign
+            const promotionsValue = Array.from(element.shadowRoot.querySelectorAll('.summary-value')).find(
+                (value, index) =>
+                    Array.from(element.shadowRoot.querySelectorAll('.summary-label'))[index]?.textContent ===
+                    'c.Order_promotionsLabel'
+            );
+            expect(promotionsValue.textContent).toBe('-$50.00'); // Negative value with minus sign
         });
 
         it('verifies header classes change with expanded state', async () => {
@@ -865,9 +875,11 @@ describe('c-summary-details', () => {
 
         const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
         expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
-        // Promotions are not shown when zero (hasPromotions only returns true for > 0)
-        expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
-        expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
+        // Promotions ARE shown when negative (hasPromotions returns true for < 0)
+        // Since promotions row is displayed, shipping becomes the next value
+        expect(summaryValues[1].textContent).toBe('-$15.00'); // Promotions (negative value)
+        expect(summaryValues[2].textContent).toBe('$10.00'); // Shipping
+        expect(summaryValues[3].textContent).toBe('$8.00'); // Taxes
 
         const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
         expect(totalEl.textContent).toBe('$118.00'); // Total from mock data (not recalculated by component)
@@ -1012,7 +1024,7 @@ describe('c-summary-details', () => {
 
             const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
-            // Promotions are not shown when zero (hasPromotions only returns true for > 0)
+            // Promotions are not shown when zero (hasPromotions only returns true for < 0)
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
 
@@ -1064,13 +1076,21 @@ describe('c-summary-details', () => {
             const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
-            // Shipping discount row should NOT be present when value is negative
+            // Shipping discount row SHOULD be present when value is negative
+            // hasShippingDiscount returns true when shippingDiscount < 0
             const shippingDiscountLabel = Array.from(element.shadowRoot.querySelectorAll('.summary-label')).find(
                 (label) => label.textContent === 'c.Order_shippingDiscountLabel'
             );
-            expect(shippingDiscountLabel).toBeUndefined();
-            // Taxes should be the next value after shipping
-            expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
+            expect(shippingDiscountLabel).toBeDefined();
+            // Shipping discount value should be formatted with minus sign
+            const shippingDiscountValue = Array.from(element.shadowRoot.querySelectorAll('.summary-value')).find(
+                (value, index) =>
+                    Array.from(element.shadowRoot.querySelectorAll('.summary-label'))[index]?.textContent ===
+                    'c.Order_shippingDiscountLabel'
+            );
+            expect(shippingDiscountValue.textContent).toBe('-$5.00'); // Negative value with minus sign
+            // Taxes should be the next value after shipping discount
+            expect(summaryValues[3].textContent).toBe('$8.00'); // Taxes
 
             const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total from mock data (not recalculated by component)
@@ -1121,6 +1141,309 @@ describe('c-summary-details', () => {
 
             caretIcon = element.shadowRoot.querySelector('lightning-icon');
             expect(caretIcon.iconName).toBe('utility:chevronup');
+        });
+    });
+
+    // Helper functions for discount testing
+    /**
+     * Expands the summary details component to show all summary values
+     * @param {HTMLElement} element - The summary details component element to expand
+     * @returns {Promise<void>} Promise that resolves after the component is expanded
+     */
+    async function expandComponent(element) {
+        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        clickableEl.click();
+        await Promise.resolve();
+    }
+
+    /**
+     * Finds a specific summary label element in the component's DOM
+     * @param {HTMLElement} element - The summary details component element to search in
+     * @param {string} labelText - The exact text content of the label to find (e.g., 'c.Order_promotionsLabel')
+     * @returns {HTMLElement|null} The found label element or null if not found
+     */
+    function findSummaryLabel(element, labelText) {
+        return Array.from(element.shadowRoot.querySelectorAll('.summary-label')).find(
+            (label) => label.textContent === labelText
+        );
+    }
+
+    /**
+     * Finds the corresponding value element for a given summary label
+     * @param {HTMLElement} element - The summary details component element to search in
+     * @param {string} labelText - The exact text content of the label to find (e.g., 'c.Order_promotionsLabel')
+     * @returns {HTMLElement|null} The corresponding value element or null if label not found
+     */
+    function findSummaryValue(element, labelText) {
+        const labels = element.shadowRoot.querySelectorAll('.summary-label');
+        const values = element.shadowRoot.querySelectorAll('.summary-value');
+
+        const labelIndex = Array.from(labels).findIndex((label) => label.textContent === labelText);
+
+        return labelIndex >= 0 ? values[labelIndex] : null;
+    }
+
+    /**
+     * Creates test order data with specified discount values
+     * @param {object} baseData - The base order data object to extend
+     * @param {string} discountType - The type of discount to add ('promotionsDiscount' or 'shippingDiscount')
+     * @param {number|null|undefined} discountValue - The discount value to set (can be positive, negative, zero, null, or undefined)
+     * @param {string} [currencyCode] - The currency code for formatting (e.g., 'USD', 'EUR', 'GBP')
+     * @returns {object} A new order data object with the specified discount and currency
+     */
+    function createOrderDataWithDiscount(baseData, discountType, discountValue, currencyCode = 'USD') {
+        return {
+            ...baseData,
+            currencyCode,
+            [discountType]: discountValue,
+        };
+    }
+
+    /**
+     * Tests the display and formatting of a single discount type
+     * @param {object} orderData - The order data object containing discount information
+     * @param {string} discountType - The type of discount to test ('promotionsDiscount' or 'shippingDiscount')
+     * @param {boolean} expectedDisplay - Whether the discount row should be displayed (true) or hidden (false)
+     * @param {string|null} [expectedValue] - The expected formatted value (e.g., '-$25.00') or null if not displayed
+     * @returns {Promise<void>} Promise that resolves after the test is complete
+     */
+    async function testDiscountDisplay(orderData, discountType, expectedDisplay, expectedValue = null) {
+        const element = await createComponent({ orderDetails: orderData });
+        await expandComponent(element);
+
+        const labelText =
+            discountType === 'promotionsDiscount' ? 'c.Order_promotionsLabel' : 'c.Order_shippingDiscountLabel';
+
+        const label = findSummaryLabel(element, labelText);
+
+        if (expectedDisplay) {
+            expect(label).toBeDefined();
+            if (expectedValue) {
+                const value = findSummaryValue(element, labelText);
+                expect(value.textContent).toBe(expectedValue);
+            }
+        } else {
+            expect(label).toBeUndefined();
+        }
+    }
+
+    describe('Promotions Logic - Comprehensive Tests', () => {
+        it('should handle positive promotions discount value', async () => {
+            // Test: Positive value (25.0) should display as discount with minus sign
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', 25.0);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', true, '-$25.00');
+        });
+
+        it('should handle negative promotions discount value', async () => {
+            // Test: Negative value (-30.0) should display as discount with minus sign
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', -30.0);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', true, '-$30.00');
+        });
+
+        it('should handle zero promotions discount value', async () => {
+            // Test: Zero value (0) should not display the promotions row
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', 0);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', false);
+        });
+
+        it('should handle null promotions discount value', async () => {
+            // Test: Null value should not display the promotions row
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', null);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', false);
+        });
+
+        it('should handle undefined promotions discount value', async () => {
+            // Test: Undefined value should not display the promotions row
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', undefined);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', false);
+        });
+
+        it('should handle very small positive promotions discount value', async () => {
+            // Test: Small decimal value (0.01) should display with proper formatting
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', 0.01);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', true, '-$0.01');
+        });
+
+        it('should handle very large promotions discount value', async () => {
+            // Test: Large value (999999.99) should display with comma formatting
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', 999999.99);
+            await testDiscountDisplay(orderData, 'promotionsDiscount', true, '-$999,999.99');
+        });
+
+        it('should handle promotions discount with different currency', async () => {
+            // Test: Euro currency should format correctly with € symbol
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'promotionsDiscount', 50.0, 'EUR');
+            await testDiscountDisplay(orderData, 'promotionsDiscount', true, '-€50.00');
+        });
+    });
+
+    describe('Shipping Discount Logic - Comprehensive Tests', () => {
+        it('should handle positive shipping discount value', async () => {
+            // Test: Positive value (15.0) should display as discount with minus sign
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', 15.0);
+            await testDiscountDisplay(orderData, 'shippingDiscount', true, '-$15.00');
+        });
+
+        it('should handle negative shipping discount value', async () => {
+            // Test: Negative value (-20.0) should display as discount with minus sign
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', -20.0);
+            await testDiscountDisplay(orderData, 'shippingDiscount', true, '-$20.00');
+        });
+
+        it('should handle zero shipping discount value', async () => {
+            // Test: Zero value (0) should not display the shipping discount row
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', 0);
+            await testDiscountDisplay(orderData, 'shippingDiscount', false);
+        });
+
+        it('should handle null shipping discount value', async () => {
+            // Test: Null value should not display the shipping discount row
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', null);
+            await testDiscountDisplay(orderData, 'shippingDiscount', false);
+        });
+
+        it('should handle undefined shipping discount value', async () => {
+            // Test: Undefined value should not display the shipping discount row
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', undefined);
+            await testDiscountDisplay(orderData, 'shippingDiscount', false);
+        });
+
+        it('should handle very small positive shipping discount value', async () => {
+            // Test: Small decimal value (0.05) should display with proper formatting
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', 0.05);
+            await testDiscountDisplay(orderData, 'shippingDiscount', true, '-$0.05');
+        });
+
+        it('should handle very large shipping discount value', async () => {
+            // Test: Large value (50000.75) should display with comma formatting
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', 50000.75);
+            await testDiscountDisplay(orderData, 'shippingDiscount', true, '-$50,000.75');
+        });
+
+        it('should handle shipping discount with different currency', async () => {
+            // Test: Euro currency should format correctly with € symbol
+            const orderData = createOrderDataWithDiscount(mockOrderData, 'shippingDiscount', 25.0, 'EUR');
+            await testDiscountDisplay(orderData, 'shippingDiscount', true, '-€25.00');
+        });
+    });
+
+    // Helper function for testing combined discounts
+    /**
+     * Tests scenarios where both promotions and shipping discounts are present
+     * @param {object} orderData - The order data object containing both discount types
+     * @param {string|null} [expectedPromotionsValue] - Expected formatted promotions value (e.g., '-$30.00') or null if not displayed
+     * @param {string|null} [expectedShippingValue] - Expected formatted shipping discount value (e.g., '-$10.00') or null if not displayed
+     * @returns {Promise<void>} Promise that resolves after the test is complete
+     */
+    async function testCombinedDiscounts(orderData, expectedPromotionsValue = null, expectedShippingValue = null) {
+        const element = await createComponent({ orderDetails: orderData });
+        await expandComponent(element);
+
+        const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+        const labelTexts = Array.from(summaryLabels).map((label) => label.textContent);
+
+        if (expectedPromotionsValue !== null) {
+            expect(labelTexts).toContain('c.Order_promotionsLabel');
+            const promotionsValue = findSummaryValue(element, 'c.Order_promotionsLabel');
+            expect(promotionsValue.textContent).toBe(expectedPromotionsValue);
+        } else {
+            expect(labelTexts).not.toContain('c.Order_promotionsLabel');
+        }
+
+        if (expectedShippingValue !== null) {
+            expect(labelTexts).toContain('c.Order_shippingDiscountLabel');
+            const shippingValue = findSummaryValue(element, 'c.Order_shippingDiscountLabel');
+            expect(shippingValue.textContent).toBe(expectedShippingValue);
+        } else {
+            expect(labelTexts).not.toContain('c.Order_shippingDiscountLabel');
+        }
+    }
+
+    // Helper function for testing summary row order
+    /**
+     * Validates that summary rows appear in the correct order
+     * @param {object} orderData - The order data object to test with
+     * @param {string[]} expectedOrder - Array of expected label texts in order (e.g., ['c.Order_subtotalLabel', 'c.Order_promotionsLabel', ...])
+     * @returns {Promise<void>} Promise that resolves after the test is complete
+     */
+    async function testSummaryRowOrder(orderData, expectedOrder) {
+        const element = await createComponent({ orderDetails: orderData });
+        await expandComponent(element);
+
+        const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+        expectedOrder.forEach((expectedLabel, index) => {
+            expect(summaryLabels[index].textContent).toBe(expectedLabel);
+        });
+    }
+
+    describe('Combined Promotions and Shipping Discount Logic', () => {
+        it('should handle both positive promotions and shipping discounts', async () => {
+            // Test: Both positive values should display as discounts with minus signs
+            const orderData = {
+                ...mockOrderData,
+                promotionsDiscount: 30.0,
+                shippingDiscount: 10.0,
+            };
+            await testCombinedDiscounts(orderData, '-$30.00', '-$10.00');
+        });
+
+        it('should handle both negative promotions and shipping discounts', async () => {
+            // Test: Both negative values should display as discounts with minus signs
+            const orderData = {
+                ...mockOrderData,
+                promotionsDiscount: -40.0,
+                shippingDiscount: -15.0,
+            };
+            await testCombinedDiscounts(orderData, '-$40.00', '-$15.00');
+        });
+
+        it('should handle mixed positive and negative discounts', async () => {
+            // Test: Mixed positive and negative values should both display as discounts
+            const orderData = {
+                ...mockOrderData,
+                promotionsDiscount: 25.0, // Positive value
+                shippingDiscount: -8.0, // Negative value
+            };
+            await testCombinedDiscounts(orderData, '-$25.00', '-$8.00');
+        });
+
+        it('should handle both discounts as null/undefined', async () => {
+            // Test: Null and undefined values should not display either discount row
+            const orderData = {
+                ...mockOrderData,
+                promotionsDiscount: null,
+                shippingDiscount: undefined,
+            };
+            await testCombinedDiscounts(orderData, null, null);
+        });
+
+        it('should handle both discounts as zero', async () => {
+            // Test: Zero values should not display either discount row
+            const orderData = {
+                ...mockOrderData,
+                promotionsDiscount: 0,
+                shippingDiscount: 0,
+            };
+            await testCombinedDiscounts(orderData, null, null);
+        });
+
+        it('should verify correct order of summary rows with both discounts', async () => {
+            // Test: Summary rows should appear in the correct order: Subtotal → Promotions → Shipping → Shipping Discount → Taxes
+            const orderData = {
+                ...mockOrderData,
+                promotionsDiscount: 20.0,
+                shippingDiscount: 5.0,
+            };
+
+            const expectedOrder = [
+                'c.Order_subtotalLabel',
+                'c.Order_promotionsLabel',
+                'c.Order_shippingLabel',
+                'c.Order_shippingDiscountLabel',
+                'c.Order_taxesLabel',
+            ];
+
+            await testSummaryRowOrder(orderData, expectedOrder);
         });
     });
 });

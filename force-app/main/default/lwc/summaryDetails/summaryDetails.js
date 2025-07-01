@@ -152,20 +152,18 @@ export default class SummaryDetails extends LightningElement {
 
     /**
      * Determines if promotions should be displayed
-     * @returns {boolean} True if promotions amount is greater than 0
+     * @returns {boolean} true if promotions amount is not null or undefined
      */
     get hasPromotions() {
-        const promotions = this.orderDetails?.promotionsDiscount || 0;
-        return promotions > 0;
+        return this.orderDetails?.promotionsDiscount;
     }
 
     /**
      * Determines if shipping discount should be displayed
-     * @returns {boolean} True if shipping discount amount is greater than 0
+     * @returns {boolean} true if shipping discount amount is not null or undefined
      */
     get hasShippingDiscount() {
-        const discount = this.orderDetails?.shippingDiscount || 0;
-        return discount > 0;
+        return this.orderDetails?.shippingDiscount;
     }
 
     /**
