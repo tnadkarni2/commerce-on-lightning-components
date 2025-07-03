@@ -6,12 +6,12 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import { LightningElement, api } from 'lwc';
-import { quantityLabelAssistiveText } from './labels';
+import { quantityLabelText } from './labels';
 
 export default class ProductSummaryComponent extends LightningElement {
     static renderMode = 'light';
 
-    i18n = { quantityLabelAssistiveText };
+    i18n = { quantityLabelText };
     @api item;
 
     /**

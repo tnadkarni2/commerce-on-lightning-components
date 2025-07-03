@@ -10,7 +10,7 @@ import { createElement } from 'lwc';
 import ProductSummary from 'c/productSummary';
 
 // Mock the quantity label
-jest.mock('@salesforce/label/c.Product_quantityLabelAssistiveText', () => ({ default: 'Quantity: ' }), {
+jest.mock('@salesforce/label/c.Product_quantityLabelText', () => ({ default: 'Qty' }), {
     virtual: true,
 });
 
@@ -90,7 +90,7 @@ describe('c-product-summary-component', () => {
         // Check quantity
         const quantityDiv = element.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`Quantity: ${mockItemMinimal.quantity}`);
+        expect(quantityDiv.textContent).toBe(`Qty${mockItemMinimal.quantity}`);
 
         // Check price
         const priceDiv = element.querySelector('.item-price');
@@ -126,7 +126,7 @@ describe('c-product-summary-component', () => {
         // Check quantity
         const quantityDiv = element.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`Quantity: ${mockItemWithDetails.quantity}`);
+        expect(quantityDiv.textContent).toBe(`Qty${mockItemWithDetails.quantity}`);
 
         // Check price
         const priceDiv = element.querySelector('.item-price');
@@ -153,7 +153,7 @@ describe('c-product-summary-component', () => {
 
         const quantityDiv = element.querySelector('.item-quantity');
         expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe('Quantity: ');
+        expect(quantityDiv.textContent).toBe('Qty');
 
         const priceDiv = element.querySelector('.item-price');
         expect(priceDiv).not.toBeNull();
