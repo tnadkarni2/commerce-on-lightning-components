@@ -6,8 +6,6 @@
  * root or https://opensource.org/licenses/apache-2.0/
  */
 import confirmationTitle from '@salesforce/label/c.Order_confirmationTitle';
-import orderNoLabel from '@salesforce/label/c.Order_orderNoLabel';
-import totalItemsLabel from '@salesforce/label/c.Order_totalItemsLabel';
 import subtotalLabel from '@salesforce/label/c.Order_subtotalLabel';
 import promotionsLabel from '@salesforce/label/c.Order_promotionsLabel';
 import shippingLabel from '@salesforce/label/c.Order_shippingLabel';
@@ -31,8 +29,6 @@ import cartTotalsAssistiveText from '@salesforce/label/c.Order_cartTotalsAssisti
 
 export {
     confirmationTitle,
-    orderNoLabel,
-    totalItemsLabel,
     subtotalLabel,
     promotionsLabel,
     shippingLabel,

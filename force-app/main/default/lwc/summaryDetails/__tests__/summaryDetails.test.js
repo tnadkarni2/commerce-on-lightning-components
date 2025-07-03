@@ -67,31 +67,31 @@ describe('c-summary-details', () => {
         const element = await createComponent();
 
         // Header should always be visible
-        const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+        const titleEl = element.querySelector('.confirmation-title');
         expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
-        const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+        const deliveryMsgEl = element.querySelector('.delivery-message');
         expect(deliveryMsgEl.textContent).toBe('c.Order_defaultDeliveryMessage');
 
         // Caret should show down arrow when collapsed
-        const caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        const caretIcon = element.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevrondown');
 
         // Order details should not be visible when collapsed
-        const orderNoEl = element.shadowRoot.querySelector('.order-no-value');
+        const orderNoEl = element.querySelector('.order-no-value');
         expect(orderNoEl).toBeNull();
 
-        const totalItemsEl = element.shadowRoot.querySelector('.total-items-value');
+        const totalItemsEl = element.querySelector('.total-items-value');
         expect(totalItemsEl).toBeNull();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues.length).toBe(0);
 
-        const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+        const productSummaryEls = element.querySelectorAll('c-product-summary');
         expect(productSummaryEls.length).toBe(0);
 
         // Footer message should be visible with default message when no order details are provided
-        const footerEl = element.shadowRoot.querySelector('.footer-message lightning-formatted-rich-text');
+        const footerEl = element.querySelector('.footer-message lightning-formatted-rich-text');
         expect(footerEl).not.toBeNull();
         expect(footerEl.value).toBe('Is there anything else I can help you with?');
     });
@@ -100,36 +100,36 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: mockOrderData });
 
         // Expand the component first
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
-        const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+        const titleEl = element.querySelector('.confirmation-title');
         expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
-        const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+        const deliveryMsgEl = element.querySelector('.delivery-message');
         expect(deliveryMsgEl.textContent).toBe(mockOrderData.bodyMessage);
 
         // Caret should show up arrow when expanded
-        const caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        const caretIcon = element.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevronup');
 
         // Order info section was removed, so these elements should not exist
-        const orderNoEl = element.shadowRoot.querySelector('.order-no-value');
+        const orderNoEl = element.querySelector('.order-no-value');
         expect(orderNoEl).toBeNull();
 
-        const totalItemsEl = element.shadowRoot.querySelector('.total-items-value');
+        const totalItemsEl = element.querySelector('.total-items-value');
         expect(totalItemsEl).toBeNull();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
         expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
         expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
         // Total row uses different classes now, so check it separately
-        const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total strong:last-child');
         expect(totalEl.textContent).toBe('$118.00'); // Total
 
-        const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+        const productSummaryEls = element.querySelectorAll('c-product-summary');
         expect(productSummaryEls.length).toBe(mockOrderData.items.length);
 
         productSummaryEls.forEach((comp, index) => {
@@ -142,57 +142,57 @@ describe('c-summary-details', () => {
         });
 
         // Footer message should be visible when Order Details are expanded
-        const footerEl = element.shadowRoot.querySelector('.footer-message lightning-formatted-rich-text');
+        const footerEl = element.querySelector('.footer-message lightning-formatted-rich-text');
         expect(footerEl).not.toBeNull();
         expect(footerEl.value).toBe('Is there anything else I can help you with?');
     });
 
     it('toggles expanded/collapsed state when clickable row is clicked', async () => {
         const element = await createComponent({ orderDetails: mockOrderData });
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
 
         // Should start collapsed - check caret direction and hidden content
-        let caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        let caretIcon = element.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevrondown');
-        expect(element.shadowRoot.querySelector('.order-items')).toBeNull();
+        expect(element.querySelector('.order-items')).toBeNull();
 
         // Click to expand
         clickableEl.click();
         await Promise.resolve();
 
         // Should be expanded - check caret direction and visible content
-        caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        caretIcon = element.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevronup');
-        expect(element.shadowRoot.querySelector('.order-items')).not.toBeNull();
+        expect(element.querySelector('.order-items')).not.toBeNull();
 
         // Click to collapse again
         clickableEl.click();
         await Promise.resolve();
 
         // Should be collapsed again
-        caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        caretIcon = element.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevrondown');
-        expect(element.shadowRoot.querySelector('.order-items')).toBeNull();
+        expect(element.querySelector('.order-items')).toBeNull();
     });
 
     it('displays "Free" for shipping when shippingCost is 0', async () => {
         const element = await createComponent({ orderDetails: mockOrderDataFreeShipping });
 
         // Expand to see summary values
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
         // Wait an additional cycle for DOM updates
         await Promise.resolve();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues.length).toBeGreaterThan(1); // Ensure elements exist
         expect(summaryValues[1]).toBeDefined(); // Ensure shipping element exists
         expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping
 
         // Total uses different classes now
-        const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total strong:last-child');
         expect(totalEl).toBeDefined(); // Ensure total element exists
         expect(totalEl.textContent).toBe('$108.00'); // Total reflects free shipping
     });
@@ -204,18 +204,18 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: dataWithoutCurrency });
 
         // Expand to see total
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
         // Wait an additional cycle for DOM updates
         await Promise.resolve();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues.length).toBe(3); // We now have 3 summary values (subtotal, shipping, taxes)
 
         // Total uses different classes now
-        const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total strong:last-child');
         expect(totalEl).toBeDefined(); // Ensure total element exists
         expect(totalEl.textContent).toBe('$118.00');
     });
@@ -243,7 +243,7 @@ describe('c-summary-details', () => {
             });
 
             // Check that cart summary message is displayed
-            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+            const deliveryMsgEl = element.querySelector('.delivery-message');
             expect(deliveryMsgEl).not.toBeNull();
         });
 
@@ -253,7 +253,7 @@ describe('c-summary-details', () => {
                 orderDetails: mockCartData,
             });
 
-            const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
+            const richTextEl = element.querySelector('lightning-formatted-rich-text');
             expect(richTextEl).not.toBeNull();
             expect(richTextEl.value).toBe(mockCartData.headerMessage);
         });
@@ -264,7 +264,7 @@ describe('c-summary-details', () => {
                 orderDetails: mockCartData,
             });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            const titleEl = element.querySelector('.confirmation-title');
             expect(titleEl.classList.contains('cart-summary-title')).toBe(true);
         });
 
@@ -278,7 +278,7 @@ describe('c-summary-details', () => {
                 orderDetails: cartDataWithoutHeader,
             });
 
-            const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
+            const richTextEl = element.querySelector('lightning-formatted-rich-text');
             expect(richTextEl).not.toBeNull();
             expect(richTextEl.value).toBe('');
         });
@@ -289,7 +289,7 @@ describe('c-summary-details', () => {
                 orderDetails: mockCartData,
             });
 
-            const cartTotalsElements = element.shadowRoot.querySelectorAll('.cart-totals');
+            const cartTotalsElements = element.querySelectorAll('.cart-totals');
             expect(cartTotalsElements.length).toBe(0);
         });
 
@@ -299,7 +299,7 @@ describe('c-summary-details', () => {
                 orderDetails: mockCartData,
             });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            const titleEl = element.querySelector('.confirmation-title');
             expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
         });
 
@@ -314,7 +314,7 @@ describe('c-summary-details', () => {
                 orderDetails: mockDataWithBrTag,
             });
 
-            const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
+            const richTextEl = element.querySelector('lightning-formatted-rich-text');
             expect(richTextEl.value).toBe('Cart Summary');
         });
 
@@ -329,7 +329,7 @@ describe('c-summary-details', () => {
                 orderDetails: mockDataWithoutHeader,
             });
 
-            const richTextEl = element.shadowRoot.querySelector('lightning-formatted-rich-text');
+            const richTextEl = element.querySelector('lightning-formatted-rich-text');
             expect(richTextEl.value).toBe('');
         });
     });
@@ -376,13 +376,13 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataWithPromotionsAndDiscounts });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that promotions row is displayed
-            const promotionsLabels = element.shadowRoot.querySelectorAll('.summary-label');
-            const promotionsValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const promotionsLabels = element.querySelectorAll('.summary-label');
+            const promotionsValues = element.querySelectorAll('.summary-value');
 
             const promotionsLabelFound = Array.from(promotionsLabels).some(
                 (label) => label.textContent === 'c.Order_promotionsLabel'
@@ -397,12 +397,12 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataNoPromotionsOrDiscounts });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that promotions row is not displayed
-            const promotionsLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const promotionsLabels = element.querySelectorAll('.summary-label');
 
             const promotionsLabelFound = Array.from(promotionsLabels).some(
                 (label) => label.textContent === 'c.Order_promotionsLabel'
@@ -415,13 +415,13 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataWithPromotionsAndDiscounts });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that shipping discount row is displayed
-            const shippingDiscountLabels = element.shadowRoot.querySelectorAll('.summary-label');
-            const shippingDiscountValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const shippingDiscountLabels = element.querySelectorAll('.summary-label');
+            const shippingDiscountValues = element.querySelectorAll('.summary-value');
 
             const shippingDiscountLabelFound = Array.from(shippingDiscountLabels).some(
                 (label) => label.textContent === 'c.Order_shippingDiscountLabel'
@@ -438,12 +438,12 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataNoPromotionsOrDiscounts });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that shipping discount row is not displayed
-            const shippingDiscountLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const shippingDiscountLabels = element.querySelectorAll('.summary-label');
 
             const shippingDiscountLabelFound = Array.from(shippingDiscountLabels).some(
                 (label) => label.textContent === 'c.Order_shippingDiscountLabel'
@@ -456,13 +456,13 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataWithTBDValues });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that taxes shows TBD
-            const taxesLabels = element.shadowRoot.querySelectorAll('.summary-label');
-            const taxesValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const taxesLabels = element.querySelectorAll('.summary-label');
+            const taxesValues = element.querySelectorAll('.summary-value');
 
             const taxesLabelIndex = Array.from(taxesLabels).findIndex(
                 (label) => label.textContent === 'c.Order_taxesLabel'
@@ -476,13 +476,13 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataWithTBDValues });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that shipping shows TBD
-            const shippingLabels = element.shadowRoot.querySelectorAll('.summary-label');
-            const shippingValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const shippingLabels = element.querySelectorAll('.summary-label');
+            const shippingValues = element.querySelectorAll('.summary-value');
 
             const shippingLabelIndex = Array.from(shippingLabels).findIndex(
                 (label) => label.textContent === 'c.Order_shippingLabel'
@@ -496,12 +496,12 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataWithPromotionsAndDiscounts });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check the order of summary rows
-            const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const summaryLabels = element.querySelectorAll('.summary-label');
             const expectedOrder = [
                 'c.Order_subtotalLabel',
                 'c.Order_promotionsLabel',
@@ -515,7 +515,7 @@ describe('c-summary-details', () => {
             });
 
             // Check that total is displayed separately
-            const totalRow = element.shadowRoot.querySelector('.summary-row.total');
+            const totalRow = element.querySelector('.summary-row.total');
             expect(totalRow).not.toBeNull();
 
             const totalLabel = totalRow.querySelector('strong:first-child');
@@ -526,12 +526,12 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockDataNoPromotionsOrDiscounts });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check the order of summary rows (should exclude promotions and shipping discount)
-            const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const summaryLabels = element.querySelectorAll('.summary-label');
             const expectedOrder = ['c.Order_subtotalLabel', 'c.Order_shippingLabel', 'c.Order_taxesLabel'];
 
             expectedOrder.forEach((expectedLabel, index) => {
@@ -549,10 +549,10 @@ describe('c-summary-details', () => {
         it('handles null orderDetails gracefully', async () => {
             const element = await createComponent({ orderDetails: null });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            const titleEl = element.querySelector('.confirmation-title');
             expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
-            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+            const deliveryMsgEl = element.querySelector('.delivery-message');
             expect(deliveryMsgEl.textContent).toBe('c.Order_defaultDeliveryMessage');
         });
 
@@ -565,11 +565,11 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: emptyItemsData });
 
             // Expand to see no items
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
         });
 
@@ -580,11 +580,11 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: noItemsData });
 
             // Expand to see no items
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
         });
 
@@ -597,11 +597,11 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: eurData });
 
             // Expand to see formatted prices
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('€118.00');
         });
 
@@ -620,16 +620,16 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: zeroData });
 
             // Expand to see zero values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
             expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping = 0 shows "Free"
             expect(summaryValues[2].textContent).toBe('$0.00'); // Taxes
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$0.00');
         });
 
@@ -642,13 +642,13 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithNegativePromotions });
 
             // Expand to see summary
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that promotions row IS displayed for negative value
             // hasPromotions returns true when promotionsDiscount < 0
-            const promotionsLabels = element.shadowRoot.querySelectorAll('.summary-label');
+            const promotionsLabels = element.querySelectorAll('.summary-label');
 
             const promotionsLabelFound = Array.from(promotionsLabels).some(
                 (label) => label.textContent === 'c.Order_promotionsLabel'
@@ -656,9 +656,9 @@ describe('c-summary-details', () => {
             expect(promotionsLabelFound).toBe(true); // Should be true for negative values
 
             // Check that the promotions value is formatted correctly with minus sign
-            const promotionsValue = Array.from(element.shadowRoot.querySelectorAll('.summary-value')).find(
+            const promotionsValue = Array.from(element.querySelectorAll('.summary-value')).find(
                 (value, index) =>
-                    Array.from(element.shadowRoot.querySelectorAll('.summary-label'))[index]?.textContent ===
+                    Array.from(element.querySelectorAll('.summary-label'))[index]?.textContent ===
                     'c.Order_promotionsLabel'
             );
             expect(promotionsValue.textContent).toBe('-$50.00'); // Negative value with minus sign
@@ -668,7 +668,7 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockOrderData });
 
             // Expand and check expanded state
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
         });
@@ -679,22 +679,22 @@ describe('c-summary-details', () => {
             });
 
             // Expand to see content
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that no items are rendered
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
 
             // Check that summary values are rendered with default values
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
             expect(summaryValues[1].textContent).toBe('c.Order_tbdLabel'); // Shipping
             expect(summaryValues[2].textContent).toBe('c.Order_tbdLabel'); // Taxes
 
             // Check total
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$0.00');
         });
     });
@@ -706,22 +706,22 @@ describe('c-summary-details', () => {
             });
 
             // Expand to see content
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that no items are rendered
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
 
             // Check that summary values are rendered with default values
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
             expect(summaryValues[1].textContent).toBe('c.Order_tbdLabel'); // Shipping
             expect(summaryValues[2].textContent).toBe('c.Order_tbdLabel'); // Taxes
 
             // Check total
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$0.00');
         });
 
@@ -735,12 +735,12 @@ describe('c-summary-details', () => {
             });
 
             // Expand to see content
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that no items are rendered
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
         });
 
@@ -754,12 +754,12 @@ describe('c-summary-details', () => {
             });
 
             // Expand to see content
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Check that no items are rendered
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
         });
     });
@@ -768,11 +768,11 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: mockOrderData });
 
         // Component should be collapsed by default
-        const caretIcon = element.shadowRoot.querySelector('lightning-icon');
+        const caretIcon = element.querySelector('lightning-icon');
         expect(caretIcon.iconName).toBe('utility:chevrondown');
 
         // Footer message should be visible when Order Details are collapsed
-        const footerEl = element.shadowRoot.querySelector('.footer-message lightning-formatted-rich-text');
+        const footerEl = element.querySelector('.footer-message lightning-formatted-rich-text');
         expect(footerEl).not.toBeNull();
         expect(footerEl.value).toBe('Is there anything else I can help you with?');
     });
@@ -780,10 +780,10 @@ describe('c-summary-details', () => {
     it('handles undefined orderDetails gracefully', async () => {
         const element = await createComponent({ orderDetails: undefined });
 
-        const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+        const titleEl = element.querySelector('.confirmation-title');
         expect(titleEl.textContent).toBe('c.Order_confirmationTitle');
 
-        const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+        const deliveryMsgEl = element.querySelector('.delivery-message');
         expect(deliveryMsgEl.textContent).toBe('c.Order_defaultDeliveryMessage');
     });
 
@@ -794,11 +794,11 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: dataWithUndefinedItems });
 
         // Expand to see no items
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
-        const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+        const productSummaryEls = element.querySelectorAll('c-product-summary');
         expect(productSummaryEls.length).toBe(0);
     });
 
@@ -808,11 +808,11 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: dataWithNullItems });
 
         // Expand to see no items
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
-        const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+        const productSummaryEls = element.querySelectorAll('c-product-summary');
         expect(productSummaryEls.length).toBe(0);
     });
 
@@ -822,16 +822,16 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: dataWithEuro });
 
         // Expand to see formatted values
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues[0].textContent).toBe('€100.00'); // Subtotal in EUR
         expect(summaryValues[1].textContent).toBe('€10.00'); // Shipping in EUR
         expect(summaryValues[2].textContent).toBe('€8.00'); // Taxes in EUR
 
-        const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total strong:last-child');
         expect(totalEl.textContent).toBe('€118.00'); // Total in EUR
     });
 
@@ -847,16 +847,16 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: dataWithZeros });
 
         // Expand to see formatted values
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
         expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping
         expect(summaryValues[2].textContent).toBe('$0.00'); // Taxes
 
-        const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total strong:last-child');
         expect(totalEl.textContent).toBe('$0.00'); // Total
     });
 
@@ -869,11 +869,11 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: dataWithNegativePromotions });
 
         // Expand to see formatted values
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
 
-        const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+        const summaryValues = element.querySelectorAll('.summary-value');
         expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
         // Promotions ARE shown when negative (hasPromotions returns true for < 0)
         // Since promotions row is displayed, shipping becomes the next value
@@ -881,7 +881,7 @@ describe('c-summary-details', () => {
         expect(summaryValues[2].textContent).toBe('$10.00'); // Shipping
         expect(summaryValues[3].textContent).toBe('$8.00'); // Taxes
 
-        const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total strong:last-child');
         expect(totalEl.textContent).toBe('$118.00'); // Total from mock data (not recalculated by component)
     });
 
@@ -894,12 +894,12 @@ describe('c-summary-details', () => {
             });
 
             // Expand to see content
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // When not in cart summary mode, the body message should be displayed normally
-            const deliveryMsgEl = element.shadowRoot.querySelector('.delivery-message');
+            const deliveryMsgEl = element.querySelector('.delivery-message');
             expect(deliveryMsgEl.textContent).toBe(mockOrderData.bodyMessage);
         });
 
@@ -915,7 +915,7 @@ describe('c-summary-details', () => {
             });
 
             // When headerMessage is empty in cart summary mode, title should be empty
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            const titleEl = element.querySelector('.confirmation-title');
             expect(titleEl.textContent).toBe('');
         });
 
@@ -926,7 +926,7 @@ describe('c-summary-details', () => {
             });
 
             // When in cart summary mode, footer should not be shown
-            const footerEl = element.shadowRoot.querySelector('.footer-message');
+            const footerEl = element.querySelector('.footer-message');
             expect(footerEl).toBeNull();
         });
 
@@ -940,7 +940,7 @@ describe('c-summary-details', () => {
             });
 
             // When footerMessage is empty, footer still shows with default message
-            const footerEl = element.shadowRoot.querySelector('.footer-message');
+            const footerEl = element.querySelector('.footer-message');
             expect(footerEl).not.toBeNull();
         });
 
@@ -951,17 +951,17 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithoutCurrency });
 
             // Expand to see formatted values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Should use USD as fallback
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal in USD
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping in USD
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes in USD
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total in USD
         });
 
@@ -970,17 +970,17 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithEuro });
 
             // Expand to see formatted values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
             // Test different currency formatting through DOM
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('€100.00'); // Subtotal in EUR
             expect(summaryValues[1].textContent).toBe('€10.00'); // Shipping in EUR
             expect(summaryValues[2].textContent).toBe('€8.00'); // Taxes in EUR
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('€118.00'); // Total in EUR
         });
 
@@ -996,11 +996,11 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithInvalidItems });
 
             // Expand to see items
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const productSummaryEls = element.shadowRoot.querySelectorAll('c-product-summary');
+            const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(2);
 
             // Check that items are processed correctly even with missing itemSubtotal
@@ -1018,17 +1018,17 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithZeroPromotions });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
             // Promotions are not shown when zero (hasPromotions only returns true for < 0)
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total
         });
 
@@ -1041,22 +1041,22 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithZeroShippingDiscount });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
             // Shipping discount row should NOT be present when value is zero
-            const shippingDiscountLabel = Array.from(element.shadowRoot.querySelectorAll('.summary-label')).find(
+            const shippingDiscountLabel = Array.from(element.querySelectorAll('.summary-label')).find(
                 (label) => label.textContent === 'c.Order_shippingDiscountLabel'
             );
             expect(shippingDiscountLabel).toBeUndefined();
             // Taxes should be the next value after shipping
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total
         });
 
@@ -1069,30 +1069,30 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: dataWithNegativeShippingDiscount });
 
             // Expand to see summary values
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            const summaryValues = element.shadowRoot.querySelectorAll('.summary-value');
+            const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
             // Shipping discount row SHOULD be present when value is negative
             // hasShippingDiscount returns true when shippingDiscount < 0
-            const shippingDiscountLabel = Array.from(element.shadowRoot.querySelectorAll('.summary-label')).find(
+            const shippingDiscountLabel = Array.from(element.querySelectorAll('.summary-label')).find(
                 (label) => label.textContent === 'c.Order_shippingDiscountLabel'
             );
             expect(shippingDiscountLabel).toBeDefined();
             // Shipping discount value should be formatted with minus sign
-            const shippingDiscountValue = Array.from(element.shadowRoot.querySelectorAll('.summary-value')).find(
+            const shippingDiscountValue = Array.from(element.querySelectorAll('.summary-value')).find(
                 (value, index) =>
-                    Array.from(element.shadowRoot.querySelectorAll('.summary-label'))[index]?.textContent ===
+                    Array.from(element.querySelectorAll('.summary-label'))[index]?.textContent ===
                     'c.Order_shippingDiscountLabel'
             );
             expect(shippingDiscountValue.textContent).toBe('-$5.00'); // Negative value with minus sign
             // Taxes should be the next value after shipping discount
             expect(summaryValues[3].textContent).toBe('$8.00'); // Taxes
 
-            const totalEl = element.shadowRoot.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total strong:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total from mock data (not recalculated by component)
         });
 
@@ -1100,7 +1100,7 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockOrderData });
 
             // Expand and check expanded state
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
         });
@@ -1111,7 +1111,7 @@ describe('c-summary-details', () => {
                 isCartSummary: true,
             });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
+            const titleEl = element.querySelector('.confirmation-title');
             expect(titleEl.className).toContain('confirmation-title');
             expect(titleEl.className).toContain('cart-summary-title');
         });
@@ -1122,8 +1122,8 @@ describe('c-summary-details', () => {
                 isCartSummary: false,
             });
 
-            const titleEl = element.shadowRoot.querySelector('.confirmation-title');
-            expect(titleEl.className).toBe('confirmation-title');
+            const titleEl = element.querySelector('.confirmation-title');
+            expect(titleEl.className).toContain('confirmation-title');
             expect(titleEl.className).not.toContain('cart-summary-title');
         });
 
@@ -1131,15 +1131,15 @@ describe('c-summary-details', () => {
             const element = await createComponent({ orderDetails: mockOrderData });
 
             // Check initial collapsed state
-            let caretIcon = element.shadowRoot.querySelector('lightning-icon');
+            let caretIcon = element.querySelector('lightning-icon');
             expect(caretIcon.iconName).toBe('utility:chevrondown');
 
             // Expand and check expanded state
-            const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+            const clickableEl = element.querySelector('.clickable-row');
             clickableEl.click();
             await Promise.resolve();
 
-            caretIcon = element.shadowRoot.querySelector('lightning-icon');
+            caretIcon = element.querySelector('lightning-icon');
             expect(caretIcon.iconName).toBe('utility:chevronup');
         });
     });
@@ -1151,7 +1151,7 @@ describe('c-summary-details', () => {
      * @returns {Promise<void>} Promise that resolves after the component is expanded
      */
     async function expandComponent(element) {
-        const clickableEl = element.shadowRoot.querySelector('.clickable-row');
+        const clickableEl = element.querySelector('.clickable-row');
         clickableEl.click();
         await Promise.resolve();
     }
@@ -1163,9 +1163,7 @@ describe('c-summary-details', () => {
      * @returns {HTMLElement|null} The found label element or null if not found
      */
     function findSummaryLabel(element, labelText) {
-        return Array.from(element.shadowRoot.querySelectorAll('.summary-label')).find(
-            (label) => label.textContent === labelText
-        );
+        return Array.from(element.querySelectorAll('.summary-label')).find((label) => label.textContent === labelText);
     }
 
     /**
@@ -1175,8 +1173,8 @@ describe('c-summary-details', () => {
      * @returns {HTMLElement|null} The corresponding value element or null if label not found
      */
     function findSummaryValue(element, labelText) {
-        const labels = element.shadowRoot.querySelectorAll('.summary-label');
-        const values = element.shadowRoot.querySelectorAll('.summary-value');
+        const labels = element.querySelectorAll('.summary-label');
+        const values = element.querySelectorAll('.summary-value');
 
         const labelIndex = Array.from(labels).findIndex((label) => label.textContent === labelText);
 
@@ -1339,7 +1337,7 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: orderData });
         await expandComponent(element);
 
-        const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+        const summaryLabels = element.querySelectorAll('.summary-label');
         const labelTexts = Array.from(summaryLabels).map((label) => label.textContent);
 
         if (expectedPromotionsValue !== null) {
@@ -1370,7 +1368,7 @@ describe('c-summary-details', () => {
         const element = await createComponent({ orderDetails: orderData });
         await expandComponent(element);
 
-        const summaryLabels = element.shadowRoot.querySelectorAll('.summary-label');
+        const summaryLabels = element.querySelectorAll('.summary-label');
         expectedOrder.forEach((expectedLabel, index) => {
             expect(summaryLabels[index].textContent).toBe(expectedLabel);
         });

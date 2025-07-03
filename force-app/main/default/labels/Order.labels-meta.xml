@@ -8,20 +8,6 @@
         <shortDescription>Order_confirmationTitle</shortDescription>
     </labels>
     <labels>
-        <fullName>Order_orderNoLabel</fullName>
-        <value>Order no</value>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Order_orderNoLabel</shortDescription>
-    </labels>
-    <labels>
-        <fullName>Order_totalItemsLabel</fullName>
-        <value>Total items</value>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>Order_totalItemsLabel</shortDescription>
-    </labels>
-    <labels>
         <fullName>Order_subtotalLabel</fullName>
         <value>Subtotal</value>
         <language>en_US</language>

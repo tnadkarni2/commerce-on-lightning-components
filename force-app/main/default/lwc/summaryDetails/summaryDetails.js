@@ -8,8 +8,6 @@
 import { LightningElement, api } from 'lwc';
 import {
     confirmationTitle,
-    orderNoLabel,
-    totalItemsLabel,
     subtotalLabel,
     promotionsLabel,
     shippingLabel,
@@ -33,6 +31,8 @@ import {
 } from './labels';
 
 export default class SummaryDetails extends LightningElement {
+    static renderMode = 'light';
+
     @api orderDetails = {};
     @api isCartSummary = false;
 
@@ -41,8 +41,6 @@ export default class SummaryDetails extends LightningElement {
 
     i18n = {
         confirmationTitle,
-        orderNoLabel,
-        totalItemsLabel,
         subtotalLabel,
         promotionsLabel,
         shippingLabel,
@@ -64,17 +62,6 @@ export default class SummaryDetails extends LightningElement {
         orderTotalsAssistiveText,
         cartTotalsAssistiveText,
     };
-
-    /**
-     * Gets a formatted currency formatter instance based on the order's currency code
-     * @returns {Intl.NumberFormat} Currency formatter instance
-     */
-    get formattedCurrency() {
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: this.orderDetails?.currencyCode || 'USD',
-        });
-    }
 
     /**
      * Gets the order items with formatted prices
@@ -175,22 +162,6 @@ export default class SummaryDetails extends LightningElement {
     }
 
     /**
-     * Gets the order ID
-     * @returns {string} Order identifier
-     */
-    get id() {
-        return this.orderDetails?.id ?? '';
-    }
-
-    /**
-     * Gets the total number of items in the order
-     * @returns {number} Total count of items
-     */
-    get totalItems() {
-        return this.orderDetails?.items?.length ?? 0;
-    }
-
-    /**
      * Gets the summary message for delivery or default message
      * @returns {string} Summary information or default delivery message
      */
@@ -199,22 +170,11 @@ export default class SummaryDetails extends LightningElement {
     }
 
     /**
-     * Determines if there is only one item in the cart
-     * @returns {boolean} True if there is exactly one item
-     */
-    get isSingleItem() {
-        return this.totalItems === 1;
-    }
-
-    /**
      * Gets the body message for cart summary when in cart summary mode
      * @returns {object | null} Summary of cart sections
      */
     get cartSummaryBodyMessage() {
-        if (this.isCartSummary) {
-            return this.orderDetails?.bodyMessage;
-        }
-        return null;
+        return this.isCartSummary ? this.orderDetails?.bodyMessage : null;
     }
 
     /**
