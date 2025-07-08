@@ -16,7 +16,7 @@
     </labels>
     <labels>
         <fullName>Common_NumberInput_inputAriaLabel</fullName>
-        <value>Enter a value to change your quantity</value>
+        <value>Enter a value to change the quantity</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Common_NumberInput_inputAriaLabel</shortDescription>
@@ -30,14 +30,14 @@
     </labels>
     <labels>
         <fullName>Common_ApplePay_paymentFailed</fullName>
-        <value>Apple Pay failed</value>
+        <value>I couldn't process Apple Pay. Try again.</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Common_ApplePay_paymentFailed</shortDescription>
     </labels>
     <labels>
         <fullName>Common_ApplePay_paymentCanceled</fullName>
-        <value>Apple Pay canceled</value>
+        <value>Apple Pay was canceled</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Common_ApplePay_paymentCanceled</shortDescription>

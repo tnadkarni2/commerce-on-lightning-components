@@ -2,7 +2,7 @@
 <CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
     <labels>
         <fullName>Order_confirmationTitle</fullName>
-        <value>Congratulations! Your order is confirmed.</value>
+        <value>Your order is confirmed.</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_confirmationTitle</shortDescription>
@@ -65,14 +65,14 @@
     </labels>
     <labels>
         <fullName>Order_defaultDeliveryMessage</fullName>
-        <value>Your order is confirmed and will arrive soon.</value>
+        <value>Your order is confirmed.</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_defaultDeliveryMessage</shortDescription>
     </labels>
     <labels>
         <fullName>Order_footerMessage</fullName>
-        <value>Is there anything else I can help you with?</value>
+        <value>What else can I help you with?</value>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Order_footerMessage</shortDescription>
