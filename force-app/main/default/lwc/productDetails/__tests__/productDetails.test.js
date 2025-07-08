@@ -621,7 +621,6 @@ describe('c-product-details getFilteredVariants and price updates', () => {
             vmat: [
                 {
                     vars: { color: 'JJ169XX', size: '006' },
-                    ord: true,
                     pr: { cur: 110.99, orig: 110.99 },
                 },
                 {
@@ -631,7 +630,6 @@ describe('c-product-details getFilteredVariants and price updates', () => {
                 },
                 {
                     vars: { color: 'JJI15XX', size: '006' },
-                    ord: true,
                     pr: { cur: 120.99, orig: 120.99 },
                 },
             ],

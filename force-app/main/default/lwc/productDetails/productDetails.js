@@ -149,11 +149,12 @@ export default class ProductDetails extends LightningElement {
      * Generates the CSS class string for variant buttons based on their state.
      * Includes classes for color variants, selected state, and disabled state.
      * @param {object} variant - The variant object containing id and other properties
+     * @param {boolean} disabled - Whether the variant button is disabled based on orderability
      * @param {object} option - The option object containing value and isOrderable status
      * @returns {string} CSS class string for the variant button
      */
-    getVariantClass(variant, option) {
-        return `variant-button ${variant.id === 'color' ? 'color-button' : ''} ${
+    getVariantClass(variant, disabled = false, option) {
+        return `variant-button ${variant.id === 'color' ? 'color-button' : ''} ${disabled ? 'disabled' : ''} ${
             this.selectedVariants[variant.id] === option.val ? 'selected' : ''
         }`;
     }
@@ -172,7 +173,7 @@ export default class ProductDetails extends LightningElement {
         return this._productData.vmat.some((matrixVariant) => {
             return (
                 matrixVariant?.vars?.[variantId] === optionValue &&
-                (matrixVariant?.ord ? true : this._productData.dfOrd)
+                (matrixVariant?.ord === undefined || matrixVariant?.ord !== false)
             );
         });
     }
@@ -211,7 +212,7 @@ export default class ProductDetails extends LightningElement {
                                   isColor: variant.id === 'color',
                                   ariaPressed: isSelected,
                                   ariaLabel: this.generateAccessibleLabel(variant, option, isSelected),
-                                  class: this.getVariantClass(variant, { ...option }),
+                                  class: this.getVariantClass(variant, !isOrderable, { ...option }),
                                   style: `background-image: url(${imageUrl})`,
                               },
                           ];

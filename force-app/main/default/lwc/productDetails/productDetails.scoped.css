@@ -129,7 +129,7 @@ ul:not(.browser-default) li {
 }
 
 .disabled {
-    cursor: not-allowed;
+    pointer-events: none;
 }
 .color-button {
     width: 30px;

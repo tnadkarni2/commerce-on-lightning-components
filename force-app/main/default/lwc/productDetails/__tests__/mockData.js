@@ -246,4 +246,5 @@ export const mockProduct = {
         maxQuantity: 10.0,
         increment: 0.5,
     },
+    dfOrd: true,
 };
