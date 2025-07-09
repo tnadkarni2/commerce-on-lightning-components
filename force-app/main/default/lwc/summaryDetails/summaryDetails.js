@@ -92,12 +92,11 @@ export default class SummaryDetails extends LightningElement {
     /**
      * Gets the formatted promotions amount
      * @returns {string} Formatted currency string for promotions
+     * TODO: W-18991018 Remove Math.abs and have consistent discounts from actions
      */
     get promotions() {
-        const promotions = this.orderDetails?.promotionsDiscount || 0;
-        return promotions === 0
-            ? this.formatPrice(0, this.orderDetails?.currencyCode)
-            : `-${this.formatPrice(Math.abs(promotions), this.orderDetails?.currencyCode)}`;
+        const promotions = this.orderDetails?.promotionsDiscount;
+        return `-${this.formatPrice(Math.abs(promotions), this.orderDetails?.currencyCode)}`;
     }
 
     /**
@@ -117,12 +116,11 @@ export default class SummaryDetails extends LightningElement {
     /**
      * Gets the formatted shipping discount amount
      * @returns {string} Formatted currency string for shipping discount
+     * TODO: W-18991018 Remove Math.abs and have consistent discounts from actions
      */
     get shippingDiscount() {
-        const discount = this.orderDetails?.shippingDiscount || 0;
-        return discount === 0
-            ? this.formatPrice(0, this.orderDetails?.currencyCode)
-            : `-${this.formatPrice(Math.abs(discount), this.orderDetails?.currencyCode)}`;
+        const discount = this.orderDetails?.shippingDiscount;
+        return `-${this.formatPrice(Math.abs(discount), this.orderDetails?.currencyCode)}`;
     }
 
     /**
@@ -171,7 +169,7 @@ export default class SummaryDetails extends LightningElement {
 
     /**
      * Gets the body message for cart summary when in cart summary mode
-     * @returns {object | null} Summary of cart sections
+     * @returns {string} Summary of cart sections
      */
     get cartSummaryBodyMessage() {
         return this.isCartSummary ? this.orderDetails?.bodyMessage : null;

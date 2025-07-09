@@ -204,6 +204,40 @@ describe('c-express-payment', () => {
             expect(addEventListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
             expect(removeEventListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
         });
+
+        it('should handle timeout callback when windowMessageListener is already null in a race condition', () => {
+            // Use fake timers to control setTimeout
+            jest.useFakeTimers();
+
+            const mockDispatchEvent = jest.fn();
+            element.dispatchEvent = mockDispatchEvent;
+
+            // Set valid URL so the component sets up the timeout
+            element.expressPaymentUrl = 'https://example.com/express';
+            element.entryId = 'test-entry-123';
+
+            // Connect the component to start the timeout
+            document.body.appendChild(element);
+
+            // Simulate race condition: set windowMessageListener to null
+            // (as if disconnectedCallback or payment event occurred)
+            element.windowMessageListener = null;
+
+            // Fast-forward time to trigger the timeout callback
+            jest.advanceTimersByTime(5000);
+
+            // Should dispatch timeout event without error
+            expect(mockDispatchEvent).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    type: 'expressloaded',
+                    detail: { available: false, timeout: true },
+                })
+            );
+
+            // Clean up
+            document.body.removeChild(element);
+            jest.useRealTimers();
+        });
     });
 
     describe('edge cases', () => {

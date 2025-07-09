@@ -101,11 +101,9 @@ export default class ProductSummaryComponent extends LightningElement {
 
     /**
      * Gets the formatted standard price for display
-     * @returns {string | null} Formatted standard price string or null if not applicable
+     * @returns {string} Formatted standard price string
      */
     get formattedStandardPrice() {
-        if (!this.hasStandardPrice) return null;
-
         const currencyCode = this.item?.currencyCode || 'USD';
         return new Intl.NumberFormat('en-US', {
             style: 'currency',

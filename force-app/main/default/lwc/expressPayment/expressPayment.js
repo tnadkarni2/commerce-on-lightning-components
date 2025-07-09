@@ -50,10 +50,6 @@ export default class ExpressPayment extends LightningElement {
             return; // Don't set up listeners or timeout if no valid express URL
         }
 
-        if (this.windowMessageListener) {
-            return;
-        }
-
         this.windowMessageListener = (evt) => this._handleWindowMessage(evt);
         window.addEventListener('message', this.windowMessageListener);
 

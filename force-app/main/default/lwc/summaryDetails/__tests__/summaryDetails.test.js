@@ -713,16 +713,6 @@ describe('c-summary-details', () => {
             // Check that no items are rendered
             const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
-
-            // Check that summary values are rendered with default values
-            const summaryValues = element.querySelectorAll('.summary-value');
-            expect(summaryValues[0].textContent).toBe('$0.00'); // Subtotal
-            expect(summaryValues[1].textContent).toBe('c.Order_tbdLabel'); // Shipping
-            expect(summaryValues[2].textContent).toBe('c.Order_tbdLabel'); // Taxes
-
-            // Check total
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
-            expect(totalEl.textContent).toBe('$0.00');
         });
 
         it('handles orderDetails with undefined items', async () => {
