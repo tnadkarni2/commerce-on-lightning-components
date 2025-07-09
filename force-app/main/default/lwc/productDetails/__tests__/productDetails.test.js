@@ -756,7 +756,6 @@ describe('c-product-details edge cases', () => {
     });
 
     it('should handle getFilteredImages fallback for large viewType', async () => {
-        element.selectedVariants = { color: 'JJI15XX' };
         element.product = mockProduct;
         await Promise.resolve();
         // Should fallback to default images for large viewType
