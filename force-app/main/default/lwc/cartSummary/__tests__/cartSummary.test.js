@@ -9,7 +9,19 @@ import { createElement } from 'lwc';
 import CartSummary from 'c/cartSummary';
 
 // Mock the @salesforce/label module
-jest.mock('@salesforce/label/c.Cart_checkoutButtonLabel', () => 'Checkout', { virtual: true });
+jest.mock('@salesforce/label/c.Cart_checkoutButtonLabel', () => ({ default: 'Checkout' }), { virtual: true });
+jest.mock('@salesforce/label/c.Cart_loadingSpinnerAltText', () => ({ default: 'Loading express payment options...' }), {
+    virtual: true,
+});
+jest.mock('@salesforce/label/c.Cart_checkoutButtonAssistiveText', () => ({ default: 'Proceed to checkout' }), {
+    virtual: true,
+});
+jest.mock('@salesforce/label/c.Cart_checkoutNotAvailableAssistiveText', () => ({ default: 'Checkout not available' }), {
+    virtual: true,
+});
+jest.mock('@salesforce/label/c.Cart_cartSummaryRegionLabel', () => ({ default: 'Cart Summary Section' }), {
+    virtual: true,
+});
 
 jest.mock(
     'experience/styling',
@@ -63,7 +75,7 @@ describe('c-cart-summary', () => {
         it('should render c-summary-details with correct props', () => {
             const summaryDetails = element.querySelector('c-summary-details');
             expect(summaryDetails).not.toBeNull();
-            expect(summaryDetails.orderDetails).toEqual(mockCartSummary);
+            expect(summaryDetails.details).toEqual(mockCartSummary);
         });
 
         it('should render c-express-payment with correct entry-id and express-payment-url', () => {
@@ -106,7 +118,7 @@ describe('c-cart-summary', () => {
         it('should show spinner when express payment is not loaded', () => {
             const spinner = element.querySelector('lightning-spinner');
             expect(spinner).not.toBeNull();
-            expect(spinner.alternativeText).toBe('Loading...');
+            expect(spinner.alternativeText).toBe('Loading express payment options...');
             expect(spinner.size).toBe('x-small');
         });
 
@@ -221,7 +233,6 @@ describe('c-cart-summary', () => {
 
             // Check button properties through the component's public API
             expect(button.getAttribute('data-button-class')).toBe('button-checkout');
-            expect(button.classList.contains('button-checkout')).toBe(true);
 
             // Check button properties
             expect(button.variant).toBe('primary');
@@ -481,7 +492,7 @@ describe('c-cart-summary', () => {
             // Should not throw an error
             const summaryDetails = newElement.querySelector('c-summary-details');
             expect(summaryDetails).not.toBeNull();
-            expect(summaryDetails.orderDetails).toEqual({});
+            expect(summaryDetails.details).toEqual({});
 
             // Button should handle missing checkoutButtonUrl
             expect(newElement.cartSummary.checkoutButtonUrl).toBeUndefined();

@@ -1,31 +1,116 @@
-/* Base Styles */
+/*
+ * summaryDetails.css
+ *
+ * This CSS file styles the SummaryDetails LWC. It employs a layered
+ * approach to styling, prioritizing consumer customization via public `--ref-c-`
+ * styling hooks, then leveraging Salesforce DXP theme tokens,
+ * and finally falling back to default values if neither are defined.
+ *
+ * The precedence for styling is:
+ * 1. Direct override of a `--ref-c-` hook by a consumer.
+ * 2. The value of the DXP token, if defined in the Experience Site's theme.
+ * 3. The hardcoded fallback value provided within the `var()` function.
+ */
+
 :host {
     display: block;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: var(--dxp-g-neutral-2, #333); /* Default text color */
-    font-size: 14px; /* Base font size */
+
+    /* Container styling */
+    --ref-c-summary-details-background: #f2f2f3;
+    --ref-c-summary-details-text-color: var(--dxp-g-neutral-2, #333);
+    --ref-c-summary-details-border-radius: var(--dxp-g-spacing-small, 0.75rem);
+    --ref-c-summary-details-padding: var(--dxp-g-spacing-xsmall, 0.5rem);
+    --ref-c-summary-details-font-size: var(--dxp-g-font-size-1, 14px);
+
+    /* Header & clickable row */
+    --ref-c-summary-details-header-padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
+    --ref-c-summary-details-clickable-padding: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    --ref-c-summary-details-clickable-border-radius: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    --ref-c-summary-details-focus-outline-color: var(--dxp-g-focus, #005fcc);
+    --ref-c-summary-details-clickable-row-hover-background: var(--dxp-g-neutral-1, #e0e0e0);
+
+    /* Title & message */
+    --ref-c-summary-details-title-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-title-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-summary-details-title-margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
+    --ref-c-summary-details-title-font-weight: var(--dxp-g-font-weight-bold, 600);
+    --ref-c-summary-details-title-line-height: var(--dxp-g-line-height-heading, 1.5);
+    --ref-c-summary-details-title-padding-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
+    --ref-c-summary-details-cart-title-font-weight: var(--dxp-g-font-weight-regular, 400);
+
+    --ref-c-summary-details-message-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-message-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-summary-details-message-line-height: var(--dxp-g-line-height-text, 1.25);
+
+    /* Totals section */
+    --ref-c-summary-details-totals-padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
+    --ref-c-summary-details-row-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-row-padding-bottom: var(--dxp-g-spacing-xxxsmall, 0.25rem);
+    --ref-c-summary-details-label-color: var(--dxp-g-neutral-4, #1c1c1c);
+    --ref-c-summary-details-label-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-value-color: var(--dxp-g-text-color-primary, #181818);
+    --ref-c-summary-details-value-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-total-font-size: var(--dxp-g-font-size-2, 16px);
+    --ref-c-summary-details-total-color: var(--dxp-g-text-color-primary, #181818);
+    --ref-c-summary-details-total-padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
+    --ref-c-summary-details-total-font-weight: var(--dxp-g-font-weight-bold, 600);
+    --ref-c-summary-details-total-line-height: var(--dxp-g-line-height-text, 1.25);
+
+    /* Footer */
+    --ref-c-summary-details-footer-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-footer-color: var(--dxp-g-neutral-4, #444);
+    --ref-c-summary-details-footer-line-height: var(--dxp-g-line-height-text, 1.25);
+    --ref-c-summary-details-footer-border-color: var(--dxp-g-neutral-1, #e0e0e0);
+
+    /* Caret */
+    --ref-c-summary-details-caret-min-width: 24px;
 }
 
-.order-summary {
-    background-color: #f2f2f3;
-    border-radius: var(--dxp-g-spacing-small, 0.75rem); /* Slightly more rounded corners */
-    padding: var(--dxp-g-spacing-xsmall, 0.5rem) var(--dxp-g-spacing-xsmall, 0.5rem) 0rem;
+.summary {
+    background-color: var(--ref-c-summary-details-background);
+    color: var(--ref-c-summary-details-text-color);
+    border-radius: var(--ref-c-summary-details-border-radius);
+    padding: var(--ref-c-summary-details-padding);
+    font-size: var(--ref-c-summary-details-font-size);
     width: 100%;
     box-sizing: border-box;
 }
 
-/* Header */
 .confirmation-header {
-    padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
+    padding-bottom: var(--ref-c-summary-details-header-padding-bottom);
 }
 
+/* Styles for the button element */
 .clickable-row {
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    margin: 0;
+    padding: var(--ref-c-summary-details-clickable-padding);
+    appearance: none;
+    width: 100%;
+
+    /* Existing styles from the div, now applied to button */
     cursor: pointer;
-    padding: var(--dxp-g-spacing-xxsmall, 0.25rem) var(--dxp-g-spacing-xxxsmall, 0.125rem);
-    margin: calc(-1 * var(--dxp-g-spacing-xxsmall, 0.25rem)) calc(-1 * var(--dxp-g-spacing-xxxsmall, 0.125rem));
-    border-radius: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    border-radius: var(--ref-c-summary-details-clickable-border-radius);
     transition: background-color 0.2s ease;
     align-items: center;
+    outline: none;
+
+    /* SLDS grid classes */
+    display: flex;
+    justify-content: space-between;
+}
+
+.clickable-row:focus {
+    outline: 2px solid var(--ref-c-summary-details-focus-outline-color);
+    outline-offset: 2px;
+}
+
+.clickable-row:hover {
+    background-color: var(--ref-c-summary-details-clickable-row-hover-background);
 }
 
 .header-content {
@@ -36,85 +121,89 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-width: 24px;
+    min-width: var(--ref-c-summary-details-caret-min-width);
 }
 
 .caret-icon {
-    color: var(--dxp-g-neutral-2, #333);
+    color: var(--ref-c-summary-details-text-color);
     transition: transform 0.2s ease;
+}
+
+.confirmation-title {
+    font-size: var(--ref-c-summary-details-title-font-size);
+    color: var(--ref-c-summary-details-title-color);
+    margin-bottom: var(--ref-c-summary-details-title-margin-bottom);
+    font-weight: var(--ref-c-summary-details-title-font-weight);
+    line-height: var(--ref-c-summary-details-title-line-height);
+    padding-bottom: var(--ref-c-summary-details-title-padding-bottom);
+    border-bottom: 1px solid var(--ref-c-summary-details-footer-border-color);
+}
+
+.confirmation-title.cart-summary-title {
+    font-weight: var(--ref-c-summary-details-cart-title-font-weight);
+}
+
+.delivery-message {
+    font-size: var(--ref-c-summary-details-message-font-size);
+    color: var(--ref-c-summary-details-message-color);
+    margin: 0;
+    font-weight: var(--dxp-g-font-weight-regular, 400);
+    line-height: var(--ref-c-summary-details-message-line-height);
 }
 
 /* Expandable Content Animation */
 .expandable-content {
     overflow: hidden;
     transition: max-height 0.3s ease-in-out;
+    max-height: 0;
 }
 
-.confirmation-title {
-    font-size: 14px;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
-    font-weight: 600;
-    line-height: 24px;
-    padding-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
-    border-bottom: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
+.expandable-content.expanded {
+    max-height: 1000px;
 }
 
-.confirmation-title.cart-summary-title {
-    font-weight: 400;
+.items {
+    padding-bottom: var(--ref-c-summary-details-totals-padding-bottom);
 }
 
-.delivery-message {
-    font-size: 14px;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    margin: 0;
-    font-weight: 400;
-    line-height: 20px;
-}
-
-/* Order Summary */
-.order-totals {
-    padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
+.totals {
+    padding-bottom: var(--ref-c-summary-details-totals-padding-bottom);
 }
 
 .summary-row {
-    font-size: 1em;
+    font-size: var(--ref-c-summary-details-row-font-size);
 }
 
 .summary-row:nth-child(1),
 .summary-row:nth-child(2) {
-    padding-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    padding-bottom: var(--ref-c-summary-details-row-padding-bottom);
 }
 
 .summary-label {
-    color: var(--dxp-g-neutral-4, #1c1c1c);
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 20px;
+    color: var(--ref-c-summary-details-label-color);
+    font-size: var(--ref-c-summary-details-label-font-size);
+    font-weight: var(--dxp-g-font-weight-regular, 400);
+    line-height: var(--dxp-g-line-height-text, 1.25);
 }
 
 .summary-value {
-    font-weight: 400;
-    color: var(--dxp-g-offline-3, #181818);
+    font-weight: var(--dxp-g-font-weight-regular, 400);
+    color: var(--ref-c-summary-details-value-color);
     white-space: nowrap;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--ref-c-summary-details-value-font-size);
+    line-height: var(--dxp-g-line-height-text, 1.25);
 }
 
 .summary-row.total {
-    font-size: 16px;
-    color: var(--dxp-g-offline-3, #181818);
-    font-weight: 600;
-    line-height: 20px;
-    padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
+    font-size: var(--ref-c-summary-details-total-font-size);
+    color: var(--ref-c-summary-details-total-color);
+    font-weight: var(--ref-c-summary-details-total-font-weight);
+    line-height: var(--ref-c-summary-details-total-line-height);
+    padding-top: var(--ref-c-summary-details-total-padding-top);
 }
 
-/* Footer Message */
 .footer-message {
-    margin-top: var(--dxp-g-spacing-small, 0.75rem);
-    padding-top: var(--dxp-g-spacing-small, 0.75rem);
-    border-top: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
-    font-size: 14px;
-    color: var(--dxp-g-neutral-4, #444);
-    line-height: 20px;
+    font-size: var(--ref-c-summary-details-footer-font-size);
+    color: var(--ref-c-summary-details-footer-color);
+    line-height: var(--ref-c-summary-details-footer-line-height);
 }

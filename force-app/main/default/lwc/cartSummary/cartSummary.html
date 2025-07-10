@@ -1,21 +1,21 @@
 <template lwc:render-mode="light">
-    <div class="cart-summary slds-grid slds-grid_vertical">
+    <div
+        class="cart-summary slds-grid slds-grid_vertical"
+        role="region"
+        aria-label={i18n.cartSummaryRegionLabel}>
         <c-summary-details
-            order-details={cartSummary}
+            details={cartSummary}
             is-cart-summary></c-summary-details>
 
-        <!-- Container for express payment and buttons with spinner overlay -->
         <div class={loadingContainerClass}>
-            <!-- Loading spinner -->
             <template if:false={isExpressLoaded}>
-                <div class="spinner-overlay slds-is-absolute">
+                <div class="spinner-overlay">
                     <lightning-spinner
-                        alternative-text="Loading..."
+                        alternative-text={i18n.loadingSpinnerAltText}
                         size="x-small"></lightning-spinner>
                 </div>
             </template>
 
-            <!-- Express payment component - always rendered so it can fire events but hidden when not available -->
             <div
                 class={expressContainerClass}
                 style={expressContainerStyle}>
@@ -25,24 +25,21 @@
                     onexpressloaded={handleExpressLoaded}></c-express-payment>
             </div>
 
-            <!-- Buttons - only shown after express payment loads -->
             <template if:true={shouldShowButton}>
-                <div class="slds-p-left_medium slds-p-right_medium">
-                    <c-common-button
-                        class={button.class}
-                        variant={button.variant}
-                        width="stretch"
-                        label={button.buttonLabel}
-                        disabled={button.disabled}
-                        assistive-text={button.assistiveText}
-                        data-button-class={button.class}
-                        onclick={handleButtonClick}></c-common-button>
-                </div>
+                <c-common-button
+                    class="slds-p-horizontal_medium"
+                    variant={button.variant}
+                    width="stretch"
+                    label={button.buttonLabel}
+                    disabled={button.disabled}
+                    assistive-text={button.assistiveText}
+                    data-button-class={button.class}
+                    onclick={handleButtonClick}></c-common-button>
             </template>
         </div>
 
         <div
-            class="slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_xx-small"
+            class="cart-summary-footer-container slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_xx-small"
             data-id="footer">
             <lightning-formatted-rich-text
                 class="cart-summary-footer"

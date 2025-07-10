@@ -1,8 +1,85 @@
+/*
+ * productSummaryComponent.css
+ *
+ * This CSS file styles the ProductSummary LWC. It employs a layered
+ * approach to styling, prioritizing consumer customization via public `--ref-c-`
+ * styling hooks, then leveraging Salesforce DXP theme tokens,
+ * and finally falling back to default values if neither are defined.
+ *
+ * The precedence for styling is:
+ * 1. Direct override of a `--ref-c-` hook by a consumer.
+ * 2. The value of the DXP token, if defined in the Experience Site's theme.
+ * 3. The hardcoded fallback value provided within the `var()` function.
+ */
+
+:host {
+    display: block;
+    box-sizing: border-box;
+
+    /* Container styling */
+    --ref-c-product-summary-background: #ffffff;
+    --ref-c-product-summary-padding: 0;
+    --ref-c-product-summary-margin-bottom: var(--dxp-g-spacing-small, 0.75rem);
+
+    /* Image styling */
+    --ref-c-product-summary-image-max-size: 100px;
+    --ref-c-product-summary-image-border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
+
+    /* Item Details spacing */
+    --ref-c-product-summary-details-padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
+    --ref-c-product-summary-details-padding-left: var(--dxp-g-spacing-small, 0.75rem);
+    --ref-c-product-summary-details-padding-right: var(--dxp-g-spacing-small, 0.75rem);
+    --ref-c-product-summary-details-padding-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
+
+    /* Item Name */
+    --ref-c-product-summary-name-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-name-margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    --ref-c-product-summary-name-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-product-summary-name-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-name-line-height: var(--dxp-g-line-height-text, 1.25);
+
+    /* Item Variants & Quantity */
+    --ref-c-product-summary-meta-color: var(--dxp-g-neutral-4, #444);
+    --ref-c-product-summary-variants-margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    --ref-c-product-summary-facet-font-size: var(--dxp-g-font-size-s, 12px);
+    --ref-c-product-summary-facet-line-height: var(
+        --dxp-g-line-height-text-compact,
+        1.2
+    ); /* For more compact line height */
+    --ref-c-product-summary-facet-value-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-facet-value-margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    --ref-c-product-summary-facet-value-font-weight: var(--dxp-g-font-weight-medium, 500);
+
+    --ref-c-product-summary-quantity-font-size: var(--dxp-g-font-size-s, 12px);
+    --ref-c-product-summary-quantity-line-height: var(--dxp-g-line-height-text-compact, 1.2);
+    --ref-c-product-summary-quantity-value-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-quantity-value-margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    --ref-c-product-summary-quantity-value-font-weight: var(--dxp-g-font-weight-medium, 500);
+
+    /* Item Price */
+    --ref-c-product-summary-price-padding-top: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    --ref-c-product-summary-price-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-price-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-product-summary-price-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-price-line-height: var(--dxp-g-line-height-text, 1.25);
+
+    --ref-c-product-summary-price-container-gap: var(--dxp-g-spacing-xsmall, 0.5rem);
+
+    --ref-c-product-summary-original-price-font-size: var(--dxp-g-font-size-s, 12px);
+    --ref-c-product-summary-original-price-color: var(--dxp-g-neutral-5, #666);
+    --ref-c-product-summary-original-price-font-weight: var(--dxp-g-font-weight-regular, 400);
+    --ref-c-product-summary-original-price-line-height: var(--dxp-g-line-height-text-compact, 1.2);
+
+    --ref-c-product-summary-current-price-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-product-summary-current-price-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-current-price-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-current-price-line-height: var(--dxp-g-line-height-text, 1.25);
+}
+
 .product-summary {
-    background-color: var(--dxp-g-offline-contrast, #fff);
-    border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    padding: 0 var(--dxp-g-spacing-small, 0.75rem) 0 0;
-    margin-bottom: var(--dxp-g-spacing-small, 0.75rem);
+    background-color: var(--ref-c-product-summary-background);
+    padding: var(--ref-c-product-summary-padding);
+    margin-bottom: var(--ref-c-product-summary-margin-bottom);
 }
 
 .product-summary:last-child {
@@ -17,30 +94,35 @@
 }
 
 .item-image img {
-    max-width: 100px;
-    max-height: 100px;
+    max-width: var(--ref-c-product-summary-image-max-size);
+    max-height: var(--ref-c-product-summary-image-max-size);
     width: auto;
     height: auto;
     object-fit: contain; /* preserve entire image */
-    border-top-left-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    border-bottom-left-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    border-top-left-radius: var(--ref-c-product-summary-image-border-radius);
+    border-bottom-left-radius: var(--ref-c-product-summary-image-border-radius);
 }
 
 .item-details {
     min-width: 0;
     overflow: hidden;
+    padding-top: var(--ref-c-product-summary-details-padding-top);
+    padding-left: var(--ref-c-product-summary-details-padding-left);
+    padding-bottom: var(--ref-c-product-summary-details-padding-bottom);
+    padding-right: var(--ref-c-product-summary-details-padding-right);
 }
 
 .item-name {
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem); /* Space below name */
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px; /* 142.857% */
+    color: var(--ref-c-product-summary-name-color);
+    margin-bottom: var(--ref-c-product-summary-name-margin-bottom);
+    font-size: var(--ref-c-product-summary-name-font-size);
+    font-weight: var(--ref-c-product-summary-name-font-weight);
+    line-height: var(--ref-c-product-summary-name-line-height);
+    margin-top: 0;
 }
 
 .item-meta-row {
-    margin-top: auto; /* Push this row to the bottom of .item-details */
+    margin-top: auto;
 }
 
 .item-meta-left {
@@ -51,11 +133,14 @@
 }
 
 .item-variants {
-    color: var(--dxp-g-neutral-4, #444);
+    color: var(--ref-c-product-summary-meta-color);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
+    margin-bottom: var(--ref-c-product-summary-variants-margin-bottom);
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
 }
 
 .facet-item {
@@ -63,62 +148,58 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 17px;
-    margin: 0;
-    padding: 0;
+    font-size: var(--ref-c-product-summary-facet-font-size);
+    font-weight: var(--dxp-g-font-weight-regular, 400);
+    line-height: var(--ref-c-product-summary-facet-line-height);
 }
 
 .facet-value {
-    font-weight: 500;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    font-weight: var(--ref-c-product-summary-facet-value-font-weight);
+    color: var(--ref-c-product-summary-facet-value-color);
+    margin-left: var(--ref-c-product-summary-facet-value-margin-left);
 }
 
 .item-quantity {
-    color: var(--dxp-g-neutral-4, #444);
+    color: var(--ref-c-product-summary-meta-color);
     white-space: nowrap;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 17px;
-    margin: 0;
-    padding: 0;
+    font-size: var(--ref-c-product-summary-quantity-font-size);
+    font-weight: var(--dxp-g-font-weight-regular, 400);
+    line-height: var(--ref-c-product-summary-quantity-line-height);
 }
 
 .item-quantity-value {
-    font-weight: 500;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    font-weight: var(--ref-c-product-summary-quantity-value-font-weight);
+    color: var(--ref-c-product-summary-quantity-value-color);
+    margin-left: var(--ref-c-product-summary-quantity-value-margin-left);
 }
 
 .item-price {
     white-space: nowrap;
-    padding-top: var(--dxp-g-spacing-xxxsmall, 0.125rem); /* Align baseline with quantity */
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px; /* 142.857% */
+    padding-top: var(--ref-c-product-summary-price-padding-top);
+    color: var(--ref-c-product-summary-price-color);
+    font-size: var(--ref-c-product-summary-price-font-size);
+    font-weight: var(--ref-c-product-summary-price-font-weight);
+    line-height: var(--ref-c-product-summary-price-line-height);
 }
 
 .price-container {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: var(--dxp-g-spacing-xsmall, 0.5rem);
+    gap: var(--ref-c-product-summary-price-container-gap);
 }
 
 .original-price {
-    font-size: 12px;
-    color: var(--dxp-g-neutral-4, #666);
+    font-size: var(--ref-c-product-summary-original-price-font-size);
+    color: var(--ref-c-product-summary-original-price-color);
     text-decoration: line-through;
-    font-weight: 400;
-    line-height: 16px;
+    font-weight: var(--ref-c-product-summary-original-price-font-weight);
+    line-height: var(--ref-c-product-summary-original-price-line-height);
 }
 
 .current-price {
-    font-size: 14px;
-    color: var(--dxp-g-offline-3, #1c1c1c);
-    font-weight: 500;
-    line-height: 20px;
+    font-size: var(--ref-c-product-summary-current-price-font-size);
+    color: var(--ref-c-product-summary-current-price-color);
+    font-weight: var(--ref-c-product-summary-current-price-font-weight);
+    line-height: var(--ref-c-product-summary-current-height);
 }

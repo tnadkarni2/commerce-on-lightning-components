@@ -3,16 +3,21 @@
  * All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  * For full license text, see the LICENSE file in the repo
- * root or https://opensource.org/licenses/apache-2-0/
+ * root or https://opensource.org/licenses/apache-2.0/
  */
 import { LightningElement, api } from 'lwc';
-import { quantityLabelText } from './labels';
+import * as labels from './labels';
 
 export default class ProductSummaryComponent extends LightningElement {
     static renderMode = 'light';
 
-    i18n = { quantityLabelText };
     @api item;
+
+    /**
+     * Internationalized labels used throughout the component.
+     * Automatically reflects all exports from `labels.js`.
+     */
+    i18n = labels;
 
     /**
      * Gets the product image URL
@@ -35,7 +40,6 @@ export default class ProductSummaryComponent extends LightningElement {
      * @returns {Array} Array of product variants with labels
      */
     get facets() {
-        // Create a Map for lookup of variationAttributes by their ID.
         const variationAttributesMap = new Map();
         if (Array.isArray(this.item.variationAttributes)) {
             this.item.variationAttributes.forEach((attr) => {
@@ -43,11 +47,9 @@ export default class ProductSummaryComponent extends LightningElement {
             });
         }
 
-        return this.item.variants.map((variant) => {
-            // Attempt to get the label from the pre-built map.
-            // Fallback to variant.type if no matching attribute label is found.
+        return (this.item.variants || []).map((variant) => {
+            // Added defensive check
             const label = variationAttributesMap.get(variant.type) || variant.type;
-
             return {
                 ...variant,
                 label: label,
@@ -109,5 +111,16 @@ export default class ProductSummaryComponent extends LightningElement {
             style: 'currency',
             currency: currencyCode,
         }).format(this.standardPrice);
+    }
+
+    /**
+     * Provides an ARIA label for the price display, especially for discounted items.
+     * @returns {string} An ARIA label describing the price(s).
+     */
+    get priceAriaLabel() {
+        if (this.hasStandardPrice) {
+            return `${this.i18n.originalPriceLabel}: ${this.formattedStandardPrice}, ${this.i18n.currentPriceLabel}: ${this.formattedPrice}`;
+        }
+        return this.formattedPrice; // For non-discounted items, just the price
     }
 }

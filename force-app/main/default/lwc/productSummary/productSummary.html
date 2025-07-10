@@ -7,32 +7,34 @@
         </div>
         <div
             class="item-details slds-col slds-grid slds-grid_vertical slds-p-top_x-small slds-p-left_small slds-p-bottom_x-small">
-            <div class="item-name slds-col">{name}</div>
+            <h3 class="item-name slds-col">{name}</h3>
             <div class="item-meta-row slds-col slds-grid slds-grid_align-spread slds-grid_vertical-align-end">
                 <div class="item-meta-left slds-col">
                     <template if:true={hasFacets}>
-                        <div class="item-variants">
+                        <ul class="item-variants">
                             <template
                                 for:each={facets}
                                 for:item="facet">
-                                <div
+                                <li
                                     key={facet.type}
-                                    class="facet-item">
-                                    {facet.label}
+                                    class="facet-item slds-p-vertical_xxx-small">
+                                    {facet.label}:
                                     <span class="facet-value">{facet.value}</span>
-                                </div>
+                                </li>
                             </template>
-                        </div>
+                        </ul>
                     </template>
                     <div class="item-quantity">
-                        {i18n.quantityLabelText}
+                        {i18n.quantityLabelText}:
                         <span class="item-quantity-value">{quantity}</span>
                     </div>
                 </div>
                 <div class="item-price slds-col slds-no-flex slds-text-align_right">
                     <template if:true={hasStandardPrice}>
-                        <div class="price-container">
-                            <span class="original-price">{formattedStandardPrice}</span>
+                        <div
+                            class="price-container"
+                            aria-label={priceAriaLabel}>
+                            <del class="original-price">{formattedStandardPrice}</del>
                             <span class="current-price">{formattedPrice}</span>
                         </div>
                     </template>

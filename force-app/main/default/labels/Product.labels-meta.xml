@@ -29,6 +29,20 @@
         <shortDescription>Product_quantityLabelText</shortDescription>
     </labels>
     <labels>
+        <fullName>Product_originalPriceLabelText</fullName>
+        <value>Original price</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Product_originalPriceLabelText</shortDescription>
+    </labels>
+    <labels>
+        <fullName>Product_currentPriceLabelText</fullName>
+        <value>Current price</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Product_currentPriceLabelText</shortDescription>
+    </labels>
+    <labels>
         <fullName>Product_currentPriceAssistiveText</fullName>
         <value>Current price</value>
         <language>en_US</language>

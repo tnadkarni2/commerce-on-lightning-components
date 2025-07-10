@@ -1,27 +1,27 @@
 <template lwc:render-mode="light">
     <div
-        class="order-summary"
+        class="summary"
         role="region"
-        aria-label={orderSummaryAriaLabel}>
-        <!-- Header -->
-        <div
-            class={headerClasses}
-            role="banner">
+        aria-label={summaryAriaLabel}>
+        <div class={headerClasses}>
             <div class="header-content slds-col">
                 <template if:true={isCartSummary}>
                     <div class={confirmationTitleClasses}>
-                        <lightning-formatted-rich-text value={confirmationTitle}></lightning-formatted-rich-text>
+                        <h2>
+                            <lightning-formatted-rich-text value={confirmationTitle}></lightning-formatted-rich-text>
+                        </h2>
                     </div>
                 </template>
                 <template if:false={isCartSummary}>
-                    <p class={confirmationTitleClasses}>{confirmationTitle}</p>
+                    <h2 class={confirmationTitleClasses}>{confirmationTitle}</h2>
                 </template>
-                <div
+
+                <button
                     class="clickable-row slds-grid slds-grid_align-spread"
                     onclick={handleToggleExpanded}
-                    role="button"
-                    tabindex="0"
-                    aria-label={toggleButtonAriaLabel}>
+                    aria-label={toggleButtonAriaLabel}
+                    aria-expanded={isExpanded}
+                    aria-controls="summary-content">
                     <template if:true={isCartSummary}>
                         <lightning-formatted-rich-text
                             class="delivery-message slds-col"
@@ -30,6 +30,7 @@
                     <template if:false={isCartSummary}>
                         <p class="delivery-message slds-col">{summaryMessage}</p>
                     </template>
+
                     <div
                         class="caret-container slds-col slds-no-flex"
                         aria-hidden="true">
@@ -38,111 +39,118 @@
                             size="x-small"
                             class="caret-icon"></lightning-icon>
                     </div>
-                </div>
+                </button>
             </div>
         </div>
 
-        <!-- Expandable Content -->
-        <template if:true={isExpanded}>
-            <!-- Items -->
-            <div
-                class="order-items"
-                role="list"
-                aria-label={orderItemsAriaLabel}>
-                <template
-                    for:each={items}
-                    for:item="item">
-                    <div
-                        role="listitem"
-                        key={item.name}>
-                        <c-product-summary item={item}></c-product-summary>
-                    </div>
-                </template>
-            </div>
+        <div
+            id="summary-content"
+            class={expandableContentClasses}
+            aria-live="polite">
+            <template if:true={isExpanded}>
+                <div
+                    class="items"
+                    role="list"
+                    aria-label={itemsAriaLabel}>
+                    <template
+                        for:each={items}
+                        for:item="item">
+                        <div
+                            role="listitem"
+                            key={item.name}>
+                            <c-product-summary item={item}></c-product-summary>
+                        </div>
+                    </template>
+                </div>
 
-            <!-- Summary -->
-            <div
-                class="order-totals"
-                role="region"
-                aria-label={orderTotalsAriaLabel}>
-                <div class="summary-row slds-grid slds-grid_align-spread">
-                    <span
-                        class="summary-label slds-col"
-                        id="subtotal-label">
-                        {i18n.subtotalLabel}
-                    </span>
-                    <span
-                        class="summary-value slds-col slds-no-flex slds-text-align_right"
-                        aria-labelledby="subtotal-label">
-                        {subtotal}
-                    </span>
-                </div>
-                <template if:true={hasPromotions}>
+                <div
+                    class="totals"
+                    role="region"
+                    aria-label={totalsAriaLabel}>
                     <div class="summary-row slds-grid slds-grid_align-spread">
                         <span
                             class="summary-label slds-col"
-                            id="promotions-label">
-                            {i18n.promotionsLabel}
+                            id="subtotal-label">
+                            {i18n.subtotalLabel}
                         </span>
                         <span
                             class="summary-value slds-col slds-no-flex slds-text-align_right"
-                            aria-labelledby="promotions-label">
-                            {promotions}
+                            aria-labelledby="subtotal-label">
+                            {subtotal}
                         </span>
                     </div>
-                </template>
-                <div class="summary-row slds-grid slds-grid_align-spread">
-                    <span
-                        class="summary-label slds-col"
-                        id="shipping-label">
-                        {i18n.shippingLabel}
-                    </span>
-                    <span
-                        class="summary-value slds-col slds-no-flex slds-text-align_right"
-                        aria-labelledby="shipping-label">
-                        {shipping}
-                    </span>
-                </div>
-                <template if:true={hasShippingDiscount}>
+
+                    <template if:true={hasPromotions}>
+                        <div class="summary-row slds-grid slds-grid_align-spread">
+                            <span
+                                class="summary-label slds-col"
+                                id="promotions-label">
+                                {i18n.promotionsLabel}
+                            </span>
+                            <span
+                                class="summary-value slds-col slds-no-flex slds-text-align_right"
+                                aria-labelledby="promotions-label">
+                                {promotions}
+                            </span>
+                        </div>
+                    </template>
+
                     <div class="summary-row slds-grid slds-grid_align-spread">
                         <span
                             class="summary-label slds-col"
-                            id="shipping-discount-label">
-                            {i18n.shippingDiscountLabel}
+                            id="shipping-label">
+                            {i18n.shippingLabel}
                         </span>
                         <span
                             class="summary-value slds-col slds-no-flex slds-text-align_right"
-                            aria-labelledby="shipping-discount-label">
-                            {shippingDiscount}
+                            aria-labelledby="shipping-label">
+                            {shipping}
                         </span>
                     </div>
-                </template>
-                <div class="summary-row slds-grid slds-grid_align-spread">
-                    <span
-                        class="summary-label slds-col"
-                        id="taxes-label">
-                        {i18n.taxesLabel}
-                    </span>
-                    <span
-                        class="summary-value slds-col slds-no-flex slds-text-align_right"
-                        aria-labelledby="taxes-label">
-                        {taxes}
-                    </span>
+
+                    <template if:true={hasShippingDiscount}>
+                        <div class="summary-row slds-grid slds-grid_align-spread">
+                            <span
+                                class="summary-label slds-col"
+                                id="shipping-discount-label">
+                                {i18n.shippingDiscountLabel}
+                            </span>
+                            <span
+                                class="summary-value slds-col slds-no-flex slds-text-align_right"
+                                aria-labelledby="shipping-discount-label">
+                                {shippingDiscount}
+                            </span>
+                        </div>
+                    </template>
+
+                    <div class="summary-row slds-grid slds-grid_align-spread">
+                        <span
+                            class="summary-label slds-col"
+                            id="taxes-label">
+                            {i18n.taxesLabel}
+                        </span>
+                        <span
+                            class="summary-value slds-col slds-no-flex slds-text-align_right"
+                            aria-labelledby="taxes-label">
+                            {taxes}
+                        </span>
+                    </div>
+
+                    <div class="summary-row total slds-grid slds-grid_align-spread">
+                        <strong
+                            class="slds-col"
+                            id="total-label">
+                            {i18n.totalLabel}
+                        </strong>
+                        <strong
+                            class="slds-col slds-no-flex slds-text-align_right"
+                            aria-labelledby="total-label">
+                            {total}
+                        </strong>
+                    </div>
                 </div>
-                <div class="summary-row total slds-grid slds-grid_align-spread">
-                    <strong
-                        class="slds-col"
-                        id="total-label">
-                        {i18n.totalLabel}
-                    </strong>
-                    <strong
-                        class="slds-col slds-no-flex slds-text-align_right"
-                        aria-labelledby="total-label">
-                        {total}
-                    </strong>
-                </div>
-            </div>
-        </template>
+            </template>
+        </div>
 
         <template if:true={shouldShowFooter}>
             <div class="footer-message">

@@ -6,4 +6,7 @@
  * root or https://opensource.org/licenses/apache-2-0/
  */
 import quantityLabelText from '@salesforce/label/c.Product_quantityLabelText';
-export { quantityLabelText };
+import originalPriceLabel from '@salesforce/label/c.Product_originalPriceLabelText';
+import currentPriceLabel from '@salesforce/label/c.Product_currentPriceLabelText';
+
+export { quantityLabelText, originalPriceLabel, currentPriceLabel };

@@ -3,33 +3,22 @@
  * All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  * For full license text, see the LICENSE file in the repo
- * root or https://opensource.org/licenses/apache-2-0/
+ * root or https://opensource.org/licenses/apache-2.0/
  */
 
 import { createElement } from 'lwc';
 import ProductSummary from 'c/productSummary';
 
-// Mock the quantity label
+// Mock the labels
 jest.mock('@salesforce/label/c.Product_quantityLabelText', () => ({ default: 'Qty' }), {
     virtual: true,
 });
-
-// Mock formatPrice utility
-jest.mock(
-    'c/productPricingUtils',
-    () => ({
-        formatPrice: jest.fn((amount, currencyCode = 'USD') => {
-            const formatter = new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: currencyCode,
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-            });
-            return formatter.format(amount);
-        }),
-    }),
-    { virtual: true }
-);
+jest.mock('@salesforce/label/c.Product_originalPriceLabelText', () => ({ default: 'Original price' }), {
+    virtual: true,
+});
+jest.mock('@salesforce/label/c.Product_currentPriceLabelText', () => ({ default: 'Current price' }), {
+    virtual: true,
+});
 
 const mockItemMinimal = {
     imageUrl: 'minimal.png',
@@ -49,11 +38,10 @@ const mockItemWithDetails = {
     formattedPrice: '$25.00',
 };
 
-describe('c-product-summary-component', () => {
+describe('c-product-summary', () => {
     let element;
 
     beforeEach(() => {
-        // Create the component
         element = createElement('c-product-summary', {
             is: ProductSummary,
         });
@@ -61,276 +49,418 @@ describe('c-product-summary-component', () => {
     });
 
     afterEach(() => {
-        // Clean up the DOM and reset mocks
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
         }
         jest.clearAllMocks();
     });
 
-    it('renders component details correctly with minimal item data (no variants)', async () => {
-        element.item = mockItemMinimal;
-        await Promise.resolve();
+    describe('Basic Rendering', () => {
+        it('renders minimal item data correctly', async () => {
+            element.item = mockItemMinimal;
+            await Promise.resolve();
 
-        // Check image
-        const img = element.querySelector('img');
-        expect(img).not.toBeNull();
-        expect(img.src).toContain(mockItemMinimal.imageUrl);
-        expect(img.alt).toBe(mockItemMinimal.name);
+            // Image
+            const img = element.querySelector('img');
+            expect(img).not.toBeNull();
+            expect(img.src).toContain(mockItemMinimal.imageUrl);
+            expect(img.alt).toBe(mockItemMinimal.name);
 
-        // Check name
-        const nameDiv = element.querySelector('.item-name');
-        expect(nameDiv).not.toBeNull();
-        expect(nameDiv.textContent).toBe(mockItemMinimal.name);
+            // Name
+            const nameDiv = element.querySelector('.item-name');
+            expect(nameDiv).not.toBeNull();
+            expect(nameDiv.textContent).toBe(mockItemMinimal.name);
 
-        // Check variants (should not be rendered)
-        const variantsContainer = element.querySelector('.item-variants');
-        expect(variantsContainer).toBeNull();
+            // Variants (should not render)
+            const variantsContainer = element.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
 
-        // Check quantity
-        const quantityDiv = element.querySelector('.item-quantity');
-        expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`Qty${mockItemMinimal.quantity}`);
+            // Quantity
+            const quantityDiv = element.querySelector('.item-quantity');
+            expect(quantityDiv).not.toBeNull();
+            expect(quantityDiv.textContent).toBe(`Qty:${mockItemMinimal.quantity}`);
 
-        // Check price
-        const priceDiv = element.querySelector('.item-price');
-        expect(priceDiv).not.toBeNull();
-        expect(priceDiv.textContent).toBe(mockItemMinimal.formattedPrice);
+            // Price
+            const priceDiv = element.querySelector('.item-price');
+            expect(priceDiv).not.toBeNull();
+            expect(priceDiv.textContent).toBe(mockItemMinimal.formattedPrice);
+        });
+
+        it('renders full item data correctly', async () => {
+            element.item = mockItemWithDetails;
+            await Promise.resolve();
+
+            // Image
+            const img = element.querySelector('img');
+            expect(img).not.toBeNull();
+            expect(img.src).toContain(mockItemWithDetails.imageUrl);
+            expect(img.alt).toBe(mockItemWithDetails.name);
+
+            // Name
+            const nameDiv = element.querySelector('.item-name');
+            expect(nameDiv).not.toBeNull();
+            expect(nameDiv.textContent).toBe(mockItemWithDetails.name);
+
+            // Variants
+            const variantSpans = element.querySelectorAll('.facet-item');
+            expect(variantSpans.length).toBe(mockItemWithDetails.variants.length);
+            expect(variantSpans[0].textContent).toBe(
+                `${mockItemWithDetails.variants[0].type}:${mockItemWithDetails.variants[0].value}`
+            );
+            expect(variantSpans[1].textContent).toBe(
+                `${mockItemWithDetails.variants[1].type}:${mockItemWithDetails.variants[1].value}`
+            );
+
+            // Quantity
+            const quantityDiv = element.querySelector('.item-quantity');
+            expect(quantityDiv).not.toBeNull();
+            expect(quantityDiv.textContent).toBe(`Qty:${mockItemWithDetails.quantity}`);
+
+            // Price
+            const priceDiv = element.querySelector('.item-price');
+            expect(priceDiv).not.toBeNull();
+            expect(priceDiv.textContent).toBe(mockItemWithDetails.formattedPrice);
+        });
     });
 
-    it('renders component details correctly with full item data', async () => {
-        element.item = mockItemWithDetails;
-        await Promise.resolve();
+    describe('Error Handling', () => {
+        it('handles null item gracefully', async () => {
+            element.item = null;
+            await Promise.resolve();
 
-        // Check image
-        const img = element.querySelector('img');
-        expect(img).not.toBeNull();
-        expect(img.src).toContain(mockItemWithDetails.imageUrl);
-        expect(img.alt).toBe(mockItemWithDetails.name);
+            // Image
+            const img = element.querySelector('img');
+            expect(img).not.toBeNull();
+            expect(img.src).toBe('');
+            expect(img.alt).toBe('');
 
-        // Check name
-        const nameDiv = element.querySelector('.item-name');
-        expect(nameDiv).not.toBeNull();
-        expect(nameDiv.textContent).toBe(mockItemWithDetails.name);
+            // Name
+            const nameDiv = element.querySelector('.item-name');
+            expect(nameDiv).not.toBeNull();
+            expect(nameDiv.textContent).toBe('');
 
-        // Check variants
-        const variantSpans = element.querySelectorAll('.facet-item');
-        expect(variantSpans.length).toBe(mockItemWithDetails.variants.length);
-        expect(variantSpans[0].textContent).toBe(
-            `${mockItemWithDetails.variants[0].type}${mockItemWithDetails.variants[0].value}`
-        );
-        expect(variantSpans[1].textContent).toBe(
-            `${mockItemWithDetails.variants[1].type}${mockItemWithDetails.variants[1].value}`
-        );
+            // Variants
+            const variantsContainer = element.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
 
-        // Check quantity
-        const quantityDiv = element.querySelector('.item-quantity');
-        expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe(`Qty${mockItemWithDetails.quantity}`);
+            // Quantity
+            const quantityDiv = element.querySelector('.item-quantity');
+            expect(quantityDiv).not.toBeNull();
+            expect(quantityDiv.textContent).toBe('Qty:');
 
-        // Check price
-        const priceDiv = element.querySelector('.item-price');
-        expect(priceDiv).not.toBeNull();
-        expect(priceDiv.textContent).toBe(mockItemWithDetails.formattedPrice);
+            // Price
+            const priceDiv = element.querySelector('.item-price');
+            expect(priceDiv).not.toBeNull();
+            expect(priceDiv.textContent).toBe('');
+        });
+
+        it('handles empty variants array', async () => {
+            element.item = { ...mockItemMinimal, variants: [] };
+            await Promise.resolve();
+
+            const variantsContainer = element.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
+
+        it('handles non-array variants', async () => {
+            element.item = { ...mockItemMinimal, variants: 'not-an-array' };
+            await Promise.resolve();
+
+            const variantsContainer = element.querySelector('.item-variants');
+            expect(variantsContainer).toBeNull();
+        });
     });
 
-    it('handles null or undefined item gracefully', async () => {
-        element.item = null;
-        await Promise.resolve();
+    describe('Variant Handling', () => {
+        it('uses variationAttributes labels when available', async () => {
+            element.item = {
+                ...mockItemWithDetails,
+                variants: [
+                    { type: 'color', value: 'Red' },
+                    { type: 'size', value: 'Large' },
+                ],
+                variationAttributes: [
+                    { id: 'color', label: 'Color Selection' },
+                    { id: 'size', label: 'Size Selection' },
+                ],
+            };
+            await Promise.resolve();
 
-        // Check that essential elements might be missing or empty
-        const img = element.querySelector('img');
-        expect(img).not.toBeNull();
-        expect(img.src).toBe('');
-        expect(img.alt).toBe('');
+            const variantSpans = element.querySelectorAll('.facet-item');
+            expect(variantSpans.length).toBe(2);
+            expect(variantSpans[0].textContent).toBe('Color Selection:Red');
+            expect(variantSpans[1].textContent).toBe('Size Selection:Large');
+        });
 
-        const nameDiv = element.querySelector('.item-name');
-        expect(nameDiv).not.toBeNull();
-        expect(nameDiv.textContent).toBe('');
+        it('falls back to variant type when label not found', async () => {
+            element.item = {
+                ...mockItemWithDetails,
+                variants: [
+                    { type: 'color', value: 'Red' },
+                    { type: 'material', value: 'Cotton' },
+                ],
+                variationAttributes: [
+                    { id: 'color', label: 'Color Selection' },
+                    // material attribute missing
+                ],
+            };
+            await Promise.resolve();
 
-        const variantsContainer = element.querySelector('.item-variants');
-        expect(variantsContainer).toBeNull();
+            const variantSpans = element.querySelectorAll('.facet-item');
+            expect(variantSpans.length).toBe(2);
+            expect(variantSpans[0].textContent).toBe('Color Selection:Red');
+            expect(variantSpans[1].textContent).toBe('material:Cotton');
+        });
 
-        const quantityDiv = element.querySelector('.item-quantity');
-        expect(quantityDiv).not.toBeNull();
-        expect(quantityDiv.textContent).toBe('Qty');
+        it('handles missing variationAttributes', async () => {
+            element.item = {
+                ...mockItemWithDetails,
+                variants: [
+                    { type: 'color', value: 'Red' },
+                    { type: 'size', value: 'Large' },
+                ],
+                // No variationAttributes
+            };
+            await Promise.resolve();
 
-        const priceDiv = element.querySelector('.item-price');
-        expect(priceDiv).not.toBeNull();
-        expect(priceDiv.textContent).toBe('');
+            const variantSpans = element.querySelectorAll('.facet-item');
+            expect(variantSpans.length).toBe(2);
+            expect(variantSpans[0].textContent).toBe('color:Red');
+            expect(variantSpans[1].textContent).toBe('size:Large');
+        });
     });
 
-    it('handles item with empty variants array', async () => {
-        element.item = { ...mockItemMinimal, variants: [] };
-        await Promise.resolve();
+    describe('Price Display', () => {
+        it('displays strikethrough price when discounted', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Discounted Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: 19.99,
+                itemSubtotal: 15.99,
+                currencyCode: 'USD',
+            };
+            await Promise.resolve();
 
-        // Check variants (should not be rendered)
-        const variantsContainer = element.querySelector('.item-variants');
-        expect(variantsContainer).toBeNull();
+            // Price container exists
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+
+            // Original price (strikethrough)
+            const originalPrice = element.querySelector('.original-price');
+            expect(originalPrice).not.toBeNull();
+            expect(originalPrice.textContent).toBe('$19.99');
+
+            // Current price
+            const currentPrice = element.querySelector('.current-price');
+            expect(currentPrice).not.toBeNull();
+            expect(currentPrice.textContent).toBe('$15.99');
+        });
+
+        it('displays only current price when no discount', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Regular Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                itemSubtotal: 15.99,
+                currencyCode: 'USD',
+            };
+            await Promise.resolve();
+
+            // Price container does not exist
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            // Original price elements don't exist
+            const originalPrice = element.querySelector('.original-price');
+            expect(originalPrice).toBeNull();
+
+            const currentPrice = element.querySelector('.current-price');
+            expect(currentPrice).toBeNull();
+
+            // Regular price is displayed
+            const itemPrice = element.querySelector('.item-price');
+            expect(itemPrice.textContent).toBe('$15.99');
+        });
+
+        it('displays only current price when prices are equal', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Same Price Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: 15.99,
+                itemSubtotal: 15.99,
+                currencyCode: 'USD',
+            };
+            await Promise.resolve();
+
+            // Price container does not exist
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            // Regular price is displayed
+            const itemPrice = element.querySelector('.item-price');
+            expect(itemPrice.textContent).toBe('$15.99');
+        });
+
+        it('formats original price with correct currency', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Discounted Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: 19.99,
+                itemSubtotal: 15.99,
+                currencyCode: 'EUR',
+            };
+            await Promise.resolve();
+
+            const originalPrice = element.querySelector('.original-price');
+            expect(originalPrice).not.toBeNull();
+            expect(originalPrice.textContent).toBe('€19.99');
+        });
+
+        it('uses USD as default currency', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Discounted Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: 19.99,
+                itemSubtotal: 15.99,
+                // No currencyCode
+            };
+            await Promise.resolve();
+
+            const originalPrice = element.querySelector('.original-price');
+            expect(originalPrice).not.toBeNull();
+            expect(originalPrice.textContent).toBe('$19.99');
+        });
+
+        it('handles null originalSubtotal', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: null,
+                itemSubtotal: 15.99,
+            };
+            await Promise.resolve();
+
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+        });
+
+        it('handles undefined originalSubtotal', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: undefined,
+                itemSubtotal: 15.99,
+            };
+            await Promise.resolve();
+
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+        });
+
+        it('handles zero originalSubtotal', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: 0,
+                itemSubtotal: 15.99,
+            };
+            await Promise.resolve();
+
+            // Zero originalSubtotal should still show as discounted (different from current price)
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+
+            const originalPrice = element.querySelector('.original-price');
+            expect(originalPrice).not.toBeNull();
+            expect(originalPrice.textContent).toBe('$0.00');
+        });
     });
 
-    it('handles item with non-array variants', async () => {
-        element.item = { ...mockItemMinimal, variants: 'not-an-array' };
-        await Promise.resolve();
+    describe('Accessibility', () => {
+        it('provides correct ARIA label for discounted items', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Discounted Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                originalSubtotal: 19.99,
+                itemSubtotal: 15.99,
+                currencyCode: 'USD',
+            };
+            await Promise.resolve();
 
-        // Check variants (should not be rendered)
-        const variantsContainer = element.querySelector('.item-variants');
-        expect(variantsContainer).toBeNull();
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+            expect(priceContainer.getAttribute('aria-label')).toBe('Original price: $19.99, Current price: $15.99');
+        });
+
+        it('provides correct ARIA label for non-discounted items', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Regular Product',
+                quantity: 1,
+                formattedPrice: '$15.99',
+                itemSubtotal: 15.99,
+            };
+            await Promise.resolve();
+
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).toBeNull();
+
+            // For non-discounted items, no aria-label is needed as it's just text
+            const itemPrice = element.querySelector('.item-price');
+            expect(itemPrice.textContent).toBe('$15.99');
+        });
+
+        it('handles missing formattedPrice in ARIA label', async () => {
+            element.item = {
+                imageUrl: 'test.jpg',
+                name: 'Product',
+                quantity: 1,
+                formattedPrice: null,
+                originalSubtotal: 19.99,
+                itemSubtotal: 15.99,
+            };
+            await Promise.resolve();
+
+            const priceContainer = element.querySelector('.price-container');
+            expect(priceContainer).not.toBeNull();
+            expect(priceContainer.getAttribute('aria-label')).toBe('Original price: $19.99, Current price: null');
+        });
     });
 
-    it('uses variationAttributes labels when available', async () => {
-        element.item = {
-            ...mockItemWithDetails,
-            variants: [
-                { type: 'color', value: 'Red' },
-                { type: 'size', value: 'Large' },
-            ],
-            variationAttributes: [
-                { id: 'color', label: 'Color Selection' },
-                { id: 'size', label: 'Size Selection' },
-            ],
-        };
-        await Promise.resolve();
+    describe('Component Properties', () => {
+        it('has correct render mode', () => {
+            expect(ProductSummary.renderMode).toBe('light');
+        });
 
-        const variantSpans = element.querySelectorAll('.facet-item');
-        expect(variantSpans.length).toBe(2);
-        expect(variantSpans[0].textContent).toBe('Color SelectionRed');
-        expect(variantSpans[1].textContent).toBe('Size SelectionLarge');
-    });
+        it('has required @api property', () => {
+            // Test that the component can be instantiated and has the item property
+            expect(element.item).toBeUndefined(); // Initially undefined
+            element.item = mockItemMinimal;
+            expect(element.item).toStrictEqual(mockItemMinimal);
+        });
 
-    it('falls back to variant type when variationAttribute label not found', async () => {
-        element.item = {
-            ...mockItemWithDetails,
-            variants: [
-                { type: 'color', value: 'Red' },
-                { type: 'material', value: 'Cotton' },
-            ],
-            variationAttributes: [
-                { id: 'color', label: 'Color Selection' },
-                // material attribute missing
-            ],
-        };
-        await Promise.resolve();
-
-        const variantSpans = element.querySelectorAll('.facet-item');
-        expect(variantSpans.length).toBe(2);
-        expect(variantSpans[0].textContent).toBe('Color SelectionRed');
-        expect(variantSpans[1].textContent).toBe('materialCotton'); // Falls back to type
-    });
-
-    it('displays strikethrough price when originalSubtotal is different from itemSubtotal', async () => {
-        element.item = {
-            imageUrl: 'test.jpg',
-            name: 'Discounted Product',
-            quantity: 1,
-            formattedPrice: '$15.99',
-            originalSubtotal: 19.99,
-            itemSubtotal: 15.99,
-            currencyCode: 'USD',
-        };
-        await Promise.resolve();
-
-        // Check that price container exists
-        const priceContainer = element.querySelector('.price-container');
-        expect(priceContainer).not.toBeNull();
-
-        // Check original price (strikethrough)
-        const originalPrice = element.querySelector('.original-price');
-        expect(originalPrice).not.toBeNull();
-        expect(originalPrice.textContent).toBe('$19.99');
-
-        // Check current price
-        const currentPrice = element.querySelector('.current-price');
-        expect(currentPrice).not.toBeNull();
-        expect(currentPrice.textContent).toBe('$15.99');
-    });
-
-    it('displays only current price when no originalSubtotal is provided', async () => {
-        element.item = {
-            imageUrl: 'test.jpg',
-            name: 'Regular Product',
-            quantity: 1,
-            formattedPrice: '$15.99',
-            itemSubtotal: 15.99,
-            currencyCode: 'USD',
-        };
-        await Promise.resolve();
-
-        // Check that price container does not exist
-        const priceContainer = element.querySelector('.price-container');
-        expect(priceContainer).toBeNull();
-
-        // Check that original price elements don't exist
-        const originalPrice = element.querySelector('.original-price');
-        expect(originalPrice).toBeNull();
-
-        const currentPrice = element.querySelector('.current-price');
-        expect(currentPrice).toBeNull();
-
-        // Check that regular price is displayed
-        const itemPrice = element.querySelector('.item-price');
-        expect(itemPrice.textContent).toBe('$15.99');
-    });
-
-    it('displays only current price when originalSubtotal equals itemSubtotal', async () => {
-        element.item = {
-            imageUrl: 'test.jpg',
-            name: 'Same Price Product',
-            quantity: 1,
-            formattedPrice: '$15.99',
-            originalSubtotal: 15.99,
-            itemSubtotal: 15.99,
-            currencyCode: 'USD',
-        };
-        await Promise.resolve();
-
-        // Check that price container does not exist (no discount)
-        const priceContainer = element.querySelector('.price-container');
-        expect(priceContainer).toBeNull();
-
-        // Check that strikethrough elements don't exist
-        const originalPrice = element.querySelector('.original-price');
-        expect(originalPrice).toBeNull();
-
-        const currentPrice = element.querySelector('.current-price');
-        expect(currentPrice).toBeNull();
-
-        // Check that regular price is displayed
-        const itemPrice = element.querySelector('.item-price');
-        expect(itemPrice.textContent).toBe('$15.99');
-    });
-
-    it('formats original price with correct currency when provided', async () => {
-        element.item = {
-            imageUrl: 'test.jpg',
-            name: 'Discounted Product',
-            quantity: 1,
-            formattedPrice: '$15.99',
-            originalSubtotal: 19.99,
-            itemSubtotal: 15.99,
-            currencyCode: 'EUR',
-        };
-        await Promise.resolve();
-
-        const originalPrice = element.querySelector('.original-price');
-        expect(originalPrice).not.toBeNull();
-        expect(originalPrice.textContent).toBe('€19.99');
-    });
-
-    it('uses USD as default currency when currencyCode is not provided', async () => {
-        element.item = {
-            imageUrl: 'test.jpg',
-            name: 'Discounted Product',
-            quantity: 1,
-            formattedPrice: '$15.99',
-            originalSubtotal: 19.99,
-            itemSubtotal: 15.99,
-        };
-        await Promise.resolve();
-
-        const originalPrice = element.querySelector('.original-price');
-        expect(originalPrice).not.toBeNull();
-        expect(originalPrice.textContent).toBe('$19.99');
+        it('initializes with correct i18n object', () => {
+            // Test that the component initializes properly
+            expect(element).toBeDefined();
+            expect(element.tagName).toBe('C-PRODUCT-SUMMARY');
+        });
     });
 
     describe('VariationAttributes Mapping', () => {
@@ -354,8 +484,8 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = variantsContainer.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('Colorred');
-            expect(variantSpans[1].textContent).toBe('Sizelarge');
+            expect(variantSpans[0].textContent).toBe('Color:red');
+            expect(variantSpans[1].textContent).toBe('Size:large');
         });
 
         it('falls back to variant type when no matching variationAttribute found', async () => {
@@ -375,8 +505,8 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('Colorblue');
-            expect(variantSpans[1].textContent).toBe('unknown_typetest'); // Falls back to type
+            expect(variantSpans[0].textContent).toBe('Color:blue');
+            expect(variantSpans[1].textContent).toBe('unknown_type:test'); // Falls back to type
         });
 
         it('handles null variationAttributes', async () => {
@@ -390,7 +520,7 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('ColorGreen'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('Color:Green'); // Uses original type
         });
 
         it('handles undefined variationAttributes', async () => {
@@ -404,7 +534,7 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('MaterialCotton'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('Material:Cotton'); // Uses original type
         });
 
         it('handles non-array variationAttributes', async () => {
@@ -418,7 +548,7 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('StyleCasual'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('Style:Casual'); // Uses original type
         });
 
         it('handles empty variationAttributes array', async () => {
@@ -432,7 +562,7 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('BrandTestBrand'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('Brand:TestBrand'); // Uses original type
         });
 
         it('handles variationAttributes with missing id or label properties', async () => {
@@ -455,8 +585,8 @@ describe('c-product-summary-component', () => {
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
             // Should fall back to original type for both since mappings are invalid
-            expect(variantSpans[0].textContent).toBe('test_idvalue1');
-            expect(variantSpans[1].textContent).toBe('other_idvalue2');
+            expect(variantSpans[0].textContent).toBe('test_id:value1');
+            expect(variantSpans[1].textContent).toBe('other_id:value2');
         });
 
         it('handles complex mapping scenario with multiple variants and attributes', async () => {
@@ -480,10 +610,10 @@ describe('c-product-summary-component', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(4);
-            expect(variantSpans[0].textContent).toBe('Product Colorred');
-            expect(variantSpans[1].textContent).toBe('Size Optionxl');
-            expect(variantSpans[2].textContent).toBe('Fabric Typecotton');
-            expect(variantSpans[3].textContent).toBe('unmapped_typeunmapped_value');
+            expect(variantSpans[0].textContent).toBe('Product Color:red');
+            expect(variantSpans[1].textContent).toBe('Size Option:xl');
+            expect(variantSpans[2].textContent).toBe('Fabric Type:cotton');
+            expect(variantSpans[3].textContent).toBe('unmapped_type:unmapped_value');
         });
     });
     it('should trigger formattedStandardPrice getter when hasStandardPrice is true', async () => {

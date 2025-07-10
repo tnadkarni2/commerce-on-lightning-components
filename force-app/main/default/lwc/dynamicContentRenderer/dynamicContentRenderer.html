@@ -25,7 +25,7 @@
                 onpayment={handlePayment}></c-cart-summary>
         </template>
         <template lwc:elseif={isOrderConfirmation}>
-            <c-summary-details order-details={dynamicComponentData.orderDetails}></c-summary-details>
+            <c-summary-details details={dynamicComponentData.orderDetails}></c-summary-details>
         </template>
         <template lwc:elseif={isOrderCompleted}>
             <lightning-formatted-rich-text value={orderCompletedText}></lightning-formatted-rich-text>
