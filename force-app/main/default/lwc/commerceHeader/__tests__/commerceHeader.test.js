@@ -310,4 +310,35 @@ describe('c-commerce-header', () => {
             expect(element.querySelector('.slds-is-open')).toBeNull();
         });
     });
+
+    describe('Accessibility', () => {
+        it('menu button exposes correct ARIA attributes and toggles dropdown visibility', async () => {
+            // grab the trigger and the dropdown container
+            const menuButton = element.querySelector('button.menuButton');
+            const menuSection = element.querySelector('#menuOptions');
+
+            // initial state: closed
+            expect(menuButton.getAttribute('aria-haspopup')).toBe('true');
+            expect(menuButton.getAttribute('aria-controls')).toBe('menuOptions');
+            expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+            expect(menuSection.hasAttribute('hidden')).toBe(true);
+            expect(menuSection.getAttribute('aria-hidden')).toBe('true');
+
+            // open the menu
+            menuButton.click();
+            await Promise.resolve();
+
+            expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+            expect(menuSection.hasAttribute('hidden')).toBe(false);
+            expect(menuSection.getAttribute('aria-hidden')).toBe('false');
+
+            // close via the “End Chat” button
+            const endBtn = element.querySelector('button.slds-text-color_error');
+            endBtn.click();
+            await Promise.resolve();
+
+            expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+            expect(menuSection.hasAttribute('hidden')).toBe(true);
+        });
+    });
 });

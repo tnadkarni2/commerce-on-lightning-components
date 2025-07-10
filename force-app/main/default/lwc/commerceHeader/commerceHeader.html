@@ -10,6 +10,10 @@
         <button
             class="headerButton menuButton"
             title={labels.menu}
+            aria-label={labels.menu}
+            aria-haspopup="true"
+            aria-expanded={isMenuOpen}
+            aria-controls="menuOptions"
             onclick={onMenuButtonClick}>
             <lightning-icon
                 icon-name="utility:threedots_vertical"
@@ -22,8 +26,11 @@
             - slds-nubbin_top-left for visual indicator
         -->
         <section
+            id="menuOptions"
             class="optionsMenu slds-dropdown slds-dropdown_left slds-nubbin_top-left"
-            role="menu">
+            role="menu"
+            hidden={isMenuClosed}
+            aria-hidden={isMenuClosed}>
             <ul class="slds-dropdown__list">
                 <!-- Transcript request option (conditionally rendered) -->
                 <li
