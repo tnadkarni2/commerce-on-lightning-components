@@ -330,6 +330,33 @@ export default class DynamicContentRenderer extends LightningElement {
     // =========================================================
 
     /**
+     * Recursively searches for 'className' within an object.
+     * Returns the first found valid content type string, or undefined if not found.
+     * @param {object} obj The object to search within.
+     * @returns {string|undefined} The content type string if found and valid, otherwise undefined.
+     * @private
+     */
+    _findContentTypeRecursively(obj) {
+        // Only check for 'className'
+        if (typeof obj.className === 'string' && Object.values(CONTENT_TYPES).includes(obj.className)) {
+            return obj.className;
+        }
+
+        // Recursively search in nested objects
+        for (const key in obj) {
+            // eslint-disable-next-line no-prototype-builtins
+            if (obj.hasOwnProperty(key) && typeof obj[key] === 'object' && obj[key] !== null) {
+                const foundType = this._findContentTypeRecursively(obj[key]);
+                if (foundType) {
+                    return foundType; // Return the first one found
+                }
+            }
+        }
+
+        return undefined; // Not found
+    }
+
+    /**
      * Processes the raw `entryPayload` from the `_conversationEntry` to identify the message's content type
      * and extract the primary message content. This method handles parsing JSON strings, including nested JSON
      * for structured messages, and determines if content is plain text or a recognized structured type based on sender role.
@@ -347,7 +374,7 @@ export default class DynamicContentRenderer extends LightningElement {
         if (!rawPayload) {
             this._parsedMessageContent = ''; // Default to empty string for rich text
             this._currentContentType = ''; // Indicate rich text content type
-            this._entryId = this._conversationEntry?.id || ''; // Still try to get ID if available
+            this._entryId = this._conversationEntry?.id; // Still try to get ID if available
             return;
         }
 
@@ -376,12 +403,12 @@ export default class DynamicContentRenderer extends LightningElement {
         if (senderRole === CHATBOT && typeof staticTextContent === 'string') {
             try {
                 const chatbotContent = JSON.parse(staticTextContent);
-                // Attempt to determine content type from 'contentType' or first key
-                this._currentContentType =
-                    chatbotContent?.contentType || chatbotContent?.className || Object.keys(chatbotContent)[0] || '';
+                const foundContentType = this._findContentTypeRecursively(chatbotContent);
 
-                // If determined content type is not supported, fall back to rich text
-                if (!Object.values(CONTENT_TYPES).includes(this._currentContentType)) {
+                if (foundContentType) {
+                    this._currentContentType = foundContentType;
+                } else {
+                    // Fallback to rich text if no recognized content type (via className) is found recursively
                     this._currentContentType = '';
                 }
                 this._parsedMessageContent = chatbotContent; // Store the successfully parsed object
@@ -393,9 +420,10 @@ export default class DynamicContentRenderer extends LightningElement {
         } else if (senderRole === ENDUSER && typeof staticTextContent === 'string') {
             try {
                 const userContent = JSON.parse(staticTextContent);
-                // Specifically check for 'orderCompleted' from EndUser, otherwise treat as plain text
-                if (Object.keys(userContent)[0] === CONTENT_TYPES.ORDER_COMPLETED) {
-                    this._currentContentType = CONTENT_TYPES.ORDER_COMPLETED;
+                const foundContentType = this._findContentTypeRecursively(userContent);
+
+                if (foundContentType) {
+                    this._currentContentType = foundContentType;
                     this._parsedMessageContent = userContent;
                 } else {
                     // User message is JSON but not a recognized structured type for display, treat as plain text
@@ -472,7 +500,6 @@ export default class DynamicContentRenderer extends LightningElement {
         } else {
             data.productData = []; // Ensure it's an array for child component
             data.productsDescription = '';
-            data.isCartMgmtSupported = false;
         }
 
         // Extract categoryDetails, defaulting to empty objects/arrays for safety
@@ -599,7 +626,7 @@ export default class DynamicContentRenderer extends LightningElement {
      * @returns {boolean} `true` if the content type matches `CONTENT_TYPES.CART_SUMMARY`, `false` otherwise.
      */
     get isCartSummary() {
-        return this.contentType === CONTENT_TYPES.CART_SUMMARY || this.contentType === CONTENT_TYPES.CART_SUMMARY_V2;
+        return this.contentType === CONTENT_TYPES.CART_SUMMARY;
     }
 
     /**
@@ -624,10 +651,16 @@ export default class DynamicContentRenderer extends LightningElement {
      * Returns the content intended for display as rich text by `lightning-formatted-rich-text`.
      * This can be the original static text string or a raw parsed JSON object if it's an unrecognized
      * structured type that should still be rendered as text.
-     * @returns {string|object|undefined} The extracted or parsed message content, suitable for rich text rendering.
+     * @returns {string} The extracted or parsed message content, suitable for rich text rendering.
      */
     get textContent() {
-        return this._parsedMessageContent;
+        if (typeof this._parsedMessageContent === 'string') {
+            return this._parsedMessageContent;
+        }
+        if (typeof this._parsedMessageContent === 'object' && this._parsedMessageContent !== null) {
+            return JSON.stringify(this._parsedMessageContent, null, 2);
+        }
+        return '';
     }
 
     /**

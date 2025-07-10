@@ -50,7 +50,7 @@ describe('c-product-details positive cases', () => {
         // Description
         const description = element.querySelector('.product-description');
         expect(description).not.toBeNull();
-        expect(description.value).toBe(mockProduct.desc);
+        expect(description.value).toBe(mockProduct.dscr);
 
         // Price - Check that the price element exists and has correct currency
         const productPrice = element.querySelector('.product-price');

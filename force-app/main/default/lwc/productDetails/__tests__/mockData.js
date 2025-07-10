@@ -8,7 +8,7 @@
 export const mockProduct = {
     id: '701643472246M',
     name: 'Mini Print Jacket',
-    desc: 'This mini-print jacket with seaming detail and two front pockets is a wardrobe completer.',
+    dscr: 'This mini-print jacket with seaming detail and two front pockets is a wardrobe completer.',
     slugUrl: 'https://www.phased-launch-testing.com/mini-print-jacket/701643472246M.html?lang=en_US',
     baseUrl: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/',
     imgGroups: [

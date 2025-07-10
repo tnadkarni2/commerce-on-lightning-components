@@ -2,7 +2,8 @@
     <div
         class={generateMessageBubbleClassname}
         role="region"
-        aria-label={ariaLabelConversationContent}>
+        aria-label={ariaLabelConversationContent}
+        aria-live="polite">
         <template lwc:if={isProductRecommendations}>
             <c-product-search-recommendations
                 product-data={dynamicComponentData.productData}

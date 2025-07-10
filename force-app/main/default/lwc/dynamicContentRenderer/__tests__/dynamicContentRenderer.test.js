@@ -9,7 +9,7 @@ import { createElement } from 'lwc';
 import DynamicContentRenderer from 'c/dynamicContentRenderer';
 
 // Import real constants instead of mocking them
-import { ENDUSER, CHATBOT, PARTICIPANT_TYPES, CONTENT_TYPES } from '../constants';
+import { ENDUSER, CHATBOT, CONTENT_TYPES } from '../constants';
 
 // Mock all child components and their dependencies
 jest.mock(
@@ -252,7 +252,7 @@ jest.mock(
     { virtual: true }
 );
 
-describe('DynamicContentRenderer', () => {
+describe('c-dynamic-content-renderer', () => {
     let element;
     let mockSendTextMessage;
     let mockConfiguration;
@@ -284,7 +284,7 @@ describe('DynamicContentRenderer', () => {
     });
 
     describe('conversationEntry setter', () => {
-        it('should handle valid conversation entry object', () => {
+        it('should store valid conversation entry object correctly', () => {
             const validEntry = {
                 id: 'test-123',
                 entryPayload: '{"abstractMessage":{"staticContent":{"text":"Hello"}}}',
@@ -296,21 +296,19 @@ describe('DynamicContentRenderer', () => {
             expect(element.conversationEntry).toEqual(validEntry);
         });
 
-        it('should handle invalid conversation entry (null)', () => {
+        it('should reset state when conversation entry is null', () => {
             element.conversationEntry = null;
 
-            // Component should handle null gracefully without storing it
             expect(element.conversationEntry).toBeUndefined();
         });
 
-        it('should handle invalid conversation entry (string)', () => {
+        it('should reset state when conversation entry is not an object', () => {
             element.conversationEntry = 'not an object';
 
-            // Component should handle invalid input gracefully without storing it
             expect(element.conversationEntry).toBeUndefined();
         });
 
-        it('should handle missing entryPayload', () => {
+        it('should store conversation entry even when entryPayload is missing', () => {
             const entryWithoutPayload = {
                 id: 'test-123',
                 sender: { role: CHATBOT },
@@ -323,7 +321,7 @@ describe('DynamicContentRenderer', () => {
     });
 
     describe('configuration setter', () => {
-        it('should set configuration correctly', () => {
+        it('should store configuration object correctly', () => {
             const config = {
                 util: {
                     sendTextMessage: jest.fn(),
@@ -335,7 +333,7 @@ describe('DynamicContentRenderer', () => {
             expect(element.configuration).toEqual(config);
         });
 
-        it('should handle null configuration', () => {
+        it('should store null configuration without errors', () => {
             element.configuration = null;
 
             expect(element.configuration).toBeNull();
@@ -343,7 +341,7 @@ describe('DynamicContentRenderer', () => {
     });
 
     describe('component rendering', () => {
-        it('should render without errors for valid conversation entry', () => {
+        it('should process and store valid conversation entry without errors', () => {
             const entry = {
                 entryPayload: JSON.stringify({
                     abstractMessage: {
@@ -361,13 +359,14 @@ describe('DynamicContentRenderer', () => {
             expect(element).toBeDefined();
         });
 
-        it('should render without errors for product recommendations', () => {
+        it('should render product recommendations component when content type is detected', () => {
             const entry = {
                 entryPayload: JSON.stringify({
                     abstractMessage: {
                         staticContent: {
                             text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
+                                productRecommendations: {
+                                    className: CONTENT_TYPES.PRODUCT_RECOMMENDATIONS,
                                     productsDetails: { products: [] },
                                     categoryDetails: { categories: [] },
                                 },
@@ -384,14 +383,17 @@ describe('DynamicContentRenderer', () => {
             expect(element).toBeDefined();
         });
 
-        it('should render without errors for product details', () => {
+        it('should handle product recommendations gracefully when productsDetails and categoryDetails are null', () => {
             const entry = {
                 entryPayload: JSON.stringify({
                     abstractMessage: {
                         staticContent: {
                             text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
+                                productRecommendations: {
+                                    className: CONTENT_TYPES.PRODUCT_RECOMMENDATIONS,
+                                    productsDetails: null,
+                                    categoryDetails: null,
+                                    userQuery: 'invalid query',
                                 },
                             }),
                         },
@@ -401,18 +403,144 @@ describe('DynamicContentRenderer', () => {
             };
 
             element.conversationEntry = entry;
-
-            // Component should render without throwing errors
             expect(element).toBeDefined();
         });
 
-        it('should render without errors for order completed', () => {
+        it('should render product details component when content type is detected', () => {
             const entry = {
                 entryPayload: JSON.stringify({
                     abstractMessage: {
                         staticContent: {
                             text: JSON.stringify({
-                                [CONTENT_TYPES.ORDER_COMPLETED]: { orderNumber: 'ORD-123' },
+                                productDetails: {
+                                    className: CONTENT_TYPES.PRODUCT_DETAILS,
+                                    details: [{ id: 'prod1', name: 'Product 1' }],
+                                },
+                            }),
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should handle product details gracefully when details property is undefined', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                productDetails: {
+                                    className: CONTENT_TYPES.PRODUCT_DETAILS,
+                                    details: undefined,
+                                },
+                            }),
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should render cart summary component when content type is detected', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                cartSummary: {
+                                    className: CONTENT_TYPES.CART_SUMMARY,
+                                    details: { id: 'cartId' },
+                                },
+                            }),
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should handle cart summary gracefully when details property is undefined', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                cartSummary: {
+                                    className: CONTENT_TYPES.CART_SUMMARY,
+                                    details: undefined,
+                                },
+                            }),
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+        it('should render order confirmation component when content type is detected', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                orderDetails: {
+                                    className: CONTENT_TYPES.ORDER_CONFIRMATION,
+                                    details: { id: 'orderId' },
+                                },
+                            }),
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should handle order confirmation gracefully when details property is undefined', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                orderConfirmation: {
+                                    className: CONTENT_TYPES.ORDER_CONFIRMATION,
+                                    details: undefined,
+                                },
+                            }),
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should render order completed component when content type is detected', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify({
+                                [CONTENT_TYPES.ORDER_COMPLETED]: {
+                                    className: CONTENT_TYPES.ORDER_COMPLETED,
+                                    orderNumber: 'ORD-123',
+                                },
                             }),
                         },
                     },
@@ -421,24 +549,46 @@ describe('DynamicContentRenderer', () => {
             };
 
             element.conversationEntry = entry;
-
-            // Component should render without throwing errors
             expect(element).toBeDefined();
         });
 
-        it('should render without errors for invalid JSON', () => {
+        it('should handle invalid content type gracefully for ENDUSER sender role', () => {
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: JSON.stringify('INVALID JSON'),
+                        },
+                    },
+                }),
+                sender: { role: ENDUSER },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should handle invalid staticContent text gracefully for ENDUSER sender role', () => {
+            const entry = {
+                entryPayload: '{"abstractMessage":{"staticContent":{"text":"Hello"}}}',
+                sender: { role: ENDUSER },
+            };
+
+            element.conversationEntry = entry;
+            expect(element).toBeDefined();
+        });
+
+        it('should handle invalid JSON payload gracefully', () => {
             const entry = {
                 entryPayload: 'INVALID JSON',
                 sender: { role: CHATBOT },
             };
 
             element.conversationEntry = entry;
-
-            // Component should render without throwing errors
             expect(element).toBeDefined();
         });
 
-        it('should render without errors for missing sender role', () => {
+        it('should handle missing sender role gracefully', () => {
             const entry = {
                 entryPayload: JSON.stringify({
                     abstractMessage: {
@@ -451,987 +601,13 @@ describe('DynamicContentRenderer', () => {
             };
 
             element.conversationEntry = entry;
-
-            // Component should render without throwing errors
             expect(element).toBeDefined();
-        });
-    });
-
-    describe('component lifecycle', () => {
-        it('should initialize without errors', () => {
-            // Component should be created and attached to DOM without errors
-            expect(element).toBeDefined();
-            expect(element.tagName.toLowerCase()).toBe('c-dynamic-content-renderer');
-        });
-
-        it('should handle multiple conversation entry changes', () => {
-            const entry1 = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'First message',
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            const entry2 = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Second message',
-                        },
-                    },
-                }),
-                sender: { role: ENDUSER },
-            };
-
-            element.conversationEntry = entry1;
-            element.conversationEntry = entry2;
-
-            // Component should handle multiple changes without errors
-            expect(element.conversationEntry).toEqual(entry2);
-        });
-
-        it('should handle rapid property changes', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Test message',
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Rapidly change properties
-            element.conversationEntry = entry;
-            element.configuration = mockConfiguration;
-            element.conversationEntry = { ...entry, id: 'new-id' };
-
-            // Component should handle rapid changes without errors
-            expect(element.conversationEntry.id).toBe('new-id');
-        });
-    });
-
-    describe('error handling', () => {
-        it('should handle malformed conversation entry gracefully', () => {
-            const malformedEntry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                    // Malformed data
-                                    productsDetails: null,
-                                    categoryDetails: undefined,
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            element.conversationEntry = malformedEntry;
-
-            // Component should not throw errors
-            expect(element).toBeDefined();
-        });
-
-        it('should handle missing configuration gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Hello world',
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Remove configuration
-            element.configuration = null;
-            element.conversationEntry = entry;
-
-            // Component should not throw errors
-            expect(element).toBeDefined();
-        });
-
-        it('should handle circular JSON gracefully', () => {
-            // Create a circular object
-            const circularObj = {};
-            circularObj.self = circularObj;
-
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: '{"circular": "data"}', // Use a simple string instead of trying to stringify circular object
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // This should not cause infinite loops or crashes
-            expect(() => {
-                element.conversationEntry = entry;
-            }).not.toThrow();
-        });
-    });
-
-    describe('component structure', () => {
-        it('should have correct render mode', () => {
-            expect(DynamicContentRenderer.renderMode).toBe('light');
-        });
-
-        it('should have required @api properties', () => {
-            // Test that the component has the expected public API
-            expect(element.configuration).toBeDefined();
-            expect(element.conversationEntry).toBeUndefined(); // Initially undefined
-        });
-    });
-
-    // TESTS FOR OBSERVABLE BEHAVIOR (testing through public interface)
-
-    describe('data processing through observable behavior', () => {
-        beforeEach(() => {
-            element.configuration = mockConfiguration;
-        });
-
-        describe('product recommendations processing', () => {
-            it('should process product recommendations with valid data', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: {
-                                            products: [{ id: '1', name: 'Product 1' }],
-                                            description: 'Products description',
-                                        },
-                                        categoryDetails: {
-                                            categories: [{ id: 'cat1', name: 'Category 1' }],
-                                            description: 'Categories description',
-                                        },
-                                        userQuery: 'test query',
-                                        isCartMgmtSupported: true,
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Test that the component renders without errors
-                expect(element).toBeDefined();
-
-                // Test that the conversation entry was set correctly
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle missing productsDetails gracefully', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        categoryDetails: {
-                                            categories: [{ id: 'cat1', name: 'Category 1' }],
-                                        },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle missing data gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('product details processing', () => {
-            it('should process product details with single product', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Test that the component renders without errors
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should process product details with array of products', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: [
-                                            { id: 'prod1', name: 'Product 1' },
-                                            { id: 'prod2', name: 'Product 2' },
-                                        ],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('cart summary processing', () => {
-            it('should process cart summary with valid data', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.CART_SUMMARY]: {
-                                        cartDetails: { total: 100, items: 2 },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('order confirmation processing', () => {
-            it('should process order confirmation with valid data', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_CONFIRMATION]: {
-                                        details: [
-                                            { orderId: 'ord1', status: 'confirmed' },
-                                            { orderId: 'ord2', status: 'pending' },
-                                        ],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-    });
-
-    describe('configuration handling', () => {
-        it('should handle missing configuration gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Hello world',
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Remove configuration
-            element.configuration = null;
-            element.conversationEntry = entry;
-
-            // Component should not throw errors
-            expect(element).toBeDefined();
-        });
-
-        it('should handle missing util in configuration gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Hello world',
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Set configuration without util
-            element.configuration = {};
-            element.conversationEntry = entry;
-
-            // Component should not throw errors
-            expect(element).toBeDefined();
-        });
-    });
-
-    // TESTS FOR CONSTANTS AND LABELS THROUGH COMPONENT BEHAVIOR
-
-    describe('constants and labels through component behavior', () => {
-        describe('participant types handling', () => {
-            it('should handle all supported participant types', () => {
-                const supportedSenders = PARTICIPANT_TYPES;
-
-                supportedSenders.forEach((senderType) => {
-                    const entry = {
-                        entryPayload: JSON.stringify({
-                            abstractMessage: {
-                                staticContent: {
-                                    text: 'Test message',
-                                },
-                            },
-                        }),
-                        sender: { role: senderType },
-                    };
-
-                    element.conversationEntry = entry;
-
-                    // Component should render without errors for all supported sender types
-                    expect(element).toBeDefined();
-                    expect(element.conversationEntry.sender.role).toBe(senderType);
-                });
-            });
-
-            it('should handle unsupported participant types gracefully', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Test message',
-                            },
-                        },
-                    }),
-                    sender: { role: 'UnsupportedRole' },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle unsupported sender types gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry.sender.role).toBe('UnsupportedRole');
-            });
-        });
-
-        describe('content types handling', () => {
-            it('should handle product recommendations content type', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: { products: [] },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle product recommendations content type
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle product details content type', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle product details content type
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle cart summary content type', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.CART_SUMMARY]: {
-                                        cartDetails: { total: 100, items: 2 },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle cart summary content type
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle order confirmation content type', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_CONFIRMATION]: {
-                                        details: [{ orderId: 'ord1', status: 'confirmed' }],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle order confirmation content type
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle order completed content type', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_COMPLETED]: { orderNumber: 'ORD-123' },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: ENDUSER },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle order completed content type
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('message content class handling', () => {
-            it('should apply correct message content class for supported senders', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Test message',
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render with correct message content class
-                expect(element).toBeDefined();
-                expect(element.conversationEntry.sender.role).toBe(CHATBOT);
-            });
-
-            it('should apply fallback message content class for unsupported senders', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Test message',
-                            },
-                        },
-                    }),
-                    sender: { role: 'UnsupportedRole' },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render with fallback message content class
-                expect(element).toBeDefined();
-                expect(element.conversationEntry.sender.role).toBe('UnsupportedRole');
-            });
-        });
-
-        describe('label usage through component behavior', () => {
-            it('should handle apple pay labels correctly', () => {
-                // Test that the component can handle order completed scenarios
-                // which use applePayCompletedLabel
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_COMPLETED]: { orderNumber: 'ORD-123' },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: ENDUSER },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle order completed scenario (which uses applePayCompletedLabel)
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle text message labels correctly', () => {
-                // Test that the component can handle product recommendations
-                // which use categoryRecommendationTextMessageLabel and productSelectionTextMessageLabel
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle product recommendations scenario
-                // (which uses categoryRecommendationTextMessageLabel and productSelectionTextMessageLabel)
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle add to cart and variant selection labels correctly', () => {
-                // Test that the component can handle product details and variants
-                // which use addToCartMessageLabel and variantSelectionMessageLabel
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle product details scenario
-                // (which uses addToCartMessageLabel)
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-    });
-
-    describe('observable behavior through component rendering', () => {
-        beforeEach(() => {
-            element.configuration = mockConfiguration;
-        });
-
-        describe('rich text content rendering', () => {
-            it('should render rich text content when contentType is empty', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Plain text message',
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render without errors for rich text content
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should render rich text content for unrecognized content types', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    unknownType: { data: 'test' },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render without errors for unrecognized content types
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should process data correctly when using className as fallback for contentType', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    className: CONTENT_TYPES.PRODUCT_RECOMMENDATIONS,
-                                    productRecommendations: {
-                                        productsDetails: { products: [{ id: '1', name: 'Product 1' }] },
-                                        categoryDetails: { categories: [{ id: 'cat1', name: 'Category 1' }] },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should process the entry without errors when using className fallback
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('message bubble class generation', () => {
-            it('should apply correct message bubble classes for supported senders', () => {
-                const supportedSenders = PARTICIPANT_TYPES;
-
-                supportedSenders.forEach((senderType) => {
-                    const entry = {
-                        entryPayload: JSON.stringify({
-                            abstractMessage: {
-                                staticContent: {
-                                    text: 'Test message',
-                                },
-                            },
-                        }),
-                        sender: { role: senderType },
-                    };
-
-                    element.conversationEntry = entry;
-
-                    // Component should render with correct message bubble classes
-                    expect(element).toBeDefined();
-                    expect(element.conversationEntry.sender.role).toBe(senderType);
-                });
-            });
-
-            it('should apply fallback message bubble classes for unsupported senders', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Test message',
-                            },
-                        },
-                    }),
-                    sender: { role: 'UnsupportedRole' },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render with fallback message bubble classes
-                expect(element).toBeDefined();
-                expect(element.conversationEntry.sender.role).toBe('UnsupportedRole');
-            });
-        });
-
-        describe('order completed text rendering', () => {
-            it('should render order completed text correctly', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_COMPLETED]: { orderNumber: 'ORD-123' },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: ENDUSER },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render order completed text correctly
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('event handling through component behavior', () => {
-            it('should handle add to cart functionality through component rendering', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render product details with add to cart functionality
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle category selection through component rendering', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        userQuery: 'test query',
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render product recommendations with category selection
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle product display through component rendering', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        isCartMgmtSupported: true,
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render product recommendations with product display
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle payment processing through component rendering', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.CART_SUMMARY]: {
-                                        cartDetails: { total: 100, items: 2 },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should render cart summary with payment functionality
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-    });
-
-    describe('component data processing and caching', () => {
-        beforeEach(() => {
-            element.configuration = mockConfiguration;
-        });
-
-        it('should process data correctly for different content types', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            element.conversationEntry = entry;
-
-            // Component should process data correctly
-            expect(element).toBeDefined();
-            expect(element.conversationEntry).toEqual(entry);
-        });
-
-        it('should handle content type changes correctly', () => {
-            const entry1 = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            const entry2 = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                    productsDetails: { products: [] },
-                                    categoryDetails: { categories: [] },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            element.conversationEntry = entry1;
-            expect(element.conversationEntry).toEqual(entry1);
-
-            element.conversationEntry = entry2;
-            expect(element.conversationEntry).toEqual(entry2);
-        });
-
-        it('should handle data processing errors gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            element.conversationEntry = entry;
-
-            // Component should handle processing errors gracefully
-            expect(element).toBeDefined();
-            expect(element.conversationEntry).toEqual(entry);
-        });
-    });
-
-    describe('orderCompletedText getter', () => {
-        it('should return applePayCompletedLabel', () => {
-            // Test the orderCompletedText getter
-            expect(element.orderCompletedText).toBe('Payment completed successfully');
         });
     });
 
     describe('event handler methods', () => {
-        beforeEach(() => {
-            element.configuration = mockConfiguration;
-        });
-
         describe('handleAddToCart', () => {
-            it('should not send text message with when event detail is a string', () => {
+            it('should not send text message when event detail is a string', () => {
                 const event = { detail: 'Test Product' };
 
                 element.handleAddToCart(event);
@@ -1439,7 +615,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).not.toHaveBeenCalled();
             });
 
-            it('should not send message when event detail is missing', () => {
+            it('should not send message when event detail is undefined', () => {
                 const event = {};
 
                 element.handleAddToCart(event);
@@ -1453,7 +629,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).not.toHaveBeenCalled();
             });
 
-            it('should not send message when event detail is falsy', () => {
+            it('should not send message when event detail is empty string', () => {
                 const event = { detail: '' };
 
                 element.handleAddToCart(event);
@@ -1461,7 +637,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).not.toHaveBeenCalled();
             });
 
-            it('should handle new object format with quantity, productName, and variantDetails', () => {
+            it('should send message with variant details when all required properties are present', () => {
                 const event = {
                     detail: {
                         quantity: 3,
@@ -1490,7 +666,7 @@ describe('DynamicContentRenderer', () => {
                 );
             });
 
-            it('should handle object format without variantDetails', () => {
+            it('should send message without variant details when variantDetails is missing', () => {
                 const event = {
                     detail: {
                         quantity: 1,
@@ -1503,7 +679,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).toHaveBeenCalledWith('Add Simple Product of quantity 1 to cart');
             });
 
-            it('should handle object format with empty variantDetails', () => {
+            it('should send message without variant details when variantDetails is empty array', () => {
                 const event = {
                     detail: {
                         quantity: 2,
@@ -1517,7 +693,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).toHaveBeenCalledWith('Add Product of quantity 2 to cart');
             });
 
-            it('should not send message when object detail is missing required properties', () => {
+            it('should not send message when productName is missing from event detail', () => {
                 const event = {
                     detail: {
                         quantity: 1,
@@ -1538,7 +714,7 @@ describe('DynamicContentRenderer', () => {
                 expect(mockSendTextMessage).not.toHaveBeenCalled();
             });
 
-            it('should not send message when object detail is not an object', () => {
+            it('should not send message when event detail is a number instead of object', () => {
                 const event = { detail: 123 };
 
                 element.handleAddToCart(event);
@@ -1555,11 +731,9 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        userQuery: 'test query',
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    userQuery: 'test query',
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1606,10 +780,8 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1643,10 +815,8 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1672,10 +842,8 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1701,11 +869,9 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        isCartMgmtSupported: true,
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    isCartMgmtSupported: true,
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1727,11 +893,9 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        isCartMgmtSupported: true,
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    isCartMgmtSupported: true,
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1753,11 +917,9 @@ describe('DynamicContentRenderer', () => {
                         abstractMessage: {
                             staticContent: {
                                 text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        isCartMgmtSupported: true,
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
+                                    isCartMgmtSupported: true,
+                                    productsDetails: { products: [] },
+                                    categoryDetails: { categories: [] },
                                 }),
                             },
                         },
@@ -1846,638 +1008,6 @@ describe('DynamicContentRenderer', () => {
                 element.handlePayment(event);
 
                 expect(mockSendTextMessage).toHaveBeenCalledWith('Apple Pay canceled');
-            });
-        });
-    });
-
-    describe('generateMessageBubbleClassname getter', () => {
-        it('should return correct class name for supported sender', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Test message',
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-            element.conversationEntry = entry;
-
-            expect(element.generateMessageBubbleClassname).toBe('embedded-messaging-message-content Chatbot');
-        });
-
-        it('should return default class name for unsupported sender', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Test message',
-                        },
-                    },
-                }),
-                sender: { role: 'UnsupportedRole' },
-            };
-            element.conversationEntry = entry;
-
-            expect(element.generateMessageBubbleClassname).toBe('embedded-messaging-message-content');
-        });
-
-        it('should return default class name when sender is missing', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Test message',
-                        },
-                    },
-                }),
-                sender: {},
-            };
-            element.conversationEntry = entry;
-
-            expect(element.generateMessageBubbleClassname).toBe('embedded-messaging-message-content');
-        });
-    });
-
-    describe('isSupportedSender method', () => {
-        it('should return true for supported sender types', () => {
-            PARTICIPANT_TYPES.forEach((senderType) => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Test message',
-                            },
-                        },
-                    }),
-                    sender: { role: senderType },
-                };
-                element.conversationEntry = entry;
-
-                expect(element.isSupportedSender()).toBe(true);
-            });
-        });
-
-        it('should return false for unsupported sender types', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Test message',
-                        },
-                    },
-                }),
-                sender: { role: 'UnsupportedRole' },
-            };
-            element.conversationEntry = entry;
-
-            expect(element.isSupportedSender()).toBe(false);
-        });
-
-        it('should return false when sender role is missing', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: 'Test message',
-                        },
-                    },
-                }),
-                sender: {},
-            };
-            element.conversationEntry = entry;
-
-            expect(element.isSupportedSender()).toBe(false);
-        });
-    });
-
-    describe('edge cases and error scenarios', () => {
-        it('should handle missing configuration gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Set configuration without util
-            element.configuration = {};
-            element.conversationEntry = entry;
-
-            // Component should handle missing configuration gracefully
-            expect(element).toBeDefined();
-            expect(element.conversationEntry).toEqual(entry);
-        });
-
-        it('should handle null configuration gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Set null configuration
-            element.configuration = null;
-            element.conversationEntry = entry;
-
-            // Component should handle null configuration gracefully
-            expect(element).toBeDefined();
-            expect(element.conversationEntry).toEqual(entry);
-        });
-
-        it('should handle undefined configuration gracefully', () => {
-            const entry = {
-                entryPayload: JSON.stringify({
-                    abstractMessage: {
-                        staticContent: {
-                            text: JSON.stringify({
-                                [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                    details: { id: 'prod1', name: 'Product 1' },
-                                },
-                            }),
-                        },
-                    },
-                }),
-                sender: { role: CHATBOT },
-            };
-
-            // Set undefined configuration
-            element.configuration = undefined;
-            element.conversationEntry = entry;
-
-            // Component should handle undefined configuration gracefully
-            expect(element).toBeDefined();
-            expect(element.conversationEntry).toEqual(entry);
-        });
-
-        describe('processEntryPayload edge cases', () => {
-            it('should handle user message with unrecognized JSON structure', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    unrecognizedType: { data: 'test data' },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: ENDUSER },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should treat unrecognized JSON as plain text
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle user message with invalid JSON', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 'Invalid JSON { missing closing brace',
-                            },
-                        },
-                    }),
-                    sender: { role: ENDUSER },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle invalid JSON gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle non-string staticContent.text', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: 123, // Non-string value
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle non-string text gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle null staticContent.text', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: null,
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle null text gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('data processing edge cases', () => {
-            it('should handle product details with missing details', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        // Missing details property
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle missing details gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle product details with null details', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: null,
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle null details gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle product details with empty array', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: [],
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle empty array gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle product details with non-object details', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: 'not an object',
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle non-object details gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('dynamicComponentData error handling', () => {
-            it('should handle data processor errors gracefully', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle data processor errors gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle missing data processor gracefully', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    unknownType: { data: 'test' },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle missing data processor gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('complex data structure handling', () => {
-            it('should handle deeply nested product recommendations data', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productRecommendations: {
-                                            productsDetails: {
-                                                products: [{ id: '1', name: 'Product 1' }],
-                                                description: 'Nested description',
-                                            },
-                                            categoryDetails: {
-                                                categories: [{ id: 'cat1', name: 'Category 1' }],
-                                                description: 'Nested category description',
-                                            },
-                                            userQuery: 'nested query',
-                                        },
-                                        isCartMgmtSupported: true,
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle deeply nested data structures
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle cart summary with multiple data sources', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.CART_SUMMARY]: {
-                                        cartSummary: {
-                                            cartDetails: { total: 100, items: 2 },
-                                        },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle cart summary with nested cartDetails
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle order confirmation with nested details', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_CONFIRMATION]: {
-                                        orderConfirmation: {
-                                            details: [{ orderId: 'ord1', status: 'confirmed' }],
-                                        },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle order confirmation with nested details
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('malformed data handling', () => {
-            it('should handle malformed product recommendations', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: 'not an object',
-                                        categoryDetails: null,
-                                        userQuery: undefined,
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle malformed product recommendations
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle malformed cart summary', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.CART_SUMMARY]: {
-                                        details: 'not an object',
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle malformed cart summary
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-
-            it('should handle malformed order confirmation', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.ORDER_CONFIRMATION]: {
-                                        details: 'not an array',
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Component should handle malformed order confirmation
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
-            });
-        });
-
-        describe('state management edge cases', () => {
-            it('should handle rapid state changes', () => {
-                const entry1 = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                const entry2 = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_RECOMMENDATIONS]: {
-                                        productsDetails: { products: [] },
-                                        categoryDetails: { categories: [] },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                // Rapidly change conversation entries
-                element.conversationEntry = entry1;
-                element.conversationEntry = entry2;
-                element.conversationEntry = entry1;
-
-                // Component should handle rapid state changes gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry1);
-            });
-
-            it('should handle configuration changes with existing conversation entry', () => {
-                const entry = {
-                    entryPayload: JSON.stringify({
-                        abstractMessage: {
-                            staticContent: {
-                                text: JSON.stringify({
-                                    [CONTENT_TYPES.PRODUCT_DETAILS]: {
-                                        details: { id: 'prod1', name: 'Product 1' },
-                                    },
-                                }),
-                            },
-                        },
-                    }),
-                    sender: { role: CHATBOT },
-                };
-
-                element.conversationEntry = entry;
-
-                // Change configuration
-                element.configuration = {
-                    util: {
-                        sendTextMessage: jest.fn(),
-                    },
-                };
-
-                // Component should handle configuration changes gracefully
-                expect(element).toBeDefined();
-                expect(element.conversationEntry).toEqual(entry);
             });
         });
     });

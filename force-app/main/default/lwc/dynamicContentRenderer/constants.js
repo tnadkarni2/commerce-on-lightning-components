@@ -17,12 +17,11 @@ export const PARTICIPANT_TYPES = Object.freeze([ENDUSER, AGENT, CHATBOT]);
 
 // --- Content Type Constants ---
 export const CONTENT_TYPES = Object.freeze({
-    PRODUCT_RECOMMENDATIONS: 'productRecommendations',
-    PRODUCT_DETAILS: 'productDetails',
+    PRODUCT_RECOMMENDATIONS: 'B2CProductSearchActionResultsRepresentation',
+    PRODUCT_DETAILS: 'B2CMultipleProductDetailsRepresentation',
     CART_SUMMARY: 'B2CCartSummaryRepresentation',
-    ORDER_CONFIRMATION: 'orderConfirmation',
+    ORDER_CONFIRMATION: 'B2COrderConfirmationDetails',
     ORDER_COMPLETED: 'orderCompleted',
-    CART_SUMMARY_V2: 'cartSummary',
 });
 
 // --- Component Configuration Mapping ---
@@ -38,11 +37,6 @@ export const CONTENT_TYPE_COMPONENT_MAP = Object.freeze({
         eventHandlers: ['onaddtocart'],
     },
     [CONTENT_TYPES.CART_SUMMARY]: {
-        componentName: 'c-cart-summary',
-        dataProcessor: 'processCartSummary',
-        eventHandlers: ['oncheckout'],
-    },
-    [CONTENT_TYPES.CART_SUMMARY_V2]: {
         componentName: 'c-cart-summary',
         dataProcessor: 'processCartSummary',
         eventHandlers: ['oncheckout'],
