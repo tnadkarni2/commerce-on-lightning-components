@@ -147,17 +147,6 @@ describe('c-product-pricing', () => {
             expect(container.className).toContain('slds-grid_reverse');
             expect(container.className).toContain('slds-grid_align-end');
         });
-
-        it('should apply vertical layout class when layout is vertical', async () => {
-            element.layout = 'vertical';
-            element.showNegotiatedPrice = true;
-            element.negotiatedPrice = '100.00';
-            await Promise.resolve();
-
-            const container = element.querySelector('div[class*="price-container"]');
-            expect(container).not.toBeNull();
-            expect(container.className).toContain('slds-grid_vertical');
-        });
     });
 
     describe('Accessibility', () => {

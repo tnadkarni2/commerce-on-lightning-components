@@ -45,7 +45,6 @@
     .price-container {
         width: 100%;
         display: flex;
-        justify-content: center;
     }
     .price-col-section:first-child {
         text-align: right;

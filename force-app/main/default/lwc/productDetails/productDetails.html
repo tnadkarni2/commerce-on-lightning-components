@@ -20,20 +20,13 @@
                 <div
                     class="slds-col slds-p-left_xx-small slds-p-right_xx-small slds-p-top_x-small"
                     aria-label={i18n.pricingSectionAssistiveText}>
-                    <strong>
-                        <lightning-formatted-number
-                            class="product-price"
-                            value={product.pr.cur}
-                            format-style="currency"
-                            currency-code={product.ccy}
-                            aria-label={i18n.currentPriceAssistiveText}></lightning-formatted-number>
-                    </strong>
-                    <lightning-formatted-number
-                        class="strikethrough-price"
-                        value={product.pr.orig}
-                        format-style="currency"
+                    <c-product-pricing
+                        negotiated-price={product.pr.cur}
+                        original-price={product.pr.orig}
                         currency-code={product.ccy}
-                        aria-label={i18n.originalPriceAssistiveText}></lightning-formatted-number>
+                        show-negotiated-price="true"
+                        show-original-price="true"
+                        show-tax-indication="true"></c-product-pricing>
                 </div>
             </template>
         </template>

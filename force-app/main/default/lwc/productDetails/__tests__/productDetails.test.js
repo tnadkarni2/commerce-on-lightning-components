@@ -53,7 +53,7 @@ describe('c-product-details positive cases', () => {
         expect(description.value).toBe(mockProduct.dscr);
 
         // Price - Check that the price element exists and has correct currency
-        const productPrice = element.querySelector('.product-price');
+        const productPrice = element.querySelector('.negotiated-price');
         expect(productPrice).not.toBeNull();
         expect(productPrice.currencyCode).toBe(mockProduct.ccy);
 
@@ -304,7 +304,7 @@ describe('c-product-details variant handling', () => {
         await Promise.resolve();
 
         // Verify price update through DOM
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).toBeDefined();
     });
 
@@ -437,7 +437,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
 
     it('should initialize with correct price based on selected variants', () => {
         // Initial price should match the selected variant (color: JJ169XX, size: 008)
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(priceElement.currencyCode).toBe(mockProductWithPriceVariants.ccy);
     });
@@ -455,7 +455,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
 
         // The price should be updated to match the new variant combination
         // (color: JJI15XX, size: 008) which has price 130.99
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(130.99);
     });
@@ -471,7 +471,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
 
         // The price should be updated to match the new variant combination
         // (color: JJ169XX, size: 010) which has price 135.99
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(135.99);
     });
@@ -491,7 +491,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
 
         // The price should be updated to match the new variant combination
         // (color: JJI15XX, size: 010) which has price 140.99
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(140.99);
     });
@@ -505,7 +505,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         await Promise.resolve();
 
         // Verify price updated to 130.99 (color: JJI15XX, size: 008)
-        let priceElement = element.querySelector('.product-price');
+        let priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(130.99);
 
@@ -515,7 +515,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         await Promise.resolve();
 
         // Verify price updated to 120.99 (color: JJI15XX, size: 006)
-        priceElement = element.querySelector('.product-price');
+        priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(120.99);
 
@@ -527,7 +527,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         await Promise.resolve();
 
         // Verify price updated to 110.99 (color: JJ169XX, size: 006)
-        priceElement = element.querySelector('.product-price');
+        priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(110.99);
     });
@@ -556,7 +556,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         expect(blackColorButton.getAttribute('aria-pressed')).toBe('false');
 
         // Verify price updated to 130.99 (color: JJI15XX, size: 008)
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(130.99);
     });
@@ -571,7 +571,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         expect(largeSizeButton.getAttribute('aria-pressed')).toBe('true');
 
         // Verify price updated to 135.99 (color: JJ169XX, size: 010)
-        let priceElement = element.querySelector('.product-price');
+        let priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(135.99);
 
@@ -589,7 +589,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         expect(blueColorButton.getAttribute('aria-pressed')).toBe('true');
 
         // Verify price updated to 140.99 (color: JJI15XX, size: 010)
-        priceElement = element.querySelector('.product-price');
+        priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         expect(Number(priceElement.value)).toBe(140.99);
     });
@@ -659,7 +659,7 @@ describe('c-product-details getFilteredVariants and price updates', () => {
         sizeButton.click();
         await Promise.resolve();
         // Verify that the price updates correctly for the selected variant
-        const priceElement = element.querySelector('.product-price');
+        const priceElement = element.querySelector('.negotiated-price');
         expect(priceElement).not.toBeNull();
         // The expected price for color: 'JJI15XX', size: '006' (default size) is 120.99
         expect(Number(priceElement.value)).toBe(120.99);
