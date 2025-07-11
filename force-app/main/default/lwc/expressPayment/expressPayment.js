@@ -7,6 +7,10 @@
  */
 import { api, LightningElement } from 'lwc';
 
+// Global listener management to ensure only one active listener at a time
+let globalMessageListener = null;
+let activeComponent = null;
+
 export default class ExpressPayment extends LightningElement {
     windowMessageListener = null;
     loadTimeout = null;
@@ -50,29 +54,42 @@ export default class ExpressPayment extends LightningElement {
             return; // Don't set up listeners or timeout if no valid express URL
         }
 
+        // Remove any existing global listener before setting up a new one
+        this._removeGlobalListener();
+
+        // Set up the global listener and track this component as active
         this.windowMessageListener = (evt) => this._handleWindowMessage(evt);
-        window.addEventListener('message', this.windowMessageListener);
+        globalMessageListener = this.windowMessageListener;
+        activeComponent = this;
+        window.addEventListener('message', globalMessageListener);
 
         // Start timeout when component connects
         this.startLoadTimeout();
     }
 
     disconnectedCallback() {
-        if (this.windowMessageListener) {
-            window.removeEventListener('message', this.windowMessageListener);
-            this.windowMessageListener = null;
-        }
+        this._removeGlobalListener();
         this.clearLoadTimeout();
+    }
+
+    /**
+     * Remove the global message listener if this component is the active one
+     * @private
+     */
+    _removeGlobalListener() {
+        if (activeComponent === this && globalMessageListener) {
+            window.removeEventListener('message', globalMessageListener);
+            globalMessageListener = null;
+            activeComponent = null;
+        }
+        this.windowMessageListener = null;
     }
 
     startLoadTimeout() {
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         this.loadTimeout = setTimeout(() => {
             // Remove the message listener to prevent further events
-            if (this.windowMessageListener) {
-                window.removeEventListener('message', this.windowMessageListener);
-                this.windowMessageListener = null;
-            }
+            this._removeGlobalListener();
 
             // Dispatch event to indicate timeout
             this.dispatchEvent(
@@ -91,6 +108,11 @@ export default class ExpressPayment extends LightningElement {
     }
 
     _handleWindowMessage(event) {
+        // Only process events if this component is still the active one
+        if (activeComponent !== this) {
+            return;
+        }
+
         // Clear timeout since we received a message
         this.clearLoadTimeout();
 
@@ -117,10 +139,7 @@ export default class ExpressPayment extends LightningElement {
             event.data.type === 'express.payment.cancel'
         ) {
             // Remove the message listener so no further payment events are handled
-            if (this.windowMessageListener) {
-                window.removeEventListener('message', this.windowMessageListener);
-                this.windowMessageListener = null;
-            }
+            this._removeGlobalListener();
         }
 
         if (event.data.type === 'express.payment.success') {

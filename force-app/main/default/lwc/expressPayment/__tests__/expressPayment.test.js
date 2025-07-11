@@ -186,6 +186,63 @@ describe('c-express-payment', () => {
         });
     });
 
+    describe('global listener management', () => {
+        it('should only process events for the active component', () => {
+            const mockDispatchEvent1 = jest.fn();
+            const mockDispatchEvent2 = jest.fn();
+
+            // Create first component
+            const element1 = createElement('c-express-payment', { is: ExpressPayment });
+            element1.expressPaymentUrl = 'https://example.com/express';
+            element1.entryId = 'test-entry-1';
+            element1.dispatchEvent = mockDispatchEvent1;
+            document.body.appendChild(element1);
+
+            // Create second component (becomes active)
+            const element2 = createElement('c-express-payment', { is: ExpressPayment });
+            element2.expressPaymentUrl = 'https://example.com/express';
+            element2.entryId = 'test-entry-2';
+            element2.dispatchEvent = mockDispatchEvent2;
+            document.body.appendChild(element2);
+
+            // Send a message - only the active component (element2) should process it
+            const mockEvent = {
+                data: {
+                    type: 'express.payment.available',
+                },
+            };
+            window.dispatchEvent(new MessageEvent('message', mockEvent));
+
+            expect(mockDispatchEvent1).not.toHaveBeenCalled();
+            expect(mockDispatchEvent2).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    type: 'expressloaded',
+                    detail: { available: true },
+                })
+            );
+
+            // Clean up
+            document.body.removeChild(element1);
+            document.body.removeChild(element2);
+        });
+
+        it('should properly clean up when component is disconnected', () => {
+            const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+            // Create and connect component
+            const testElement = createElement('c-express-payment', { is: ExpressPayment });
+            testElement.expressPaymentUrl = 'https://example.com/express';
+            testElement.entryId = 'test-entry-123';
+            document.body.appendChild(testElement);
+
+            // Disconnect component
+            document.body.removeChild(testElement);
+
+            // Verify listener was removed
+            expect(removeEventListenerSpy).toHaveBeenCalledWith('message', expect.any(Function));
+        });
+    });
+
     describe('lifecycle methods', () => {
         it('should add and remove message listener', () => {
             const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
@@ -218,10 +275,6 @@ describe('c-express-payment', () => {
 
             // Connect the component to start the timeout
             document.body.appendChild(element);
-
-            // Simulate race condition: set windowMessageListener to null
-            // (as if disconnectedCallback or payment event occurred)
-            element.windowMessageListener = null;
 
             // Fast-forward time to trigger the timeout callback
             jest.advanceTimersByTime(5000);
