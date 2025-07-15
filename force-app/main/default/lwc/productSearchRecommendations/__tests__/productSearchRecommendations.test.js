@@ -15,6 +15,7 @@ const mockProducts = [
         imageUrl: 'https://example.com/image1.jpg',
         price: 29.99,
         currencyCode: 'USD',
+        url: 'https://example.com/product1',
     },
     {
         id: '2',
@@ -22,6 +23,7 @@ const mockProducts = [
         imageUrl: 'https://example.com/image2.jpg',
         price: 39.99,
         currencyCode: 'USD',
+        url: 'https://example.com/product2',
     },
 ];
 
@@ -165,5 +167,51 @@ describe('c-product-search-recommendations', () => {
                 },
             })
         );
+    });
+
+    it('hides product recommendations when productData is empty', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = [];
+        document.body.appendChild(element);
+
+        await Promise.resolve();
+
+        // Product carousel should not be rendered
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).toBeNull();
+    });
+
+    it('hides category recommendations when categoryData is empty', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.categoryData = [];
+        document.body.appendChild(element);
+
+        await Promise.resolve();
+
+        // No category buttons should be rendered
+        const categoryButtons = element.querySelectorAll('.category-button');
+        expect(categoryButtons.length).toBe(0);
+    });
+
+    it('hides both product and category recommendations when both data arrays are empty', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = [];
+        element.categoryData = [];
+        document.body.appendChild(element);
+
+        await Promise.resolve();
+
+        // Product carousel should not be rendered
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).toBeNull();
+        // No category buttons should be rendered
+        const categoryButtons = element.querySelectorAll('.category-button');
+        expect(categoryButtons.length).toBe(0);
     });
 });

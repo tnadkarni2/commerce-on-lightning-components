@@ -45,6 +45,30 @@ export default class productSearchRecommendations extends LightningElement {
     @api categoriesDescription = '';
 
     /**
+     * Determines if there are product recommendations to display.
+     * @returns {boolean} True if there are product recommendations.
+     */
+    get hasProductRecommendations() {
+        return Array.isArray(this.productData) && this.productData.length > 0;
+    }
+
+    /**
+     * Determines if there are category recommendations to display.
+     * @returns {boolean} True if there are category recommendations.
+     */
+    get hasCategoryRecommendations() {
+        return Array.isArray(this.categoryData) && this.categoryData.length > 0;
+    }
+
+    /**
+     * Determines if there are any recommendations to display (products or categories).
+     * @returns {boolean} True if there are product or category recommendations.
+     */
+    get hasRecommendations() {
+        return this.hasProductRecommendations || this.hasCategoryRecommendations;
+    }
+
+    /**
      * Handles category button click, emitting 'selectcategory' with name and id.
      * @param {Event} event - The click event from the category button.
      */
@@ -65,19 +89,26 @@ export default class productSearchRecommendations extends LightningElement {
     }
 
     /**
-     * Handles product card selection from the carousel, emitting 'showproduct' with name and id.
+     * Handles product card selection from the carousel, emitting 'showproduct' with name, id, and optionally url.
      * @param {CustomEvent} event - The custom event from the carousel with product details.
      */
     handleShowProduct(event) {
-        const { productName, productId } = event.detail;
+        const { productName, productId, productUrl } = event.detail;
 
         if (productName && productId) {
+            const eventDetail = {
+                name: productName,
+                id: productId,
+            };
+
+            // Include URL if provided
+            if (productUrl) {
+                eventDetail.url = productUrl;
+            }
+
             this.dispatchEvent(
                 new CustomEvent('showproduct', {
-                    detail: {
-                        name: productName,
-                        id: productId,
-                    },
+                    detail: eventDetail,
                 })
             );
         }

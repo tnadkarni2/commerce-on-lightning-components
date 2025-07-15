@@ -1,17 +1,19 @@
 <template lwc:render-mode="light">
     <!-- Main container with vertical grid layout -->
     <div
-        lwc:if={productData}
+        lwc:if={hasRecommendations}
         class="slds-grid slds-grid_vertical">
         <!-- Products description section -->
-        <div class="slds-col slds-m-bottom_small">
+        <div
+            lwc:if={hasProductRecommendations}
+            class="slds-col slds-m-bottom_small">
             <p class="products-description">{productsDescription}</p>
         </div>
 
         <!-- Product Carousel Section -->
         <!-- Uses the common carousel component to display product recommendations -->
         <div
-            lwc:if={productData}
+            lwc:if={hasProductRecommendations}
             class="slds-col">
             <c-common-carousel
                 product-data={productData}
@@ -22,7 +24,7 @@
         <!-- Categories Section -->
         <!-- Displays clickable category buttons for filtering -->
         <div
-            lwc:if={categoryData}
+            lwc:if={hasCategoryRecommendations}
             class="slds-col">
             <p class="categories-description slds-m-top_x-small">{categoriesDescription}</p>
             <!-- Grid layout for category buttons -->
