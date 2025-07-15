@@ -14,6 +14,7 @@ import addToCartMessageLabel from '@salesforce/label/c.TextMessage_addProductToC
 import addToCartMessageWithNoVariationsLabel from '@salesforce/label/c.TextMessage_addProductToCartWithNoVariations';
 import dynamicContentRegionAriaLabel from '@salesforce/label/c.Common_DynamicContent_Region_Aria_Label';
 import richTextMessageContentAriaLabel from '@salesforce/label/c.Common_DynamicContent_RichText_Region_Aria_Label';
+import invalidResponseMessageLabel from '@salesforce/label/c.TextMessage_invalidResponseMessage';
 
 export {
     applePayFailedLabel,
@@ -25,4 +26,5 @@ export {
     addToCartMessageWithNoVariationsLabel,
     dynamicContentRegionAriaLabel,
     richTextMessageContentAriaLabel,
+    invalidResponseMessageLabel,
 };

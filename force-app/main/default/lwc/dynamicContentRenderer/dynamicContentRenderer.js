@@ -16,6 +16,7 @@ import {
     addToCartMessageWithNoVariationsLabel,
     dynamicContentRegionAriaLabel,
     richTextMessageContentAriaLabel,
+    invalidResponseMessageLabel,
 } from './labels';
 
 import {
@@ -414,7 +415,7 @@ export default class DynamicContentRenderer extends LightningElement {
                 this._parsedMessageContent = chatbotContent; // Store the successfully parsed object
             } catch (error) {
                 // Chatbot message's staticContent.text is not valid JSON for structured content
-                this._parsedMessageContent = staticTextContent; // Store as plain string
+                this._parsedMessageContent = invalidResponseMessageLabel; // Store as plain string
                 this._currentContentType = ''; // Ensure it's handled as rich text
             }
         } else if (senderRole === ENDUSER && typeof staticTextContent === 'string') {

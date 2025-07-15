@@ -252,6 +252,18 @@ jest.mock(
     { virtual: true }
 );
 
+jest.mock(
+    '@salesforce/label/c.TextMessage_invalidResponseMessage',
+    () => {
+        return {
+            default: 'Unable to process the request. Please try again.',
+        };
+    },
+    { virtual: true }
+);
+// eslint-disable-next-line @lwc/lwc/no-async-operation
+const flushPromises = () => new Promise((resolve) => setTimeout(resolve));
+
 describe('c-dynamic-content-renderer', () => {
     let element;
     let mockSendTextMessage;
@@ -578,14 +590,18 @@ describe('c-dynamic-content-renderer', () => {
             expect(element).toBeDefined();
         });
 
-        it('should handle invalid JSON payload gracefully', () => {
+        it('should handle invalid JSON payload gracefully', async () => {
             const entry = {
                 entryPayload: 'INVALID JSON',
                 sender: { role: CHATBOT },
             };
 
             element.conversationEntry = entry;
+            await flushPromises(); // Wait for component to render
             expect(element).toBeDefined();
+            const errorMessage = element.querySelector('lightning-formatted-rich-text');
+            expect(errorMessage).not.toBeNull();
+            expect(errorMessage.value).toBe('Unable to process the request. Please try again.');
         });
 
         it('should handle missing sender role gracefully', () => {

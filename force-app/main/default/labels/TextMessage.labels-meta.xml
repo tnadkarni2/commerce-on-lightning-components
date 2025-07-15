@@ -35,4 +35,11 @@
         <protected>false</protected>
         <shortDescription>TextMessage_variantSelection</shortDescription>
     </labels>
+    <labels>
+        <fullName>TextMessage_invalidResponseMessage</fullName>
+        <value>Unable to process the request. Please try again.</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TextMessage_invalidResponseMessage</shortDescription>
+    </labels>
 </CustomLabels>
