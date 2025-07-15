@@ -30,11 +30,16 @@
                     class="slds-p-horizontal_medium"
                     variant={button.variant}
                     width="stretch"
-                    label={button.buttonLabel}
                     disabled={button.disabled}
                     assistive-text={button.assistiveText}
                     data-button-class={button.class}
-                    onclick={handleButtonClick}></c-common-button>
+                    onclick={handleButtonClick}>
+                    {button.buttonLabel}
+                    <lightning-icon
+                        icon-name="utility:new_window"
+                        size="xx-small"
+                        class="slds-m-left_x-small checkout-icon"></lightning-icon>
+                </c-common-button>
             </template>
         </div>
 
