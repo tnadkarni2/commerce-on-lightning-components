@@ -414,9 +414,13 @@ export default class DynamicContentRenderer extends LightningElement {
                 }
                 this._parsedMessageContent = chatbotContent; // Store the successfully parsed object
             } catch (error) {
-                // Chatbot message's staticContent.text is not valid JSON for structured content
-                this._parsedMessageContent = invalidResponseMessageLabel; // Store as plain string
                 this._currentContentType = ''; // Ensure it's handled as rich text
+                // Chatbot message's staticContent.text is not valid JSON for structured content
+                if (this._isValidTextString(staticTextContent)) {
+                    this._parsedMessageContent = staticTextContent; // Store as plain string
+                } else {
+                    this._parsedMessageContent = invalidResponseMessageLabel; // Store as plain string
+                }
             }
         } else if (senderRole === ENDUSER && typeof staticTextContent === 'string') {
             try {
@@ -441,6 +445,31 @@ export default class DynamicContentRenderer extends LightningElement {
             this._parsedMessageContent = staticTextContent;
             this._currentContentType = '';
         }
+    }
+
+    /**
+     * Checks if the provided content is a valid text string.
+     * @param {string} content - The content to check.
+     * @returns {boolean} `true` if the content is a valid text string, `false` otherwise.
+     * @private
+     */
+    _isValidTextString(content) {
+        // Check if content is null, undefined, or not a string
+        if (!content || typeof content !== 'string') {
+            return false;
+        }
+
+        // Check if it's a stringified object (starts with { or [)
+        if (content.trim().startsWith('{') || content.trim().startsWith('[')) {
+            return false;
+        }
+
+        // Check if it's empty or just whitespace
+        if (content.trim() === '') {
+            return false;
+        }
+
+        return true;
     }
 
     /**

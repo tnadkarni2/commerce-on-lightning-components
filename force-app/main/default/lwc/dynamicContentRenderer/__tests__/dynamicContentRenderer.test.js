@@ -599,6 +599,17 @@ describe('c-dynamic-content-renderer', () => {
             element.conversationEntry = entry;
             await flushPromises(); // Wait for component to render
             expect(element).toBeDefined();
+        });
+
+        it('should handle not text (incomplete JSON) payload gracefully', async () => {
+            const entry = {
+                entryPayload: '[INVALID JSON',
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+            await flushPromises(); // Wait for component to render
+            expect(element).toBeDefined();
             const errorMessage = element.querySelector('lightning-formatted-rich-text');
             expect(errorMessage).not.toBeNull();
             expect(errorMessage.value).toBe('Unable to process the request. Please try again.');
