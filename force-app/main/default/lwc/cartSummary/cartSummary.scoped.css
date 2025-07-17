@@ -36,7 +36,7 @@
     --ref-c-cart-summary-express-container-border-radius: var(--dxp-g-radius-base, 0.25rem);
 
     /* Checkout icon variables */
-    --ref-c-cart-summary-checkout-icon-color: var(--dxp-g-neutral-contrast-2);
+    --ref-c-cart-summary-checkout-icon-color: var(--dxp-g-success-contrast-2);
 
     /* Common button variables */
     --ref-c-common-button-color: var(--dxp-g-neutral-contrast-2);

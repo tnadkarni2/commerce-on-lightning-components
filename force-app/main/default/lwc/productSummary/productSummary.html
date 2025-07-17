@@ -1,35 +1,34 @@
 <template lwc:render-mode="light">
-    <div class="product-summary slds-grid">
-        <div class="item-image slds-col slds-no-flex">
+    <div class="product-summary slds-grid slds-grid_vertical-align-center">
+        <div class="item-image slds-col">
             <img
                 src={imageUrl}
                 alt={name} />
         </div>
-        <div
-            class="item-details slds-col slds-grid slds-grid_vertical slds-p-top_x-small slds-p-left_small slds-p-bottom_x-small">
+        <div class="item-details slds-col slds-grid slds-grid_vertical">
             <h3 class="item-name slds-col">{name}</h3>
-            <div class="item-meta-row slds-col slds-grid slds-grid_align-spread slds-grid_vertical-align-end">
-                <div class="item-meta-left slds-col">
-                    <template if:true={hasFacets}>
-                        <ul class="item-variants">
-                            <template
-                                for:each={facets}
-                                for:item="facet">
-                                <li
-                                    key={facet.type}
-                                    class="facet-item slds-p-vertical_xxx-small">
-                                    {facet.label}:
-                                    <span class="facet-value">{facet.value}</span>
-                                </li>
-                            </template>
-                        </ul>
-                    </template>
-                    <div class="item-quantity">
-                        {i18n.quantityLabelText}:
-                        <span class="item-quantity-value">{quantity}</span>
-                    </div>
+            <div class="slds-col">
+                <template if:true={hasFacets}>
+                    <ul class="item-variants">
+                        <template
+                            for:each={facets}
+                            for:item="facet">
+                            <li
+                                key={facet.type}
+                                class="facet-item slds-p-vertical_xxx-small">
+                                {facet.label}:
+                                <span class="facet-value">{facet.value}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+            </div>
+            <div class="slds-col slds-grid slds-wrap">
+                <div class="item-quantity slds-col slds-size_1-of-2 slds-p-bottom_xx-small">
+                    {i18n.quantityLabelText}:
+                    <span class="item-quantity-value">{quantity}</span>
                 </div>
-                <div class="item-price slds-col slds-no-flex slds-text-align_right">
+                <div class="item-price slds-col">
                     <template if:true={hasStandardPrice}>
                         <div
                             class="price-container"

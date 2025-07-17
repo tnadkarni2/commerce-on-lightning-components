@@ -70,7 +70,6 @@
     background-color: var(--ref-c-summary-details-background);
     color: var(--ref-c-summary-details-text-color);
     border-radius: var(--ref-c-summary-details-border-radius);
-    padding: var(--ref-c-summary-details-padding);
     font-size: var(--ref-c-summary-details-font-size);
     width: 100%;
     box-sizing: border-box;
