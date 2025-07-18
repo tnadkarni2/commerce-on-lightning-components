@@ -135,6 +135,7 @@ describe('c-product-details quantity buttons', () => {
         element.product = mockProduct;
         document.body.appendChild(element);
         await Promise.resolve();
+        element.quantityFlag = true;
     });
 
     afterEach(() => {
