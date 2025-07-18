@@ -262,7 +262,9 @@ export default class DynamicContentRenderer extends LightningElement {
     handlePayment(event) {
         if (event.detail && typeof event.detail === 'string') {
             // Success case - event.detail is the orderId string
-            this.configuration.util.sendTextMessage(`{"orderCompleted": {"orderNumber": "${event.detail}"}}`);
+            this.configuration.util.sendTextMessage(
+                `{"orderCompleted": {"className":"orderCompleted","orderNumber": "${event.detail}"}}`
+            );
         } else if (event.detail && typeof event.detail === 'object' && event.detail.status === 'cancel') {
             // Cancel case
             this.configuration.util.sendTextMessage(applePayCanceledLabel);

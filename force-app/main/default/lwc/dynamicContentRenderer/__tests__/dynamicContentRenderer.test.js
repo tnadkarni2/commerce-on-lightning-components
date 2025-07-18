@@ -994,7 +994,9 @@ describe('c-dynamic-content-renderer', () => {
 
                 element.handlePayment(event);
 
-                expect(mockSendTextMessage).toHaveBeenCalledWith('{"orderCompleted": {"orderNumber": "ORD-123"}}');
+                expect(mockSendTextMessage).toHaveBeenCalledWith(
+                    '{"orderCompleted": {"className":"orderCompleted","orderNumber": "ORD-123"}}'
+                );
             });
 
             it('should send apple pay failed message when event detail is null', () => {
