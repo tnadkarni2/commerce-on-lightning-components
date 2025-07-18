@@ -173,7 +173,7 @@ export default class ProductDetails extends LightningElement {
         return this._productData.vmat.some((matrixVariant) => {
             return (
                 matrixVariant?.vars?.[variantId] === optionValue &&
-                (matrixVariant?.ord === undefined || matrixVariant?.ord !== false)
+                (matrixVariant?.ord === undefined || matrixVariant?.ord === null || matrixVariant?.ord !== false)
             );
         });
     }

@@ -103,6 +103,9 @@ ul:not(.browser-default) li {
     height: 30px;
     border-radius: 50%;
     border: none;
+    -o-background-size: cover;
+    -moz-background-size: cover;
+    -webkit-background-size: cover;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
