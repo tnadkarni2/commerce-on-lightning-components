@@ -1,3 +1,17 @@
+/*
+ * commonCarousel.css
+ *
+ * This CSS file styles the CommonCarousel LWC. It employs a layered
+ * approach to styling, prioritizing consumer customization via public `--ref-c-`
+ * styling hooks, then leveraging Salesforce DXP (Lightning Web Runtime)
+ * theme hooks, and finally falling back to default values if neither are defined.
+ */
+
+:host {
+    display: block;
+    --ref-c--common-carousel-image-border-radius: 8px 8px 0 0;
+}
+
 /* ===== CAROUSEL SCROLL CONTAINER ===== */
 /* Generic horizontal scroller with smooth scrolling and snap behavior */
 .carousel-scroll-container {
@@ -13,11 +27,8 @@
     padding-top: var(--dxp-g-spacing-small, 0.5rem);
     padding-bottom: var(--dxp-g-spacing-small, 0.5rem);
     -ms-overflow-style: none;
-    scrollbar-width: none;
-}
-/* Hide scrollbar for webkit browsers */
-.carousel-scroll-container::-webkit-scrollbar {
-    display: none;
+    border-radius: var(--ref-c--common-carousel-image-border-radius);
+    /* scrollbar-width: none; */
 }
 
 /* ===== IMAGE CAROUSEL STYLES ===== */
@@ -95,8 +106,6 @@
     width: 100%;
     line-height: 0;
     overflow: hidden;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
 }
 /* Responsive image with cover fit */
 .product-image {

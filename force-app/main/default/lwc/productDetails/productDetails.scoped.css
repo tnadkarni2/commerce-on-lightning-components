@@ -1,23 +1,34 @@
+/*
+ * productDetails.css
+ *
+ * This CSS file styles the ProductDetails LWC. It employs a layered
+ * approach to styling, prioritizing consumer customization via public `--ref-c-`
+ * styling hooks, then leveraging Salesforce DXP (Lightning Web Runtime)
+ * theme hooks, and finally falling back to default values if neither are defined.
+ */
+
+:host {
+    --ref-c-product-title-font-size: var(--dxp-s-body-font-size, 1rem);
+    --ref-c-product-title-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-title-line-height: var(--dxp-s-body-line-height, 1.5rem);
+    --ref-c-product-description-font-size: var(--dxp-s-body-small-font-size, 0.875rem);
+    --ref-c-product-description-line-height: var(--dxp-s-text-heading-medium-line-height, 1.25rem);
+}
+
 ul:not(.browser-default) li {
     list-style-type: disc;
 }
 
 .product-title {
-    font-size: small;
-    font-weight: bold;
+    font-weight: var(--ref-c-product-title-font-weight);
+    font-size: var(--ref-c-product-title-font-size);
+    line-height: var(--ref-c-product-title-line-height);
 }
 
-.product-description {
-    font-size: smaller;
-}
-
+.product-description,
 .product-feature {
-    font-size: smaller;
-}
-
-.product-price {
-    font-size: medium;
-    font-weight: bold;
+    font-size: var(--ref-c-product-description-font-size);
+    line-height: var(--ref-c-product-description-line-height);
 }
 
 .button-checkout {
@@ -35,6 +46,7 @@ ul:not(.browser-default) li {
     --ref-c-common-link-primary-color-hover: var(--dxp-g-success-contrast-2);
     --ref-c-common-link-primary-color-focus: var(--dxp-g-success-contrast-2);
     --ref-c-common-link-primary-color-active: var(--dxp-g-success-contrast-2);
+    height: 2.75rem;
 }
 
 .quantity-increment-button,
@@ -76,6 +88,10 @@ ul:not(.browser-default) li {
 }
 
 .variant-button {
+    --ref-c-common-button-color: var(--dxp-g-root-contrast, #000);
+    --ref-c-common-button-color-hover: var(--dxp-g-root-contrast, #000);
+    --ref-c-common-button-color-focus: var(--dxp-g-root-contrast, #000);
+    --ref-c-common-button-color-active: var(--dxp-g-root-contrast, #000);
     background: var(--dxp-g-root, #fff);
     border: 0.08rem solid var(--dxp-g-neutral-1, #e2e2e2);
     border-radius: var(--dxp-s-button-radius-border, 1rem);
@@ -84,7 +100,6 @@ ul:not(.browser-default) li {
     cursor: pointer;
     transition: var(--dxp-c-button-neutral-transition, all 0.2s ease);
     padding: var(--dxp-g-spacing-small, 0.5rem) var(--dxp-g-spacing-medium, 1rem);
-    color: var(--dxp-g-default, black);
     margin: var(--dxp-g-spacing-xxsmall, 0.25rem);
     margin-left: 0rem;
 }
@@ -94,7 +109,11 @@ ul:not(.browser-default) li {
 }
 
 .variant-button.selected {
-    background: var(--dxp-g-neutral-contrast-3, #f3f3f3);
+    --ref-c-common-button-color: var(--dxp-g-root, #fff);
+    --ref-c-common-button-color-hover: var(--dxp-g-root, #fff);
+    --ref-c-common-button-color-focus: var(--dxp-g-root, #fff);
+    --ref-c-common-button-color-active: var(--dxp-g-root, #fff);
+    background: var(--dxp-g-root-contrast, #000);
     border-color: var(--dxp-g-brand-3, #333333);
 }
 
@@ -146,12 +165,6 @@ ul:not(.browser-default) li {
     opacity: 0.4;
     cursor: not-allowed;
     border: 2px dashed #ccc;
-}
-
-.strikethrough-price {
-    text-decoration: line-through;
-    color: var(--dxp-g-neutral-2);
-    margin-left: 10px;
 }
 
 .variant-selected-value {

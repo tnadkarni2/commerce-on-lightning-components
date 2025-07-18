@@ -87,7 +87,7 @@
     padding-bottom: 0;
 }
 
-.item-image img {
+img {
     max-width: var(--ref-c-product-summary-image-max-size);
     max-height: var(--ref-c-product-summary-image-max-size);
     width: auto;

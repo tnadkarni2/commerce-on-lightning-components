@@ -4,7 +4,7 @@
         <template lwc:if={filteredProductImageLinks.length}>
             <div class="slds-carousel-container image-carousel-container">
                 <!-- Horizontal scrollable container for product images -->
-                <div class="slds-scrollable_x carousel-scroll-container image-scroll-container">
+                <div class="slds-scrollable_x carousel-scroll-container">
                     <template
                         for:each={filteredProductImageLinks}
                         for:item="imageLink"
@@ -12,7 +12,7 @@
                         <!-- Individual image panel with lazy loading -->
                         <div
                             key={imageLink.url}
-                            class="slds-carousel__panel image-panel"
+                            class="slds-carousel__panel"
                             data-index={index}>
                             <img
                                 src={imageLink.url}
