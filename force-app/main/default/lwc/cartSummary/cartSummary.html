@@ -27,7 +27,6 @@
 
             <template if:true={shouldShowButton}>
                 <c-common-button
-                    class="slds-p-horizontal_medium"
                     variant={button.variant}
                     width="stretch"
                     disabled={button.disabled}
@@ -43,12 +42,14 @@
             </template>
         </div>
 
-        <div
-            class="cart-summary-footer-container slds-col slds-p-left_medium slds-p-right_medium slds-p-top_xx-small slds-p-bottom_xx-small"
-            data-id="footer">
-            <lightning-formatted-rich-text
-                class="cart-summary-footer"
-                value={footerMessage}></lightning-formatted-rich-text>
-        </div>
+        <template if:true={shouldShowFooter}>
+            <div
+                class="cart-summary-footer-container slds-col slds-p-bottom_x-small slds-p-horizontal_x-small"
+                data-id="footer">
+                <lightning-formatted-rich-text
+                    class="cart-summary-footer"
+                    value={footerMessage}></lightning-formatted-rich-text>
+            </div>
+        </template>
     </div>
 </template>

@@ -147,4 +147,11 @@
         <protected>false</protected>
         <shortDescription>Order_cartTotalsAssistiveText</shortDescription>
     </labels>
+    <labels>
+        <fullName>Order_orderIdLabel</fullName>
+        <value>Order ID</value>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_orderIdLabel</shortDescription>
+    </labels>
 </CustomLabels>

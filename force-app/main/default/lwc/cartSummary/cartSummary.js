@@ -81,6 +81,14 @@ export default class CartSummary extends LightningElement {
     }
 
     /**
+     * @description Determines if the footer should be displayed based on content availability
+     * @returns {boolean} True if footer message has content to display
+     */
+    get shouldShowFooter() {
+        return !!this.footerMessage.trim();
+    }
+
+    /**
      * @description Handles the expressLoaded event from c-express-payment component
      * @param {CustomEvent} event - The expressloaded event containing availability detail
      */
@@ -94,7 +102,8 @@ export default class CartSummary extends LightningElement {
      * @returns {string} CSS classes based on loading state.
      */
     get loadingContainerClass() {
-        return `loading-container slds-is-relative${this.isExpressLoaded ? ' loaded' : ''}`;
+        const baseClasses = 'loading-container slds-p-horizontal_x-small slds-p-top_xx-small slds-p-bottom_x-small';
+        return this.isExpressLoaded ? `${baseClasses} loaded` : baseClasses;
     }
 
     /**
@@ -102,7 +111,7 @@ export default class CartSummary extends LightningElement {
      * @returns {string} CSS classes based on loading state and availability.
      */
     get expressContainerClass() {
-        const baseClasses = 'express-container slds-col slds-p-left_medium slds-p-right_medium';
+        const baseClasses = 'express-container slds-col';
         return this.isExpressLoaded ? `${baseClasses} slds-p-bottom_x-small` : baseClasses;
     }
 

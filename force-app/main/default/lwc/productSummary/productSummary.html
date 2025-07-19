@@ -1,34 +1,40 @@
 <template lwc:render-mode="light">
-    <div class="product-summary slds-grid slds-grid_vertical-align-center">
-        <div class="slds-col">
+    <div class="product-summary slds-grid slds-size_1-of-1">
+        <div class="item-image slds-shrink-none">
             <img
                 src={imageUrl}
                 alt={name} />
         </div>
-        <div class="item-details slds-col slds-grid slds-grid_vertical">
-            <h3 class="item-name slds-col">{name}</h3>
-            <div class="slds-col">
+        <div
+            class="item-details slds-col slds-grow slds-grid slds-grid_vertical slds-p-horizontal_small slds-p-vertical_x-small">
+            <!-- Top: Item name -->
+            <h3 class="item-name slds-col slds-align-top slds-shrink-none">{name}</h3>
+
+            <!-- Middle: Facets (evenly spaced) -->
+            <div class="facets-container slds-col slds-grow slds-grid slds-grid_vertical slds-grid_align-center">
                 <template if:true={hasFacets}>
-                    <ul class="item-variants">
+                    <ul class="item-variants slds-grid slds-grid_vertical">
                         <template
                             for:each={facets}
                             for:item="facet">
                             <li
                                 key={facet.type}
-                                class="facet-item slds-p-vertical_xxx-small">
-                                {facet.label}:
+                                class="facet-item">
+                                {facet.label}
                                 <span class="facet-value">{facet.value}</span>
                             </li>
                         </template>
                     </ul>
                 </template>
             </div>
-            <div class="slds-col slds-grid slds-wrap">
-                <div class="item-quantity slds-col slds-size_1-of-2 slds-p-bottom_xx-small">
-                    {i18n.quantityLabelText}:
+
+            <!-- Bottom: Quantity left, Price right -->
+            <div class="bottom-row slds-col slds-grid slds-grid_align-spread slds-shrink-none">
+                <div class="item-quantity slds-col slds-text-align_left">
+                    {i18n.quantityLabelText}
                     <span class="item-quantity-value">{quantity}</span>
                 </div>
-                <div class="item-price slds-col">
+                <div class="item-price slds-col slds-no-flex slds-text-align_right">
                     <template if:true={hasStandardPrice}>
                         <div
                             class="price-container"

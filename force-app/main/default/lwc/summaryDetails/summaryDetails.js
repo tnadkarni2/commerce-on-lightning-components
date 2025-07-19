@@ -25,7 +25,7 @@ export default class SummaryDetails extends LightningElement {
      * currencyCode: String,
      * bodyMessage: String,
      * headerMessage: String,
-     * footerMessage: String
+     * id: String
      * }
      */
     @api details = {};
@@ -159,6 +159,14 @@ export default class SummaryDetails extends LightningElement {
     }
 
     /**
+     * Gets the order number for display in order confirmation mode.
+     * @returns {string} Order number from details
+     */
+    get orderNumber() {
+        return this.details?.id;
+    }
+
+    /**
      * Gets the summary message displayed in the header or a default fallback.
      * @returns {string} Summary information or default delivery message
      */
@@ -202,30 +210,6 @@ export default class SummaryDetails extends LightningElement {
      */
     get headerClasses() {
         return 'confirmation-header' + (this.isExpanded ? ' expanded' : '');
-    }
-
-    /**
-     * Gets the CSS classes for the confirmation title element based on mode.
-     * @returns {string} CSS classes for title styling based on content type
-     */
-    get confirmationTitleClasses() {
-        return `confirmation-title${this.isCartSummary ? ' cart-summary-title' : ''}`;
-    }
-
-    /**
-     * Determines if the footer section should be shown.
-     * @returns {boolean} True if the footer should be shown
-     */
-    get shouldShowFooter() {
-        return !this.isCartSummary && this.footerMessage;
-    }
-
-    /**
-     * Gets the footer message or a default fallback.
-     * @returns {string} Footer message
-     */
-    get footerMessage() {
-        return this.details?.footerMessage ?? this.i18n.footerMessage;
     }
 
     /**
@@ -274,11 +258,20 @@ export default class SummaryDetails extends LightningElement {
     }
 
     /**
-     * Gets the ARIA label for the expandable content region.
-     * @returns {string} ARIA label for the expandable content
+     * Gets the CSS classes for the clickable row button based on cart summary mode.
+     * @returns {string} CSS classes for clickable row button styling
      */
-    get expandableContentAriaLabel() {
-        return this.isCartSummary ? this.i18n.cartSummaryAssistiveText : this.i18n.orderSummaryAssistiveText;
+    get clickableRowClasses() {
+        const baseClasses = 'clickable-row slds-grid slds-grid_align-spread slds-p-horizontal_none';
+        return this.isCartSummary ? `${baseClasses} slds-p-vertical_small` : `${baseClasses} slds-p-bottom_x-small`;
+    }
+
+    /**
+     * Gets the CSS classes for the totals section based on cart summary mode.
+     * @returns {string} CSS classes for totals section styling
+     */
+    get totalsClasses() {
+        return this.isCartSummary ? 'totals slds-p-bottom_small' : 'totals slds-p-bottom_x-small';
     }
 
     /**

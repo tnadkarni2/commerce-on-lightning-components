@@ -8,18 +8,9 @@
 import { createElement } from 'lwc';
 import SummaryDetails from 'c/summaryDetails';
 
-// Mock the footer message label
-jest.mock(
-    '@salesforce/label/c.Order_footerMessage',
-    () => ({ default: 'Is there anything else I can help you with?' }),
-    {
-        virtual: true,
-    }
-);
-
 // Test data
 const mockOrderData = {
-    orderNumber: '12345',
+    id: '12345',
     currencyCode: 'USD',
     items: [
         { name: 'Product A', quantity: 1, itemSubtotal: 50.0, imageUrl: 'imgA.jpg' },
@@ -30,7 +21,6 @@ const mockOrderData = {
     taxes: 8.0,
     total: 118.0,
     bodyMessage: 'Expected delivery tomorrow.',
-    footerMessage: 'Is there anything else I can help you with?',
 };
 
 const mockCartData = {
@@ -47,7 +37,7 @@ const mockDataWithPromotionsAndDiscounts = {
     promotionsDiscount: -25.0,
     total: 2064.21,
     subtotal: 1949.92,
-    orderNumber: '00000601',
+    id: '00000601',
     items: [
         {
             variationValues: {},
@@ -130,11 +120,6 @@ describe('c-summary-details', () => {
 
             const productSummaryEls = element.querySelectorAll('c-product-summary');
             expect(productSummaryEls.length).toBe(0);
-
-            // Footer message should be visible with default message
-            const footerEl = element.querySelector('.footer-message lightning-formatted-rich-text');
-            expect(footerEl).not.toBeNull();
-            expect(footerEl.value).toBe('Is there anything else I can help you with?');
         });
 
         it('should render correctly with provided orderData when expanded', async () => {
@@ -170,11 +155,6 @@ describe('c-summary-details', () => {
                     formattedPrice: `$${mockOrderData.items[index].itemSubtotal.toFixed(2)}`,
                 });
             });
-
-            // Footer message should be visible when expanded
-            const footerEl = element.querySelector('.footer-message lightning-formatted-rich-text');
-            expect(footerEl).not.toBeNull();
-            expect(footerEl.value).toBe('Is there anything else I can help you with?');
         });
 
         it('should toggle expanded/collapsed state when clickable row is clicked', async () => {
@@ -310,7 +290,6 @@ describe('c-summary-details', () => {
             });
 
             const richTextEl = element.querySelector('lightning-formatted-rich-text');
-            expect(richTextEl).not.toBeNull();
             expect(richTextEl.value).toBe('');
         });
 
@@ -346,16 +325,6 @@ describe('c-summary-details', () => {
 
             const richTextEl = element.querySelector('lightning-formatted-rich-text');
             expect(richTextEl.value).toBe('');
-        });
-
-        it('should not display footer when in cart summary mode', async () => {
-            const element = await createComponent({
-                details: mockOrderData,
-                isCartSummary: true,
-            });
-
-            const footerEl = element.querySelector('.footer-message');
-            expect(footerEl).toBeNull();
         });
     });
 
@@ -565,19 +534,6 @@ describe('c-summary-details', () => {
         });
     });
 
-    it('displays footer message when collapsed with order details', async () => {
-        const element = await createComponent({ details: mockOrderData });
-
-        // Component should be collapsed by default
-        const caretIcon = element.querySelector('lightning-icon');
-        expect(caretIcon.iconName).toBe('utility:chevrondown');
-
-        // Footer message should be visible when details are collapsed
-        const footerEl = element.querySelector('.footer-message lightning-formatted-rich-text');
-        expect(footerEl).not.toBeNull();
-        expect(footerEl.value).toBe('Is there anything else I can help you with?');
-    });
-
     it('handles undefined details gracefully', async () => {
         const element = await createComponent({ details: undefined });
 
@@ -718,31 +674,6 @@ describe('c-summary-details', () => {
             // When headerMessage is empty in cart summary mode, title should be empty
             const titleEl = element.querySelector('.confirmation-title');
             expect(titleEl.textContent).toBe('');
-        });
-
-        it('should handle shouldShowFooter when in cart summary mode (line 199)', async () => {
-            const element = await createComponent({
-                details: mockOrderData,
-                isCartSummary: true,
-            });
-
-            // When in cart summary mode, footer should not be shown
-            const footerEl = element.querySelector('.footer-message');
-            expect(footerEl).toBeNull();
-        });
-
-        it('should handle shouldShowFooter when footerMessage is empty', async () => {
-            const dataWithoutFooter = { ...mockOrderData };
-            delete dataWithoutFooter.footerMessage;
-
-            const element = await createComponent({
-                details: dataWithoutFooter,
-                isCartSummary: false,
-            });
-
-            // When footerMessage is empty, footer still shows with default message
-            const footerEl = element.querySelector('.footer-message');
-            expect(footerEl).not.toBeNull();
         });
 
         it('should handle formattedCurrency with undefined currencyCode (line 53)', async () => {
@@ -960,7 +891,7 @@ describe('c-summary-details', () => {
 
     describe('Accessibility Features', () => {
         const accessibilityMockOrderData = {
-            orderNumber: '12345',
+            id: '12345',
             currencyCode: 'USD',
             items: [
                 { name: 'Product A', quantity: 1, itemSubtotal: 50.0, imageUrl: 'imgA.jpg' },
@@ -971,7 +902,6 @@ describe('c-summary-details', () => {
             taxes: 8.0,
             total: 118.0,
             bodyMessage: 'Expected delivery tomorrow.',
-            footerMessage: 'Is there anything else I can help you with?',
         };
 
         describe('ARIA Attributes and Roles', () => {

@@ -50,9 +50,11 @@ export default class ProductSummaryComponent extends LightningElement {
         return (this.item.variants || []).map((variant) => {
             // Added defensive check
             const label = variationAttributesMap.get(variant.type) || variant.type;
+            // Capitalize first letter of the label
+            const capitalizedLabel = label ? label.charAt(0).toUpperCase() + label.slice(1) : label;
             return {
                 ...variant,
-                label: label,
+                label: capitalizedLabel,
             };
         });
     }

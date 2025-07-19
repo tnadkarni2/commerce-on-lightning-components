@@ -170,3 +170,7 @@ ul:not(.browser-default) li {
 .variant-selected-value {
     font-weight: bold;
 }
+
+c-common-button {
+    height: 40px;
+}

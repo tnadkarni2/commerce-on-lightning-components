@@ -21,12 +21,12 @@
     --ref-c-cart-summary-border-radius: var(--dxp-g-spacing-small, 0.75rem);
 
     /* Spinner Overlay variables */
-    --ref-c-cart-summary-spinner-height: var(--dxp-g-height-small, 32px);
+    --ref-c-cart-summary-spinner-height: 40px;
     --ref-c-cart-summary-spinner-background: #ffffff;
-    --ref-c-cart-summary-spinner-border-color: #d8d8d8;
     --ref-c-cart-summary-spinner-border-radius: var(--dxp-g-radius-base, 0.25rem);
-    --ref-c-cart-summary-spinner-margin-horizontal: var(--dxp-g-spacing-medium, 1rem);
-    --ref-c-cart-summary-spinner-margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
+    --ref-c-cart-summary-spinner-margin-horizontal: var(--dxp-g-spacing-medium, 0.5rem);
+    --ref-c-cart-summary-spinner-margin-top: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    --ref-c-cart-summary-spinner-margin-bottom: var(--dxp-g-spacing-xxsmall, 0.25rem);
 
     /* Footer text variables */
     --ref-c-cart-summary-footer-font-size: var(--dxp-g-font-size-s, 12px);
@@ -34,9 +34,6 @@
 
     /* Express container border radius */
     --ref-c-cart-summary-express-container-border-radius: var(--dxp-g-radius-base, 0.25rem);
-
-    /* Checkout icon variables */
-    --ref-c-cart-summary-checkout-icon-color: var(--dxp-g-success-contrast-2);
 
     /* Common button variables */
     --ref-c-common-button-color: var(--dxp-g-neutral-contrast-2);
@@ -66,24 +63,20 @@
     min-height: var(--ref-c-cart-summary-spinner-height);
 }
 
-.loading-container.loaded {
-    min-height: auto;
-}
-
 .spinner-overlay {
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
+    left: var(--ref-c-cart-summary-spinner-margin-horizontal);
+    right: var(--ref-c-cart-summary-spinner-margin-horizontal);
     height: var(--ref-c-cart-summary-spinner-height);
     background-color: var(--ref-c-cart-summary-spinner-background);
-    border: 1px solid var(--ref-c-cart-summary-spinner-border-color);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 10;
     border-radius: var(--ref-c-cart-summary-spinner-border-radius);
-    margin: 0 var(--ref-c-cart-summary-spinner-margin-horizontal) var(--ref-c-cart-summary-spinner-margin-bottom);
+    margin-top: var(--ref-c-cart-summary-spinner-margin-top);
+    margin-bottom: var(--ref-c-cart-summary-spinner-margin-bottom);
 }
 
 .express-container {
@@ -95,7 +88,12 @@
     color: var(--ref-c-cart-summary-footer-text-color);
 }
 
+/* Common button height styling */
+c-common-button {
+    height: 40px;
+}
+
 /* Checkout icon styling to match button text color */
 c-common-button .checkout-icon {
-    --slds-c-icon-color-foreground-default: var(--ref-c-cart-summary-checkout-icon-color);
+    --slds-c-icon-color-foreground-default: currentColor;
 }

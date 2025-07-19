@@ -3,7 +3,7 @@
  * All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  * For full license text, see the LICENSE file in the repo
- * root or https://opensource.org/licenses/apache-2.0/
+ * root or https://opensource.org/licenses/apache-2-0/
  */
 import confirmationTitle from '@salesforce/label/c.Order_confirmationTitle';
 import subtotalLabel from '@salesforce/label/c.Order_subtotalLabel';
@@ -15,7 +15,7 @@ import totalLabel from '@salesforce/label/c.Order_totalLabel';
 import tbdLabel from '@salesforce/label/c.Order_tbdLabel';
 import freeShippingLabel from '@salesforce/label/c.Order_freeShippingLabel';
 import defaultDeliveryMessage from '@salesforce/label/c.Order_defaultDeliveryMessage';
-import footerMessage from '@salesforce/label/c.Order_footerMessage';
+import orderIdLabel from '@salesforce/label/c.Order_orderIdLabel';
 import orderSummaryAssistiveText from '@salesforce/label/c.Order_orderSummaryAssistiveText';
 import cartSummaryAssistiveText from '@salesforce/label/c.Order_cartSummaryAssistiveText';
 import toggleExpandAssistiveText from '@salesforce/label/c.Order_toggleExpandAssistiveText';
@@ -38,7 +38,7 @@ export {
     tbdLabel,
     freeShippingLabel,
     defaultDeliveryMessage,
-    footerMessage,
+    orderIdLabel,
     orderSummaryAssistiveText,
     cartSummaryAssistiveText,
     toggleExpandAssistiveText,

@@ -19,23 +19,17 @@
     --ref-c-summary-details-background: #f2f2f3;
     --ref-c-summary-details-text-color: var(--dxp-g-neutral-2, #333);
     --ref-c-summary-details-border-radius: var(--dxp-g-spacing-small, 0.75rem);
-    --ref-c-summary-details-padding: var(--dxp-g-spacing-xsmall, 0.5rem);
     --ref-c-summary-details-font-size: var(--dxp-g-font-size-1, 14px);
 
     /* Header & clickable row */
-    --ref-c-summary-details-header-padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
-    --ref-c-summary-details-clickable-padding: var(--dxp-g-spacing-xxsmall, 0.25rem);
     --ref-c-summary-details-clickable-border-radius: var(--dxp-g-spacing-xxxsmall, 0.125rem);
-    --ref-c-summary-details-focus-outline-color: var(--dxp-g-focus, #005fcc);
     --ref-c-summary-details-clickable-row-hover-background: var(--dxp-g-neutral-1, #e0e0e0);
 
     /* Title & message */
     --ref-c-summary-details-title-font-size: var(--dxp-g-font-size-1, 14px);
     --ref-c-summary-details-title-color: var(--dxp-g-text-color-primary, #1c1c1c);
-    --ref-c-summary-details-title-margin-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
     --ref-c-summary-details-title-font-weight: var(--dxp-g-font-weight-bold, 600);
     --ref-c-summary-details-title-line-height: var(--dxp-g-line-height-heading, 1.5);
-    --ref-c-summary-details-title-padding-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
     --ref-c-summary-details-cart-title-font-weight: var(--dxp-g-font-weight-regular, 400);
 
     --ref-c-summary-details-message-font-size: var(--dxp-g-font-size-1, 14px);
@@ -43,24 +37,15 @@
     --ref-c-summary-details-message-line-height: var(--dxp-g-line-height-text, 1.25);
 
     /* Totals section */
-    --ref-c-summary-details-totals-padding-bottom: var(--dxp-g-spacing-small, 0.75rem);
     --ref-c-summary-details-row-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-row-padding-bottom: var(--dxp-g-spacing-xxxsmall, 0.25rem);
     --ref-c-summary-details-label-color: var(--dxp-g-neutral-4, #1c1c1c);
     --ref-c-summary-details-label-font-size: var(--dxp-g-font-size-1, 14px);
     --ref-c-summary-details-value-color: var(--dxp-g-text-color-primary, #181818);
     --ref-c-summary-details-value-font-size: var(--dxp-g-font-size-1, 14px);
     --ref-c-summary-details-total-font-size: var(--dxp-g-font-size-2, 16px);
     --ref-c-summary-details-total-color: var(--dxp-g-text-color-primary, #181818);
-    --ref-c-summary-details-total-padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
     --ref-c-summary-details-total-font-weight: var(--dxp-g-font-weight-bold, 600);
     --ref-c-summary-details-total-line-height: var(--dxp-g-line-height-text, 1.25);
-
-    /* Footer */
-    --ref-c-summary-details-footer-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-footer-color: var(--dxp-g-neutral-4, #444);
-    --ref-c-summary-details-footer-line-height: var(--dxp-g-line-height-text, 1.25);
-    --ref-c-summary-details-footer-border-color: var(--dxp-g-neutral-1, #e0e0e0);
 
     /* Caret */
     --ref-c-summary-details-caret-min-width: 24px;
@@ -71,12 +56,7 @@
     color: var(--ref-c-summary-details-text-color);
     border-radius: var(--ref-c-summary-details-border-radius);
     font-size: var(--ref-c-summary-details-font-size);
-    width: 100%;
     box-sizing: border-box;
-}
-
-.confirmation-header {
-    padding-bottom: var(--ref-c-summary-details-header-padding-bottom);
 }
 
 /* Styles for the button element */
@@ -85,27 +65,14 @@
     background: none;
     font: inherit;
     color: inherit;
-    text-align: left;
-    margin: 0;
-    padding: var(--ref-c-summary-details-clickable-padding);
     appearance: none;
     width: 100%;
 
-    /* Existing styles from the div, now applied to button */
+    /* Button specific styles */
     cursor: pointer;
     border-radius: var(--ref-c-summary-details-clickable-border-radius);
     transition: background-color 0.2s ease;
-    align-items: center;
     outline: none;
-
-    /* SLDS grid classes */
-    display: flex;
-    justify-content: space-between;
-}
-
-.clickable-row:focus {
-    outline: 2px solid var(--ref-c-summary-details-focus-outline-color);
-    outline-offset: 2px;
 }
 
 .clickable-row:hover {
@@ -117,9 +84,6 @@
 }
 
 .caret-container {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
     min-width: var(--ref-c-summary-details-caret-min-width);
 }
 
@@ -131,21 +95,18 @@
 .confirmation-title {
     font-size: var(--ref-c-summary-details-title-font-size);
     color: var(--ref-c-summary-details-title-color);
-    margin-bottom: var(--ref-c-summary-details-title-margin-bottom);
     font-weight: var(--ref-c-summary-details-title-font-weight);
     line-height: var(--ref-c-summary-details-title-line-height);
-    padding-bottom: var(--ref-c-summary-details-title-padding-bottom);
-    border-bottom: 1px solid var(--ref-c-summary-details-footer-border-color);
 }
 
 .confirmation-title.cart-summary-title {
     font-weight: var(--ref-c-summary-details-cart-title-font-weight);
+    border-bottom: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
 }
 
 .delivery-message {
     font-size: var(--ref-c-summary-details-message-font-size);
     color: var(--ref-c-summary-details-message-color);
-    margin: 0;
     font-weight: var(--dxp-g-font-weight-regular, 400);
     line-height: var(--ref-c-summary-details-message-line-height);
 }
@@ -161,21 +122,8 @@
     max-height: 1000px;
 }
 
-.items {
-    padding-bottom: var(--ref-c-summary-details-totals-padding-bottom);
-}
-
-.totals {
-    padding-bottom: var(--ref-c-summary-details-totals-padding-bottom);
-}
-
 .summary-row {
     font-size: var(--ref-c-summary-details-row-font-size);
-}
-
-.summary-row:nth-child(1),
-.summary-row:nth-child(2) {
-    padding-bottom: var(--ref-c-summary-details-row-padding-bottom);
 }
 
 .summary-label {
@@ -198,11 +146,18 @@
     color: var(--ref-c-summary-details-total-color);
     font-weight: var(--ref-c-summary-details-total-font-weight);
     line-height: var(--ref-c-summary-details-total-line-height);
-    padding-top: var(--ref-c-summary-details-total-padding-top);
 }
 
-.footer-message {
-    font-size: var(--ref-c-summary-details-footer-font-size);
-    color: var(--ref-c-summary-details-footer-color);
-    line-height: var(--ref-c-summary-details-footer-line-height);
+.order-id-label {
+    font-size: var(--ref-c-summary-details-message-font-size);
+    font-weight: var(--dxp-g-font-weight-regular, 400);
+    line-height: var(--ref-c-summary-details-message-line-height);
+    color: var(--ref-c-summary-details-message-color);
+}
+
+.order-id-number {
+    font-weight: var(--dxp-g-font-weight-bold, 600);
+    font-size: var(--ref-c-summary-details-message-font-size);
+    line-height: var(--ref-c-summary-details-message-line-height);
+    color: var(--ref-c-summary-details-message-color);
 }

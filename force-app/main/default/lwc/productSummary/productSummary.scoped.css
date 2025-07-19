@@ -19,23 +19,18 @@
     /* Container styling */
     --ref-c-product-summary-background: #ffffff;
     --ref-c-product-summary-padding: 0;
-    --ref-c-product-summary-margin-bottom: var(--dxp-g-spacing-small, 0.75rem);
+    --ref-c-product-summary-border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
+    --ref-c-product-summary-border: var(--dxp-g-border-width-thin, 1px) solid var(--dxp-g-neutral-2, #eaeaea);
 
     /* Image styling */
     --ref-c-product-summary-image-max-size: 100px;
     --ref-c-product-summary-image-border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
 
-    /* Item Details spacing */
-    --ref-c-product-summary-details-padding-top: var(--dxp-g-spacing-xsmall, 0.5rem);
-    --ref-c-product-summary-details-padding-left: var(--dxp-g-spacing-xsmall, 0.5rem);
-    --ref-c-product-summary-details-padding-right: var(--dxp-g-spacing-xsmall, 0.5rem);
-    --ref-c-product-summary-details-padding-bottom: var(--dxp-g-spacing-xsmall, 0.5rem);
-
     /* Item Name */
     --ref-c-product-summary-name-color: var(--dxp-g-text-color-primary, #1c1c1c);
     --ref-c-product-summary-name-margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
     --ref-c-product-summary-name-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-product-summary-name-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-name-font-weight: var(--dxp-g-font-weight-bold, 700);
     --ref-c-product-summary-name-line-height: var(--dxp-g-line-height-text, 1.25);
 
     /* Item Variants & Quantity */
@@ -60,7 +55,7 @@
     --ref-c-product-summary-price-padding-top: var(--dxp-g-spacing-xxxsmall, 0.125rem);
     --ref-c-product-summary-price-color: var(--dxp-g-text-color-primary, #1c1c1c);
     --ref-c-product-summary-price-font-size: var(--dxp-g-font-size-s, 12px);
-    --ref-c-product-summary-price-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-price-font-weight: var(--dxp-g-font-weight-bold, 700);
     --ref-c-product-summary-price-line-height: var(--dxp-g-line-height-text-compact, 1.2);
 
     --ref-c-product-summary-price-container-gap: var(--dxp-g-spacing-xsmall, 0.5rem);
@@ -72,7 +67,7 @@
 
     --ref-c-product-summary-current-price-font-size: var(--dxp-g-font-size-1, 14px);
     --ref-c-product-summary-current-price-color: var(--dxp-g-text-color-primary, #1c1c1c);
-    --ref-c-product-summary-current-price-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-current-price-font-weight: var(--dxp-g-font-weight-bold, 700);
     --ref-c-product-summary-current-price-line-height: var(--dxp-g-line-height-text, 1.25);
 }
 
@@ -80,6 +75,8 @@
     background-color: var(--ref-c-product-summary-background);
     padding: var(--ref-c-product-summary-padding);
     margin-bottom: var(--ref-c-product-summary-margin-bottom);
+    border-radius: var(--ref-c-product-summary-border-radius);
+    border: var(--ref-c-product-summary-border);
 }
 
 .product-summary:last-child {
@@ -100,10 +97,7 @@ img {
 .item-details {
     min-width: 0;
     overflow: hidden;
-    padding-top: var(--ref-c-product-summary-details-padding-top);
-    padding-left: var(--ref-c-product-summary-details-padding-left);
-    padding-bottom: var(--ref-c-product-summary-details-padding-bottom);
-    padding-right: var(--ref-c-product-summary-details-padding-right);
+    min-height: 100px; /* Ensure minimum height for proper distribution */
 }
 
 .item-name {
@@ -115,12 +109,20 @@ img {
     margin-top: 0;
 }
 
+/* Container for facets that grows to fill available space */
+.facets-container {
+    /* Custom flex properties for even spacing will be handled by SLDS classes */
+}
+
 .item-variants {
     color: var(--ref-c-product-summary-meta-color);
     margin-bottom: var(--ref-c-product-summary-variants-margin-bottom);
     list-style: none;
     padding-left: 0;
     margin-left: 0;
+    /* Custom flex properties for even spacing */
+    justify-content: space-evenly;
+    height: 100%;
 }
 
 .facet-item {
@@ -129,8 +131,9 @@ img {
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: var(--ref-c-product-summary-facet-font-size);
-    font-weight: var(--dxp-g-font-weight-regular, 400);
+    font-weight: var(--dxp-g-font-weight-bold, 700);
     line-height: var(--ref-c-product-summary-facet-line-height);
+    margin: var(--dxp-g-spacing-xxxsmall, 0.125rem) 0;
 }
 
 .facet-value {

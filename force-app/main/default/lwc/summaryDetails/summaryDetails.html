@@ -1,23 +1,23 @@
 <template lwc:render-mode="light">
     <div
-        class="summary"
+        class="summary slds-p-horizontal_x-small"
         role="region"
         aria-label={summaryAriaLabel}>
         <div class={headerClasses}>
             <div class="header-content slds-col">
                 <template if:true={isCartSummary}>
-                    <div class={confirmationTitleClasses}>
+                    <div class="confirmation-title cart-summary-title slds-p-top_xx-small slds-p-bottom_small">
                         <h2>
                             <lightning-formatted-rich-text value={confirmationTitle}></lightning-formatted-rich-text>
                         </h2>
                     </div>
                 </template>
                 <template if:false={isCartSummary}>
-                    <h2 class={confirmationTitleClasses}>{confirmationTitle}</h2>
+                    <h2 class="confirmation-title slds-p-top_xx-small slds-p-bottom_x-small">{confirmationTitle}</h2>
                 </template>
 
                 <button
-                    class="clickable-row slds-grid slds-grid_align-spread"
+                    class={clickableRowClasses}
                     onclick={handleToggleExpanded}
                     aria-label={toggleButtonAriaLabel}
                     aria-expanded={isExpanded}
@@ -28,11 +28,11 @@
                             value={cartSummaryBodyMessage}></lightning-formatted-rich-text>
                     </template>
                     <template if:false={isCartSummary}>
-                        <p class="delivery-message slds-col">{summaryMessage}</p>
+                        <p class="delivery-message slds-col slds-m-around_none">{summaryMessage}</p>
                     </template>
 
                     <div
-                        class="caret-container slds-col slds-no-flex"
+                        class="caret-container slds-col slds-no-flex slds-p-left_small"
                         aria-hidden="true">
                         <lightning-icon
                             icon-name={caretIconName}
@@ -48,8 +48,17 @@
             class={expandableContentClasses}
             aria-live="polite">
             <template if:true={isExpanded}>
+                <template if:false={isCartSummary}>
+                    <template if:true={orderNumber}>
+                        <div class="slds-p-bottom_medium slds-p-top_x-small">
+                            <span class="order-id-label">{i18n.orderIdLabel}</span>
+                            <span class="order-id-number slds-p-left_x-small">#{orderNumber}</span>
+                        </div>
+                    </template>
+                </template>
+
                 <div
-                    class="items"
+                    class="items slds-p-bottom_x-small"
                     role="list"
                     aria-label={itemsAriaLabel}>
                     <template
@@ -57,17 +66,18 @@
                         for:item="item">
                         <div
                             role="listitem"
-                            key={item.name}>
+                            key={item.name}
+                            class="slds-p-bottom_x-small">
                             <c-product-summary item={item}></c-product-summary>
                         </div>
                     </template>
                 </div>
 
                 <div
-                    class="totals"
+                    class={totalsClasses}
                     role="region"
                     aria-label={totalsAriaLabel}>
-                    <div class="summary-row slds-grid slds-grid_align-spread">
+                    <div class="summary-row slds-grid slds-grid_align-spread slds-p-bottom_xxx-small">
                         <span
                             class="summary-label slds-col"
                             id="subtotal-label">
@@ -81,7 +91,7 @@
                     </div>
 
                     <template if:true={hasPromotions}>
-                        <div class="summary-row slds-grid slds-grid_align-spread">
+                        <div class="summary-row slds-grid slds-grid_align-spread slds-p-bottom_xxx-small">
                             <span
                                 class="summary-label slds-col"
                                 id="promotions-label">
@@ -95,7 +105,7 @@
                         </div>
                     </template>
 
-                    <div class="summary-row slds-grid slds-grid_align-spread">
+                    <div class="summary-row slds-grid slds-grid_align-spread slds-p-bottom_xxx-small">
                         <span
                             class="summary-label slds-col"
                             id="shipping-label">
@@ -109,7 +119,7 @@
                     </div>
 
                     <template if:true={hasShippingDiscount}>
-                        <div class="summary-row slds-grid slds-grid_align-spread">
+                        <div class="summary-row slds-grid slds-grid_align-spread slds-p-bottom_xxx-small">
                             <span
                                 class="summary-label slds-col"
                                 id="shipping-discount-label">
@@ -123,7 +133,7 @@
                         </div>
                     </template>
 
-                    <div class="summary-row slds-grid slds-grid_align-spread">
+                    <div class="summary-row slds-grid slds-grid_align-spread slds-p-bottom_x-small">
                         <span
                             class="summary-label slds-col"
                             id="taxes-label">
@@ -151,11 +161,5 @@
                 </div>
             </template>
         </div>
-
-        <template if:true={shouldShowFooter}>
-            <div class="footer-message">
-                <lightning-formatted-rich-text value={footerMessage}></lightning-formatted-rich-text>
-            </div>
-        </template>
     </div>
 </template>

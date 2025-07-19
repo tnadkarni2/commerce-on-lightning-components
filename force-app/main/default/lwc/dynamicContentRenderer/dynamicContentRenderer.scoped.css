@@ -27,11 +27,14 @@
      * 4. The hardcoded fallback value provided within the `var()` function (your component's default).
      */
 
+    /* Font styling hooks for child components */
+    --ref-c-dynamic-content-renderer-font-family: 'GT America Trial', sans-serif;
+
     /* Agent/Chatbot Message Bubble Styling */
     --ref-c-dynamic-content-renderer-agent-background-color: var(--dxp-g-color-surface-3, #f2f2f3);
     --ref-c-dynamic-content-renderer-agent-text-color: var(--dxp-g-root-contrast, #333333);
     --ref-c-dynamic-content-renderer-agent-border-radius: 10px 10px 10px 0;
-    --ref-c-dynamic-content-renderer-agent-padding: var(--dxp-g-spacing-2, 0.5em);
+    --ref-c-dynamic-content-renderer-agent-padding: var(--dxp-g-spacing-2, 0.5rem);
 
     /* EndUser Message Bubble Styling */
     --ref-c-dynamic-content-renderer-enduser-background-color: var(--dxp-g-brand, #005290);
@@ -40,10 +43,10 @@
         var(--slds-g-color-neutral-base-100, #fff)
     );
     --ref-c-dynamic-content-renderer-enduser-border-radius: 10px 10px 0 10px;
-    --ref-c-dynamic-content-renderer-enduser-padding: var(--dxp-g-spacing-2, 0.5em);
+    --ref-c-dynamic-content-renderer-enduser-padding: var(--dxp-g-spacing-2, 0.5rem);
 
     /* Text content styling within any message bubble */
-    --ref-c-dynamic-content-renderer-text-font-size: var(--dxp-s-body-small-font-size, 0.875em);
+    --ref-c-dynamic-content-renderer-text-font-size: var(--dxp-s-body-small-font-size, 0.875rem);
     --ref-c-dynamic-content-renderer-text-line-height: var(--dxp-s-body-line-height, 1.25);
 
     /* Optional: Global spacing between message bubbles */
@@ -62,6 +65,20 @@
     margin-bottom: var(--ref-c-dynamic-content-renderer-bubble-spacing-bottom);
     max-width: 100%; /* Common for chat bubbles to prevent taking full width */
     word-wrap: break-word; /* Prevents long words/URLs from overflowing the bubble */
+    font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
+}
+
+/*
+ * Apply font to all child Lightning Web Components
+ * These selectors target the custom element tags for child components
+ */
+:host c-product-search-recommendations,
+:host c-product-details,
+:host c-cart-summary,
+:host c-summary-details,
+:host lightning-formatted-rich-text,
+:host lightning-formatted-text {
+    font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
 }
 
 /*
@@ -75,6 +92,7 @@
     border-radius: var(--ref-c-dynamic-content-renderer-agent-border-radius);
     float: left; /* Aligns agent/chatbot messages to the left */
     padding: var(--ref-c-dynamic-content-renderer-agent-padding);
+    font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
 }
 
 /*
@@ -87,6 +105,7 @@
     margin-left: auto; /* Pushes the end-user's bubble to the right */
     padding: var(--ref-c-dynamic-content-renderer-enduser-padding);
     border-radius: var(--ref-c-dynamic-content-renderer-enduser-border-radius);
+    font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
 }
 
 /*
@@ -100,4 +119,5 @@ lightning-formatted-text {
     /* Targets all instances of lightning-formatted-text */
     font-size: var(--ref-c-dynamic-content-renderer-text-font-size);
     line-height: var(--ref-c-dynamic-content-renderer-text-line-height);
+    font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
 }
