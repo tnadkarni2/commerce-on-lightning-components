@@ -76,9 +76,9 @@ describe('c-product-details positive cases', () => {
         const handler = jest.fn();
         element.addEventListener('addtocart', handler);
 
-        const button = element.querySelector('.button-checkout');
-        expect(button).not.toBeNull();
-        button.click();
+        const button = element.querySelectorAll('.button-checkout');
+        expect(button[1]).not.toBeNull();
+        button[1].click();
 
         expect(handler).toHaveBeenCalled();
         expect(handler.mock.calls[0][0].detail).toEqual({
