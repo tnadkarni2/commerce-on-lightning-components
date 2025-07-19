@@ -28,13 +28,13 @@
             class="slds-col">
             <p class="categories-description slds-m-top_x-small">{categoriesDescription}</p>
             <!-- Grid layout for category buttons -->
-            <div class="slds-grid slds-wrap slds-m-top_x-small">
+            <div class="slds-grid slds-wrap slds-m-top_small">
                 <template
                     for:each={categoryData}
                     for:item="category">
                     <!-- Individual category button container -->
                     <div
-                        class="slds-col slds-m-right_xx-small slds-m-bottom_xx-small"
+                        class="slds-m-right_xx-small slds-m-bottom_xx-small"
                         key={category.id}>
                         <!-- Clickable category button with hover effects -->
                         <button

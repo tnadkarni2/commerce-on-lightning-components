@@ -27,7 +27,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 10em; /* Prevent buttons from becoming too wide */
+    max-width: 20.563em; /* Prevent buttons from becoming too wide */
     min-width: 0;
     display: inline-block;
 }
@@ -54,6 +54,6 @@
     .category-button {
         font-size: var(--dxp-g-font-size-1, 0.7rem);
         padding: 0.25em 1em;
-        max-width: 8em; /* Smaller max width on mobile */
+        max-width: 20.563em; /* Smaller max width on mobile */
     }
 }
