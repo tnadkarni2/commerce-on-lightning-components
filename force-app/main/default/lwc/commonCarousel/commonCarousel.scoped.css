@@ -102,7 +102,6 @@
 /* ===== PRODUCT CARD IMAGE ===== */
 /* Fixed height container for product images */
 .product-image-container {
-    height: 8rem;
     width: 100%;
     line-height: 0;
     overflow: hidden;

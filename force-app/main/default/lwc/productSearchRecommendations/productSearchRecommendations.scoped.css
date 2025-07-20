@@ -19,8 +19,6 @@
     background-color: var(--dxp-g-root, #fff);
     border: 1px solid var(--dxp-g-neutral-2, #e0e0e0);
     padding: 0.375em 1.25em;
-    margin-right: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    margin-bottom: var(--dxp-g-spacing-xxsmall, 0.25rem);
     transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
     cursor: pointer;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
