@@ -16,59 +16,65 @@
     display: block;
     box-sizing: border-box;
 
+    /* Font family - GT America Trial */
+    --ref-c-product-summary-font-family: 'GT America Trial', var(--dxp-g-font-family-body, sans-serif);
+
     /* Container styling */
     --ref-c-product-summary-background: #ffffff;
     --ref-c-product-summary-padding: 0;
-    --ref-c-product-summary-border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    --ref-c-product-summary-border: var(--dxp-g-border-width-thin, 1px) solid var(--dxp-g-neutral-2, #eaeaea);
+    --ref-c-product-summary-border-radius: 5px;
+    --ref-c-product-summary-border: var(--dxp-g-border-width-thin, 1px) solid var(--dxp-g-neutral, #eaeaea);
 
     /* Image styling */
     --ref-c-product-summary-image-max-size: 100px;
     --ref-c-product-summary-image-border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
 
-    /* Item Name */
-    --ref-c-product-summary-name-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    /* Item Name - GT America Trial, Weight: Medium, Size: 14, Line height: 20 */
+    --ref-c-product-summary-name-color: #1c1c1c;
     --ref-c-product-summary-name-margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
-    --ref-c-product-summary-name-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-product-summary-name-font-weight: var(--dxp-g-font-weight-bold, 700);
-    --ref-c-product-summary-name-line-height: var(--dxp-g-line-height-text, 1.25);
+    --ref-c-product-summary-name-font-size: 14px;
+    --ref-c-product-summary-name-font-weight: 500;
+    --ref-c-product-summary-name-line-height: 20px;
+    --ref-c-product-summary-name-letter-spacing: -1%;
 
-    /* Item Variants & Quantity */
-    --ref-c-product-summary-meta-color: var(--dxp-g-neutral-4, #444);
+    /* Item Variants & Quantity - GT America Trial, Weight: Regular, Size: 12, Line height: 17 */
+    --ref-c-product-summary-meta-color: #444444;
     --ref-c-product-summary-variants-margin-bottom: var(--dxp-g-spacing-xxxsmall, 0.125rem);
-    --ref-c-product-summary-facet-font-size: var(--dxp-g-font-size-s, 12px);
-    --ref-c-product-summary-facet-line-height: var(
-        --dxp-g-line-height-text-compact,
-        1.2
-    ); /* For more compact line height */
-    --ref-c-product-summary-facet-value-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-facet-font-size: 12px;
+    --ref-c-product-summary-facet-line-height: 17px;
+    --ref-c-product-summary-facet-letter-spacing: -1%;
+    --ref-c-product-summary-facet-value-color: #1c1c1c;
     --ref-c-product-summary-facet-value-margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    --ref-c-product-summary-facet-value-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-facet-value-font-weight: 400;
 
-    --ref-c-product-summary-quantity-font-size: var(--dxp-g-font-size-s, 12px);
-    --ref-c-product-summary-quantity-line-height: var(--dxp-g-line-height-text-compact, 1.2);
-    --ref-c-product-summary-quantity-value-color: var(--dxp-g-text-color-primary, #1c1c1c);
+    --ref-c-product-summary-quantity-font-size: 12px;
+    --ref-c-product-summary-quantity-line-height: 17px;
+    --ref-c-product-summary-quantity-letter-spacing: -1%;
+    --ref-c-product-summary-quantity-value-color: #1c1c1c;
     --ref-c-product-summary-quantity-value-margin-left: var(--dxp-g-spacing-xxsmall, 0.25rem);
-    --ref-c-product-summary-quantity-value-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-summary-quantity-value-font-weight: 400;
 
-    /* Item Price */
+    /* Item Price - GT America Trial, Weight: Regular, Size: 12, Line height: 17 */
     --ref-c-product-summary-price-padding-top: var(--dxp-g-spacing-xxxsmall, 0.125rem);
-    --ref-c-product-summary-price-color: var(--dxp-g-text-color-primary, #1c1c1c);
-    --ref-c-product-summary-price-font-size: var(--dxp-g-font-size-s, 12px);
-    --ref-c-product-summary-price-font-weight: var(--dxp-g-font-weight-bold, 700);
-    --ref-c-product-summary-price-line-height: var(--dxp-g-line-height-text-compact, 1.2);
+    --ref-c-product-summary-price-color: #1c1c1c;
+    --ref-c-product-summary-price-font-size: 12px;
+    --ref-c-product-summary-price-font-weight: 400;
+    --ref-c-product-summary-price-line-height: 17px;
+    --ref-c-product-summary-price-letter-spacing: -1%;
 
     --ref-c-product-summary-price-container-gap: var(--dxp-g-spacing-xsmall, 0.5rem);
 
-    --ref-c-product-summary-original-price-font-size: var(--dxp-g-font-size-s, 12px);
-    --ref-c-product-summary-original-price-color: var(--dxp-g-neutral-5, #666);
-    --ref-c-product-summary-original-price-font-weight: var(--dxp-g-font-weight-regular, 400);
-    --ref-c-product-summary-original-price-line-height: var(--dxp-g-line-height-text-compact, 1.2);
+    --ref-c-product-summary-original-price-font-size: 12px;
+    --ref-c-product-summary-original-price-color: #747474;
+    --ref-c-product-summary-original-price-font-weight: 400;
+    --ref-c-product-summary-original-price-line-height: 17px;
+    --ref-c-product-summary-original-price-letter-spacing: -1%;
 
-    --ref-c-product-summary-current-price-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-product-summary-current-price-color: var(--dxp-g-text-color-primary, #1c1c1c);
-    --ref-c-product-summary-current-price-font-weight: var(--dxp-g-font-weight-bold, 700);
-    --ref-c-product-summary-current-price-line-height: var(--dxp-g-line-height-text, 1.25);
+    --ref-c-product-summary-current-price-font-size: 12px;
+    --ref-c-product-summary-current-price-color: #1c1c1c;
+    --ref-c-product-summary-current-price-font-weight: 400;
+    --ref-c-product-summary-current-price-line-height: 17px;
+    --ref-c-product-summary-current-price-letter-spacing: -1%;
 }
 
 .product-summary {
@@ -77,10 +83,10 @@
     margin-bottom: var(--ref-c-product-summary-margin-bottom);
     border-radius: var(--ref-c-product-summary-border-radius);
     border: var(--ref-c-product-summary-border);
+    font-family: var(--ref-c-product-summary-font-family);
 }
 
 .product-summary:last-child {
-    border-bottom: none;
     padding-bottom: 0;
 }
 
@@ -106,6 +112,7 @@ img {
     font-size: var(--ref-c-product-summary-name-font-size);
     font-weight: var(--ref-c-product-summary-name-font-weight);
     line-height: var(--ref-c-product-summary-name-line-height);
+    letter-spacing: var(--ref-c-product-summary-name-letter-spacing);
     margin-top: 0;
 }
 
@@ -131,8 +138,9 @@ img {
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: var(--ref-c-product-summary-facet-font-size);
-    font-weight: var(--dxp-g-font-weight-bold, 700);
+    font-weight: var(--dxp-g-font-weight-regular, 400);
     line-height: var(--ref-c-product-summary-facet-line-height);
+    letter-spacing: var(--ref-c-product-summary-facet-letter-spacing);
     margin: var(--dxp-g-spacing-xxxsmall, 0.125rem) 0;
 }
 
@@ -148,6 +156,7 @@ img {
     font-size: var(--ref-c-product-summary-quantity-font-size);
     font-weight: var(--dxp-g-font-weight-regular, 400);
     line-height: var(--ref-c-product-summary-quantity-line-height);
+    letter-spacing: var(--ref-c-product-summary-quantity-letter-spacing);
 }
 
 .item-quantity-value {
@@ -162,6 +171,7 @@ img {
     font-size: var(--ref-c-product-summary-price-font-size);
     font-weight: var(--ref-c-product-summary-price-font-weight);
     line-height: var(--ref-c-product-summary-price-line-height);
+    letter-spacing: var(--ref-c-product-summary-price-letter-spacing);
 }
 
 .original-price {
@@ -170,11 +180,13 @@ img {
     text-decoration: line-through;
     font-weight: var(--ref-c-product-summary-original-price-font-weight);
     line-height: var(--ref-c-product-summary-original-price-line-height);
+    letter-spacing: var(--ref-c-product-summary-original-price-letter-spacing);
 }
 
 .current-price {
     font-size: var(--ref-c-product-summary-current-price-font-size);
     color: var(--ref-c-product-summary-current-price-color);
     font-weight: var(--ref-c-product-summary-current-price-font-weight);
-    line-height: var(--ref-c-product-summary-current-height);
+    line-height: var(--ref-c-product-summary-current-price-line-height);
+    letter-spacing: var(--ref-c-product-summary-current-price-letter-spacing);
 }

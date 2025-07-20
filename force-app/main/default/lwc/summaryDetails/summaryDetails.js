@@ -262,8 +262,10 @@ export default class SummaryDetails extends LightningElement {
      * @returns {string} CSS classes for clickable row button styling
      */
     get clickableRowClasses() {
-        const baseClasses = 'clickable-row slds-grid slds-grid_align-spread slds-p-horizontal_none';
-        return this.isCartSummary ? `${baseClasses} slds-p-vertical_small` : `${baseClasses} slds-p-bottom_x-small`;
+        const baseClasses = 'clickable-row slds-grid slds-grid_align-spread';
+        return this.isCartSummary
+            ? `${baseClasses} slds-p-horizontal_none slds-p-vertical_small`
+            : `${baseClasses} slds-p-around_none slds-m-bottom_medium`;
     }
 
     /**
@@ -271,7 +273,7 @@ export default class SummaryDetails extends LightningElement {
      * @returns {string} CSS classes for totals section styling
      */
     get totalsClasses() {
-        return this.isCartSummary ? 'totals slds-p-bottom_small' : 'totals slds-p-bottom_x-small';
+        return this.isCartSummary ? 'totals slds-p-bottom_small' : 'totals slds-p-bottom_medium';
     }
 
     /**

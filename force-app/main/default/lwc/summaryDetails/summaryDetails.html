@@ -1,19 +1,19 @@
 <template lwc:render-mode="light">
     <div
-        class="summary slds-p-horizontal_x-small"
+        class="summary slds-p-horizontal_medium"
         role="region"
         aria-label={summaryAriaLabel}>
         <div class={headerClasses}>
             <div class="header-content slds-col">
                 <template if:true={isCartSummary}>
-                    <div class="confirmation-title cart-summary-title slds-p-top_xx-small slds-p-bottom_small">
+                    <div class="confirmation-title cart-summary-title slds-p-top_small slds-p-bottom_small">
                         <h2>
                             <lightning-formatted-rich-text value={confirmationTitle}></lightning-formatted-rich-text>
                         </h2>
                     </div>
                 </template>
                 <template if:false={isCartSummary}>
-                    <h2 class="confirmation-title slds-p-top_xx-small slds-p-bottom_x-small">{confirmationTitle}</h2>
+                    <h2 class="confirmation-title slds-p-top_small slds-p-bottom_x-small">{confirmationTitle}</h2>
                 </template>
 
                 <button
@@ -24,15 +24,17 @@
                     aria-controls="summary-content">
                     <template if:true={isCartSummary}>
                         <lightning-formatted-rich-text
-                            class="delivery-message slds-col"
+                            class="delivery-message slds-col slds-text-align_left"
                             value={cartSummaryBodyMessage}></lightning-formatted-rich-text>
                     </template>
                     <template if:false={isCartSummary}>
-                        <p class="delivery-message slds-col slds-m-around_none">{summaryMessage}</p>
+                        <p class="delivery-message slds-col slds-m-around_none slds-text-align_left">
+                            {summaryMessage}
+                        </p>
                     </template>
 
                     <div
-                        class="caret-container slds-col slds-no-flex slds-p-left_small"
+                        class="caret-container slds-col slds-no-flex slds-p-horizontal_small"
                         aria-hidden="true">
                         <lightning-icon
                             icon-name={caretIconName}
@@ -50,7 +52,7 @@
             <template if:true={isExpanded}>
                 <template if:false={isCartSummary}>
                     <template if:true={orderNumber}>
-                        <div class="slds-p-bottom_medium slds-p-top_x-small">
+                        <div class="slds-p-bottom_medium">
                             <span class="order-id-label">{i18n.orderIdLabel}</span>
                             <span class="order-id-number slds-p-left_x-small">#{orderNumber}</span>
                         </div>
@@ -147,16 +149,16 @@
                     </div>
 
                     <div class="summary-row total slds-grid slds-grid_align-spread">
-                        <strong
+                        <span
                             class="slds-col"
                             id="total-label">
                             {i18n.totalLabel}
-                        </strong>
-                        <strong
+                        </span>
+                        <span
                             class="slds-col slds-no-flex slds-text-align_right"
                             aria-labelledby="total-label">
                             {total}
-                        </strong>
+                        </span>
                     </div>
                 </div>
             </template>

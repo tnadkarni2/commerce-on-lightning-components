@@ -141,7 +141,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total
 
             const productSummaryEls = element.querySelectorAll('c-product-summary');
@@ -193,7 +193,7 @@ describe('c-summary-details', () => {
             const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$108.00'); // Total reflects free shipping
         });
 
@@ -207,7 +207,7 @@ describe('c-summary-details', () => {
             const summaryValues = element.querySelectorAll('.summary-value');
             expect(summaryValues[0].textContent).toBe('$100.00'); // Subtotal
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$118.00');
         });
 
@@ -221,7 +221,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('€10.00'); // Shipping
             expect(summaryValues[2].textContent).toBe('€8.00'); // Taxes
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('€118.00');
         });
 
@@ -245,7 +245,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping = 0 shows "Free"
             expect(summaryValues[2].textContent).toBe('$0.00'); // Taxes
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$0.00');
         });
     });
@@ -441,7 +441,7 @@ describe('c-summary-details', () => {
             const totalRow = element.querySelector('.summary-row.total');
             expect(totalRow).not.toBeNull();
 
-            const totalLabel = totalRow.querySelector('strong:first-child');
+            const totalLabel = totalRow.querySelector('span:first-child');
             expect(totalLabel.textContent).toBe('c.Order_totalLabel');
         });
 
@@ -490,7 +490,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('c.Order_tbdLabel'); // Shipping
             expect(summaryValues[2].textContent).toBe('c.Order_tbdLabel'); // Taxes
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$0.00');
         });
 
@@ -529,7 +529,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
 
             // Check total
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$118.00');
         });
     });
@@ -588,7 +588,7 @@ describe('c-summary-details', () => {
         expect(summaryValues[1].textContent).toBe('€10.00'); // Shipping in EUR
         expect(summaryValues[2].textContent).toBe('€8.00'); // Taxes in EUR
 
-        const totalEl = element.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total span:last-child');
         expect(totalEl.textContent).toBe('€118.00'); // Total in EUR
     });
 
@@ -613,7 +613,7 @@ describe('c-summary-details', () => {
         expect(summaryValues[1].textContent).toBe('c.Order_freeShippingLabel'); // Shipping
         expect(summaryValues[2].textContent).toBe('$0.00'); // Taxes
 
-        const totalEl = element.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total span:last-child');
         expect(totalEl.textContent).toBe('$0.00'); // Total
     });
 
@@ -638,7 +638,7 @@ describe('c-summary-details', () => {
         expect(summaryValues[2].textContent).toBe('$10.00'); // Shipping
         expect(summaryValues[3].textContent).toBe('$8.00'); // Taxes
 
-        const totalEl = element.querySelector('.summary-row.total strong:last-child');
+        const totalEl = element.querySelector('.summary-row.total span:last-child');
         expect(totalEl.textContent).toBe('$118.00'); // Total from mock data (not recalculated by component)
     });
 
@@ -693,7 +693,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping in USD
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes in USD
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$118.00'); // Total in USD
         });
 
@@ -712,7 +712,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('€10.00'); // Shipping in EUR
             expect(summaryValues[2].textContent).toBe('€8.00'); // Taxes in EUR
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('€118.00'); // Total in EUR
         });
 
@@ -804,7 +804,7 @@ describe('c-summary-details', () => {
             expect(summaryValues[1].textContent).toBe('$10.00'); // Shipping
             expect(summaryValues[2].textContent).toBe('$8.00'); // Taxes
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$118.00');
         });
 
@@ -823,7 +823,7 @@ describe('c-summary-details', () => {
             );
             expect(shippingDiscountLabel).toBeUndefined();
 
-            const totalEl = element.querySelector('.summary-row.total strong:last-child');
+            const totalEl = element.querySelector('.summary-row.total span:last-child');
             expect(totalEl.textContent).toBe('$118.00');
         });
 

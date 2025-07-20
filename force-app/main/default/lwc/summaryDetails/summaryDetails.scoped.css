@@ -16,46 +16,49 @@
     display: block;
 
     /* Container styling */
-    --ref-c-summary-details-background: #f2f2f3;
-    --ref-c-summary-details-text-color: var(--dxp-g-neutral-2, #333);
+    --ref-c-summary-details-text-color: #1c1c1c;
     --ref-c-summary-details-border-radius: var(--dxp-g-spacing-small, 0.75rem);
-    --ref-c-summary-details-font-size: var(--dxp-g-font-size-1, 14px);
+    --ref-c-summary-details-font-size: 14px;
+    --ref-c-summary-details-font-family: 'GT America Trial', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        Oxygen, Ubuntu, Cantarell, sans-serif;
+    --ref-c-summary-details-letter-spacing: -0.01em;
 
     /* Header & clickable row */
     --ref-c-summary-details-clickable-border-radius: var(--dxp-g-spacing-xxxsmall, 0.125rem);
     --ref-c-summary-details-clickable-row-hover-background: var(--dxp-g-neutral-1, #e0e0e0);
 
     /* Title & message */
-    --ref-c-summary-details-title-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-title-color: var(--dxp-g-text-color-primary, #1c1c1c);
-    --ref-c-summary-details-title-font-weight: var(--dxp-g-font-weight-bold, 600);
-    --ref-c-summary-details-title-line-height: var(--dxp-g-line-height-heading, 1.5);
-    --ref-c-summary-details-cart-title-font-weight: var(--dxp-g-font-weight-regular, 400);
+    --ref-c-summary-details-title-font-size: 14px;
+    --ref-c-summary-details-title-color: #1c1c1c;
+    --ref-c-summary-details-title-font-weight: 500;
+    --ref-c-summary-details-title-line-height: 20px;
+    --ref-c-summary-details-cart-title-font-weight: 400;
 
-    --ref-c-summary-details-message-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-message-color: var(--dxp-g-text-color-primary, #1c1c1c);
-    --ref-c-summary-details-message-line-height: var(--dxp-g-line-height-text, 1.25);
+    --ref-c-summary-details-message-font-size: 14px;
+    --ref-c-summary-details-message-color: #444444;
+    --ref-c-summary-details-message-line-height: 20px;
 
     /* Totals section */
-    --ref-c-summary-details-row-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-label-color: var(--dxp-g-neutral-4, #1c1c1c);
-    --ref-c-summary-details-label-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-value-color: var(--dxp-g-text-color-primary, #181818);
-    --ref-c-summary-details-value-font-size: var(--dxp-g-font-size-1, 14px);
-    --ref-c-summary-details-total-font-size: var(--dxp-g-font-size-2, 16px);
-    --ref-c-summary-details-total-color: var(--dxp-g-text-color-primary, #181818);
-    --ref-c-summary-details-total-font-weight: var(--dxp-g-font-weight-bold, 600);
-    --ref-c-summary-details-total-line-height: var(--dxp-g-line-height-text, 1.25);
+    --ref-c-summary-details-row-font-size: 14px;
+    --ref-c-summary-details-label-color: #444444;
+    --ref-c-summary-details-label-font-size: 14px;
+    --ref-c-summary-details-value-color: #1c1c1c;
+    --ref-c-summary-details-value-font-size: 14px;
+    --ref-c-summary-details-total-font-size: 16px;
+    --ref-c-summary-details-total-color: #1c1c1c;
+    --ref-c-summary-details-total-font-weight: 500;
+    --ref-c-summary-details-total-line-height: 24px;
 
     /* Caret */
     --ref-c-summary-details-caret-min-width: 24px;
 }
 
 .summary {
-    background-color: var(--ref-c-summary-details-background);
     color: var(--ref-c-summary-details-text-color);
     border-radius: var(--ref-c-summary-details-border-radius);
     font-size: var(--ref-c-summary-details-font-size);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
     box-sizing: border-box;
 }
 
@@ -79,6 +82,7 @@
     background-color: var(--ref-c-summary-details-clickable-row-hover-background);
 }
 
+/* Allows flex item to shrink below its content size for text truncation */
 .header-content {
     min-width: 0;
 }
@@ -97,18 +101,27 @@
     color: var(--ref-c-summary-details-title-color);
     font-weight: var(--ref-c-summary-details-title-font-weight);
     line-height: var(--ref-c-summary-details-title-line-height);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
 
 .confirmation-title.cart-summary-title {
+    font-size: var(--ref-c-summary-details-title-font-size);
+    color: var(--ref-c-summary-details-message-color);
     font-weight: var(--ref-c-summary-details-cart-title-font-weight);
-    border-bottom: 1px solid var(--dxp-g-neutral-1, #e0e0e0);
+    line-height: var(--ref-c-summary-details-message-line-height);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
+    border-bottom: 1px solid #d9dfe7;
 }
 
 .delivery-message {
     font-size: var(--ref-c-summary-details-message-font-size);
     color: var(--ref-c-summary-details-message-color);
-    font-weight: var(--dxp-g-font-weight-regular, 400);
+    font-weight: 400;
     line-height: var(--ref-c-summary-details-message-line-height);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
 
 /* Expandable Content Animation */
@@ -129,16 +142,20 @@
 .summary-label {
     color: var(--ref-c-summary-details-label-color);
     font-size: var(--ref-c-summary-details-label-font-size);
-    font-weight: var(--dxp-g-font-weight-regular, 400);
-    line-height: var(--dxp-g-line-height-text, 1.25);
+    font-weight: 400;
+    line-height: 20px;
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
 
 .summary-value {
-    font-weight: var(--dxp-g-font-weight-regular, 400);
+    font-weight: 400;
     color: var(--ref-c-summary-details-value-color);
     white-space: nowrap;
     font-size: var(--ref-c-summary-details-value-font-size);
-    line-height: var(--dxp-g-line-height-text, 1.25);
+    line-height: 20px;
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
 
 .summary-row.total {
@@ -146,18 +163,24 @@
     color: var(--ref-c-summary-details-total-color);
     font-weight: var(--ref-c-summary-details-total-font-weight);
     line-height: var(--ref-c-summary-details-total-line-height);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
 
 .order-id-label {
     font-size: var(--ref-c-summary-details-message-font-size);
-    font-weight: var(--dxp-g-font-weight-regular, 400);
+    font-weight: 400;
     line-height: var(--ref-c-summary-details-message-line-height);
     color: var(--ref-c-summary-details-message-color);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
 
 .order-id-number {
-    font-weight: var(--dxp-g-font-weight-bold, 600);
+    font-weight: 500;
     font-size: var(--ref-c-summary-details-message-font-size);
     line-height: var(--ref-c-summary-details-message-line-height);
     color: var(--ref-c-summary-details-message-color);
+    font-family: var(--ref-c-summary-details-font-family);
+    letter-spacing: var(--ref-c-summary-details-letter-spacing);
 }
