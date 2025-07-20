@@ -43,8 +43,8 @@
     --ref-c-dynamic-content-renderer-enduser-padding: var(--dxp-g-spacing, 1rem);
 
     /* Text content styling within any message bubble */
-    --ref-c-dynamic-content-renderer-text-font-size: var(--dxp-s-body-small-font-size, 0.875rem);
-    --ref-c-dynamic-content-renderer-text-line-height: var(--dxp-s-body-line-height, 1.25);
+    --ref-c-dynamic-content-renderer-text-font-size: 0.875rem;
+    --ref-c-dynamic-content-renderer-text-line-height: 1.25rem;
 
     /* Optional: Global spacing between message bubbles */
     --ref-c-dynamic-content-renderer-bubble-spacing-bottom: var(--dxp-g-spacing-1, 0.25rem);

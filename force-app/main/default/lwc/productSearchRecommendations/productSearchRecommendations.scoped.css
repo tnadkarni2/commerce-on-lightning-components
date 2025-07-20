@@ -10,6 +10,10 @@
     font-size: var(--dxp-g-font-size-3, 0.8125rem);
 }
 
+.categoryLayout {
+    line-height: 30px;
+}
+
 /* ===== CATEGORY BUTTON STYLING ===== */
 /* Pill-shaped category filter buttons */
 .category-button {
