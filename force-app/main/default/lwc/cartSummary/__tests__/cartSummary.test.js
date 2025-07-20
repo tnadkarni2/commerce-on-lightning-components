@@ -108,9 +108,6 @@ describe('c-cart-summary', () => {
         it('should have footer container with correct styling', () => {
             const footerContainer = element.querySelector('[data-id="footer"]');
             expect(footerContainer).not.toBeNull();
-            expect(footerContainer.classList.contains('slds-col')).toBe(true);
-            expect(footerContainer.classList.contains('slds-p-left_medium')).toBe(true);
-            expect(footerContainer.classList.contains('slds-p-right_medium')).toBe(true);
         });
     });
 

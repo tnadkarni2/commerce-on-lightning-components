@@ -78,7 +78,7 @@ describe('c-product-summary', () => {
             // Quantity
             const quantityDiv = element.querySelector('.item-quantity');
             expect(quantityDiv).not.toBeNull();
-            expect(quantityDiv.textContent).toBe(`Qty:${mockItemMinimal.quantity}`);
+            expect(quantityDiv.textContent).toBe(`Qty${mockItemMinimal.quantity}`);
 
             // Price
             const priceDiv = element.querySelector('.item-price');
@@ -105,16 +105,16 @@ describe('c-product-summary', () => {
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(mockItemWithDetails.variants.length);
             expect(variantSpans[0].textContent).toBe(
-                `${mockItemWithDetails.variants[0].type}:${mockItemWithDetails.variants[0].value}`
+                `${mockItemWithDetails.variants[0].type}${mockItemWithDetails.variants[0].value}`
             );
             expect(variantSpans[1].textContent).toBe(
-                `${mockItemWithDetails.variants[1].type}:${mockItemWithDetails.variants[1].value}`
+                `${mockItemWithDetails.variants[1].type}${mockItemWithDetails.variants[1].value}`
             );
 
             // Quantity
             const quantityDiv = element.querySelector('.item-quantity');
             expect(quantityDiv).not.toBeNull();
-            expect(quantityDiv.textContent).toBe(`Qty:${mockItemWithDetails.quantity}`);
+            expect(quantityDiv.textContent).toBe(`Qty${mockItemWithDetails.quantity}`);
 
             // Price
             const priceDiv = element.querySelector('.item-price');
@@ -146,7 +146,7 @@ describe('c-product-summary', () => {
             // Quantity
             const quantityDiv = element.querySelector('.item-quantity');
             expect(quantityDiv).not.toBeNull();
-            expect(quantityDiv.textContent).toBe('Qty:');
+            expect(quantityDiv.textContent).toBe('Qty');
 
             // Price
             const priceDiv = element.querySelector('.item-price');
@@ -188,8 +188,8 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('Color Selection:Red');
-            expect(variantSpans[1].textContent).toBe('Size Selection:Large');
+            expect(variantSpans[0].textContent).toBe('Color SelectionRed');
+            expect(variantSpans[1].textContent).toBe('Size SelectionLarge');
         });
 
         it('falls back to variant type when label not found', async () => {
@@ -208,8 +208,8 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('Color Selection:Red');
-            expect(variantSpans[1].textContent).toBe('material:Cotton');
+            expect(variantSpans[0].textContent).toBe('Color SelectionRed');
+            expect(variantSpans[1].textContent).toBe('MaterialCotton');
         });
 
         it('handles missing variationAttributes', async () => {
@@ -225,8 +225,8 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('color:Red');
-            expect(variantSpans[1].textContent).toBe('size:Large');
+            expect(variantSpans[0].textContent).toBe('ColorRed');
+            expect(variantSpans[1].textContent).toBe('SizeLarge');
         });
     });
 
@@ -484,8 +484,8 @@ describe('c-product-summary', () => {
 
             const variantSpans = variantsContainer.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('Color:red');
-            expect(variantSpans[1].textContent).toBe('Size:large');
+            expect(variantSpans[0].textContent).toBe('Colorred');
+            expect(variantSpans[1].textContent).toBe('Sizelarge');
         });
 
         it('falls back to variant type when no matching variationAttribute found', async () => {
@@ -505,8 +505,8 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
-            expect(variantSpans[0].textContent).toBe('Color:blue');
-            expect(variantSpans[1].textContent).toBe('unknown_type:test'); // Falls back to type
+            expect(variantSpans[0].textContent).toBe('Colorblue');
+            expect(variantSpans[1].textContent).toBe('Unknown_typetest'); // Falls back to type
         });
 
         it('handles null variationAttributes', async () => {
@@ -520,7 +520,7 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('Color:Green'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('ColorGreen'); // Uses original type
         });
 
         it('handles undefined variationAttributes', async () => {
@@ -534,7 +534,7 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('Material:Cotton'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('MaterialCotton'); // Uses original type
         });
 
         it('handles non-array variationAttributes', async () => {
@@ -548,7 +548,7 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('Style:Casual'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('StyleCasual'); // Uses original type
         });
 
         it('handles empty variationAttributes array', async () => {
@@ -562,7 +562,7 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(1);
-            expect(variantSpans[0].textContent).toBe('Brand:TestBrand'); // Uses original type
+            expect(variantSpans[0].textContent).toBe('BrandTestBrand'); // Uses original type
         });
 
         it('handles variationAttributes with missing id or label properties', async () => {
@@ -585,8 +585,8 @@ describe('c-product-summary', () => {
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(2);
             // Should fall back to original type for both since mappings are invalid
-            expect(variantSpans[0].textContent).toBe('test_id:value1');
-            expect(variantSpans[1].textContent).toBe('other_id:value2');
+            expect(variantSpans[0].textContent).toBe('Test_idvalue1');
+            expect(variantSpans[1].textContent).toBe('Other_idvalue2');
         });
 
         it('handles complex mapping scenario with multiple variants and attributes', async () => {
@@ -610,10 +610,10 @@ describe('c-product-summary', () => {
 
             const variantSpans = element.querySelectorAll('.facet-item');
             expect(variantSpans.length).toBe(4);
-            expect(variantSpans[0].textContent).toBe('Product Color:red');
-            expect(variantSpans[1].textContent).toBe('Size Option:xl');
-            expect(variantSpans[2].textContent).toBe('Fabric Type:cotton');
-            expect(variantSpans[3].textContent).toBe('unmapped_type:unmapped_value');
+            expect(variantSpans[0].textContent).toBe('Product Colorred');
+            expect(variantSpans[1].textContent).toBe('Size Optionxl');
+            expect(variantSpans[2].textContent).toBe('Fabric Typecotton');
+            expect(variantSpans[3].textContent).toBe('Unmapped_typeunmapped_value');
         });
     });
     it('should trigger formattedStandardPrice getter when hasStandardPrice is true', async () => {

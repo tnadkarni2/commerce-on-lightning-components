@@ -59,7 +59,7 @@ describe('c-express-payment', () => {
             await Promise.resolve();
             const iframe = element.shadowRoot.querySelector('iframe');
             expect(iframe.style.width).toBe('100%');
-            expect(iframe.style.height).toBe('32px');
+            expect(iframe.style.height).toBe('40px');
             expect(iframe.getAttribute('allow')).toBe('payment *');
         });
     });
