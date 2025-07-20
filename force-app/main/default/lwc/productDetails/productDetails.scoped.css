@@ -181,3 +181,7 @@ ul:not(.browser-default) li {
 c-common-button {
     height: 40px;
 }
+
+.apple-pay-button {
+    font-size: medium;
+}
