@@ -22,10 +22,8 @@
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
     box-sizing: border-box;
-    padding-inline: var(--dxp-g-spacing-medium, 0.75rem);
     scroll-padding-inline: var(--dxp-g-spacing-small, 0.5rem);
-    padding-top: var(--dxp-g-spacing-small, 0.5rem);
-    padding-bottom: var(--dxp-g-spacing-small, 0.5rem);
+    padding-bottom: var(--dxp-g-spacing-medium, 0.75rem);
     -ms-overflow-style: none;
     border-radius: var(--ref-c--common-carousel-image-border-radius);
     scrollbar-width: thin;
@@ -39,7 +37,6 @@
 /* Remove gaps and padding for image carousel */
 .image-carousel-container .carousel-scroll-container {
     gap: 0;
-    padding: 0;
 }
 /* Full-width image slides */
 .image-carousel-slide {
@@ -56,10 +53,10 @@
 
 /* ===== PRODUCT CARDS CAROUSEL STYLES ===== */
 /* Container for product recommendation cards */
-.product-cards-carousel-container,
-.product-cards-carousel-container .carousel-scroll-container {
-    width: 100%;
-    max-width: 100%;
+.product-cards-carousel-container {
+    /* Add padding to the parent container */
+    padding-inline: var(--dxp-g-spacing-small, 0.5rem);
+    padding-block: var(--dxp-g-spacing-small, 0.5rem);
 }
 
 /* ===== PRODUCT CARD STYLING ===== */
