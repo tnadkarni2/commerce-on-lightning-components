@@ -1,13 +1,13 @@
 /* ===== PRODUCTS DESCRIPTION STYLING ===== */
 /* Description text for the products section */
 .products-description {
-    font-size: var(--dxp-g-font-size-3, 0.8125rem);
+    font-size: var(--dxp-g-font-size-3, 0.875rem);
 }
 
 /* ===== CATEGORIES DESCRIPTION STYLING ===== */
 /* Description text for the categories section */
 .categories-description {
-    font-size: var(--dxp-g-font-size-3, 0.8125rem);
+    font-size: var(--dxp-g-font-size-3, 0.875rem);
 }
 
 .categoryLayout {
