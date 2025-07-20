@@ -32,7 +32,6 @@ ul:not(.browser-default) li {
 }
 
 .button-checkout {
-    --ref-c-common-button-color: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color-active: var(--dxp-g-success-contrast-2);
     --ref-c-common-button-primary-color-hover: var(--dxp-g-success-contrast-2);
@@ -46,7 +45,15 @@ ul:not(.browser-default) li {
     --ref-c-common-link-primary-color-hover: var(--dxp-g-success-contrast-2);
     --ref-c-common-link-primary-color-focus: var(--dxp-g-success-contrast-2);
     --ref-c-common-link-primary-color-active: var(--dxp-g-success-contrast-2);
-    height: 2.75rem;
+    --ref-c-common-button-secondary-color: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-active: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-background: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-secondary-color-background-hover: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-secondary-color-border: var(--dxp-g-neutral-1);
+    --ref-c-common-button-secondary-color-border-hover: var(--dxp-g-neutral-contrast-2);
+    --ref-c-common-button-secondary-color-background-active: var(--dxp-g-success-contrast-2);
+    --ref-c-common-button-secondary-color-border-active: var(--dxp-g-neutral-1);
 }
 
 .quantity-increment-button,

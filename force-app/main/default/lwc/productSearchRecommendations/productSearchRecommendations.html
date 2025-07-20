@@ -6,7 +6,7 @@
         <!-- Products description section -->
         <div
             lwc:if={hasProductRecommendations}
-            class="slds-col slds-m-bottom_small">
+            class="slds-col slds-p-top_small slds-p-horizontal_medium">
             <p class="products-description">{productsDescription}</p>
         </div>
 
@@ -14,7 +14,7 @@
         <!-- Uses the common carousel component to display product recommendations -->
         <div
             lwc:if={hasProductRecommendations}
-            class="slds-col">
+            class="slds-col slds-p-top_small slds-p-left_x-small">
             <c-common-carousel
                 product-data={productData}
                 display-mode="productSearchRecommendations"
@@ -25,8 +25,8 @@
         <!-- Displays clickable category buttons for filtering -->
         <div
             lwc:if={hasCategoryRecommendations}
-            class="slds-col">
-            <p class="categories-description slds-m-top_x-small">{categoriesDescription}</p>
+            class="slds-col slds-p-top_small slds-p-horizontal_medium">
+            <p class="categories-description">{categoriesDescription}</p>
             <!-- Grid layout for category buttons -->
             <div class="slds-grid slds-wrap slds-m-top_small">
                 <template

@@ -34,7 +34,6 @@
     --ref-c-dynamic-content-renderer-agent-background-color: var(--dxp-g-color-surface-3, #f2f2f3);
     --ref-c-dynamic-content-renderer-agent-text-color: var(--dxp-g-root-contrast, #333333);
     --ref-c-dynamic-content-renderer-agent-border-radius: 10px 10px 10px 0;
-    --ref-c-dynamic-content-renderer-agent-padding: var(--dxp-g-spacing-2, 0.5rem);
 
     /* EndUser Message Bubble Styling */
     --ref-c-dynamic-content-renderer-enduser-background-color: var(--dxp-g-brand, #005290);
@@ -43,7 +42,7 @@
         var(--slds-g-color-neutral-base-100, #fff)
     );
     --ref-c-dynamic-content-renderer-enduser-border-radius: 10px 10px 0 10px;
-    --ref-c-dynamic-content-renderer-enduser-padding: var(--dxp-g-spacing-2, 0.5rem);
+    --ref-c-dynamic-content-renderer-enduser-padding: var(--dxp-g-spacing, 1rem);
 
     /* Text content styling within any message bubble */
     --ref-c-dynamic-content-renderer-text-font-size: var(--dxp-s-body-small-font-size, 0.875rem);
@@ -91,7 +90,6 @@
     background-color: var(--ref-c-dynamic-content-renderer-agent-background-color);
     border-radius: var(--ref-c-dynamic-content-renderer-agent-border-radius);
     float: left; /* Aligns agent/chatbot messages to the left */
-    padding: var(--ref-c-dynamic-content-renderer-agent-padding);
     font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
 }
 
