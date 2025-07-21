@@ -679,6 +679,18 @@ export default class DynamicContentRenderer extends LightningElement {
         return this.contentType === CONTENT_TYPES.ORDER_COMPLETED;
     }
 
+    get richTextClasses() {
+        return this.hasImage ? 'slds-p-around_none' : 'slds-p-around_small';
+    }
+
+    get hasImage() {
+        if (!this._parsedMessageContent) return false;
+
+        // Detect if the content has an <img> tag
+        const regex = /<img\b[^>]*>/i;
+        return regex.test(this._parsedMessageContent);
+    }
+
     /**
      * Returns the content intended for display as rich text by `lightning-formatted-rich-text`.
      * This can be the original static text string or a raw parsed JSON object if it's an unrecognized

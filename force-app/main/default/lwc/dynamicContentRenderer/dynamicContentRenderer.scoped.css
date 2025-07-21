@@ -100,7 +100,6 @@
     background-color: var(--ref-c-dynamic-content-renderer-enduser-background-color);
     color: var(--ref-c-dynamic-content-renderer-enduser-text-color);
     margin-left: auto; /* Pushes the end-user's bubble to the right */
-    padding: var(--ref-c-dynamic-content-renderer-enduser-padding);
     border-radius: var(--ref-c-dynamic-content-renderer-enduser-border-radius);
     font-family: var(--ref-c-dynamic-content-renderer-font-family) !important;
 }
