@@ -609,11 +609,10 @@ describe('c-product-summary', () => {
             await Promise.resolve();
 
             const variantSpans = element.querySelectorAll('.facet-item');
-            expect(variantSpans.length).toBe(4);
+            // Only first 2 variants should be displayed (limited to 2 facets max)
+            expect(variantSpans.length).toBe(2);
             expect(variantSpans[0].textContent).toBe('Product Colorred');
             expect(variantSpans[1].textContent).toBe('Size Optionxl');
-            expect(variantSpans[2].textContent).toBe('Fabric Typecotton');
-            expect(variantSpans[3].textContent).toBe('Unmapped_typeunmapped_value');
         });
     });
     it('should trigger formattedStandardPrice getter when hasStandardPrice is true', async () => {

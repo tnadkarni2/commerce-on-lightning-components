@@ -78,11 +78,6 @@
     outline: none;
 }
 
-.clickable-row:hover {
-    background-color: var(--ref-c-summary-details-clickable-row-hover-background);
-}
-
-/* Allows flex item to shrink below its content size for text truncation */
 .header-content {
     min-width: 0;
 }

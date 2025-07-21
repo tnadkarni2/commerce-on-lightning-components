@@ -102,7 +102,9 @@ export default class CartSummary extends LightningElement {
      * @returns {string} CSS classes based on loading state.
      */
     get loadingContainerClass() {
-        const baseClasses = 'loading-container slds-p-horizontal_medium slds-p-top_xx-small slds-p-bottom_x-small';
+        const baseClasses = `loading-container slds-p-horizontal_medium slds-p-top_xx-small ${
+            this.shouldShowFooter ? 'slds-p-bottom_x-small' : 'slds-p-bottom_medium'
+        }`;
         return this.isExpressLoaded ? `${baseClasses} loaded` : baseClasses;
     }
 

@@ -37,7 +37,7 @@ export default class ProductSummaryComponent extends LightningElement {
 
     /**
      * Gets the product variants (attributes/characteristics) with their labels
-     * @returns {Array} Array of product variants with labels
+     * @returns {Array} Array of product variants with labels (limited to 2 items)
      */
     get facets() {
         const variationAttributesMap = new Map();
@@ -47,16 +47,18 @@ export default class ProductSummaryComponent extends LightningElement {
             });
         }
 
-        return (this.item.variants || []).map((variant) => {
-            // Added defensive check
-            const label = variationAttributesMap.get(variant.type) || variant.type;
-            // Capitalize first letter of the label
-            const capitalizedLabel = label ? label.charAt(0).toUpperCase() + label.slice(1) : label;
-            return {
-                ...variant,
-                label: capitalizedLabel,
-            };
-        });
+        return (this.item.variants || [])
+            .map((variant) => {
+                // Added defensive check
+                const label = variationAttributesMap.get(variant.type) || variant.type;
+                // Capitalize first letter of the label
+                const capitalizedLabel = label ? label.charAt(0).toUpperCase() + label.slice(1) : label;
+                return {
+                    ...variant,
+                    label: capitalizedLabel,
+                };
+            })
+            .slice(0, 2);
     }
 
     /**
