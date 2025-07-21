@@ -9,9 +9,9 @@
 
 :host {
     --ref-c-product-title-font-size: var(--dxp-s-body-font-size, 1rem);
-    --ref-c-product-title-font-weight: var(--dxp-g-font-weight-medium, 500);
+    --ref-c-product-title-font-weight: var(--dxp-g-font-weight-medium, 600);
     --ref-c-product-title-line-height: var(--dxp-s-body-line-height, 1.5rem);
-    --ref-c-product-description-font-size: var(--dxp-s-body-small-font-size, 0.875rem);
+    --ref-c-product-description-font-size: 0.875rem;
     --ref-c-product-description-line-height: var(--dxp-s-text-heading-medium-line-height, 1.25rem);
 }
 

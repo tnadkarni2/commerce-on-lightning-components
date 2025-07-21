@@ -57,6 +57,8 @@
     /* Add padding to the parent container */
     padding-inline: var(--dxp-g-spacing-small, 0.5rem);
     padding-block: var(--dxp-g-spacing-small, 0.5rem);
+    padding-bottom: 0px;
+    padding-right: 0px;
 }
 
 /* ===== PRODUCT CARD STYLING ===== */
