@@ -128,7 +128,7 @@ ul:not(.browser-default) li {
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: none;
+    border: 0.063rem solid var(--dxp-g-neutral, #eaeaea);
     -o-background-size: cover;
     -moz-background-size: cover;
     -webkit-background-size: cover;
@@ -159,6 +159,8 @@ ul:not(.browser-default) li {
 
 .disabled {
     pointer-events: none;
+    text-decoration: line-through;
+    color: var(--ref-c-common-button-color-disabled, var(--dxp-g-neutral-1));
 }
 .color-button {
     width: 30px;
@@ -169,9 +171,37 @@ ul:not(.browser-default) li {
 }
 
 .variant-button.color-button:disabled {
-    opacity: 0.4;
     cursor: not-allowed;
-    border: 2px dashed #ccc;
+    position: relative;
+}
+
+.variant-button.color-button:disabled::before {
+    position: absolute;
+    content: '';
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #808080;
+    border-radius: 50%;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.variant-button.color-button:disabled::after {
+    position: absolute;
+    content: '';
+    left: 0;
+    top: 50%;
+    right: 0;
+    border-top: 1px solid;
+    border-color: var(--dxp-g-neutral, #eaeaea);
+
+    -webkit-transform: rotate(-45deg);
+    -moz-transform: rotate(-45deg);
+    -ms-transform: rotate(-45deg);
+    -o-transform: rotate(-45deg);
+    transform: rotate(-45deg);
 }
 
 .variant-selected-value {
