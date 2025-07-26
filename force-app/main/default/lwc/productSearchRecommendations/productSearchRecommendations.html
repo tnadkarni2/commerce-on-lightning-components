@@ -1,76 +1,45 @@
 <template lwc:render-mode="light">
-    <div class="slds-grid slds-grid_vertical">
-        <div class="slds-col slds-m-bottom_xx-small">
+    <!-- Main container with vertical grid layout -->
+    <div
+        lwc:if={hasRecommendations}
+        class="slds-grid slds-grid_vertical">
+        <!-- Products description section -->
+        <div
+            lwc:if={hasProductRecommendations}
+            class="slds-col slds-p-top_small slds-p-horizontal_medium">
             <p class="products-description">{productsDescription}</p>
         </div>
-        <template
-            class="slds-col"
-            lwc:if={productData}
-            for:each={productData}
-            for:item="product">
-            <div
-                class="slds-grid product-card slds-m-bottom_x-small"
-                key={product.name}>
-                <div class="slds-col slds-size_2-of-5">
-                    <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        class="product-image" />
-                </div>
-                <div class="slds-col slds-size_3-of-5 slds-grid slds-grid_vertical slds-m-left_xx-small">
-                    <div class="slds-col slds-m-right_x-small">
-                        <strong>
-                            <a
-                                class="product-name"
-                                onclick={handleShowProduct}
-                                name={product.name}>
-                                {product.name}
-                            </a>
-                        </strong>
-                    </div>
-                    <div class="slds-col slds-m-right_x-small">
-                        <p
-                            class="product-description"
-                            title={product.description}>
-                            {product.description}
-                        </p>
-                    </div>
-                    <div class="slds-col slds-grid slds-m-top_xx-small slds-m-right_x-small slds-m-bottom_xx-small">
-                        <div class="slds-col">
-                            <strong>
-                                <lightning-formatted-number
-                                    value={product.price}
-                                    format-style="currency"
-                                    currency-code={product.currencyCode}
-                                    class="slds-float_left product-price"></lightning-formatted-number>
-                            </strong>
-                        </div>
-                        <div class="slds-col">
-                            <button
-                                title={i18n.addToCartAssistiveText}
-                                onclick={handleAddToCart}
-                                name={product.name}
-                                class="slds-float_right slds-truncate add-to-cart">
-                                {i18n.addToCartAssistiveText}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </template>
+
+        <!-- Product Carousel Section -->
+        <!-- Uses the common carousel component to display product recommendations -->
         <div
-            class="slds-col"
-            lwc:if={categoryData}>
+            lwc:if={hasProductRecommendations}
+            class="slds-col slds-p-top_xx-small slds-p-left_x-small">
+            <c-common-carousel
+                product-data={productData}
+                display-mode="productSearchRecommendations"
+                onproductselected={handleShowProduct}></c-common-carousel>
+        </div>
+
+        <!-- Categories Section -->
+        <!-- Displays clickable category buttons for filtering -->
+        <div
+            lwc:if={hasCategoryRecommendations}
+            class="slds-col slds-p-vertical_small slds-p-horizontal_medium">
             <p class="categories-description">{categoriesDescription}</p>
-            <div class="slds-grid slds-wrap">
+            <!-- Grid layout for category buttons -->
+            <div class="slds-grid slds-wrap slds-m-top_small categoryLayout">
                 <template
                     for:each={categoryData}
                     for:item="category">
+                    <!-- Individual category button container -->
                     <div
-                        class="slds-col slds-m-top_xx-small"
+                        class="slds-m-right_x-small slds-m-bottom_xx-small"
                         key={category.id}>
+                        <!-- Clickable category button with hover effects -->
                         <button
                             name={category.name}
+                            data-id={category.id}
                             onclick={handleSelectCategory}
                             class="category-button">
                             {category.name}

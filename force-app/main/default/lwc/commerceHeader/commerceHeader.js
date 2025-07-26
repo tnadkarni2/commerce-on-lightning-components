@@ -49,6 +49,22 @@ export default class ChatHeader extends LightningElement {
     chatbotOptionsMenu = [];
 
     /**
+     * true if dropdown has slds-is-open
+     * @returns {boolean} True if menu is open
+     */
+    get isMenuOpen() {
+        return this.menuClass.includes('slds-is-open');
+    }
+
+    /**
+     * inverse of isMenuOpen
+     * @returns {boolean} True if menu is closed
+     */
+    get isMenuClosed() {
+        return !this.isMenuOpen;
+    }
+
+    /**
      * Whether the user is authenticated.
      * AuthMode can have the following values:
      * - Auth: user is in verified, which corresponds to the authenticated user mode.

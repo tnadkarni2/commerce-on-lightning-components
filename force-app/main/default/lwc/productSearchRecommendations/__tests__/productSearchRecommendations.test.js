@@ -3,121 +3,215 @@
  * All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  * For full license text, see the LICENSE file in the repo
- * root or https://opensource.org/licenses/apache-2-0/
+ * root or https://opensource.org/licenses/apache-2.0/
  */
 import { createElement } from 'lwc';
 import ProductSearchRecommendations from 'c/productSearchRecommendations';
 
+const mockProducts = [
+    {
+        id: '1',
+        name: 'Test Product 1',
+        imageUrl: 'https://example.com/image1.jpg',
+        price: 29.99,
+        currencyCode: 'USD',
+        url: 'https://example.com/product1',
+    },
+    {
+        id: '2',
+        name: 'Test Product 2',
+        imageUrl: 'https://example.com/image2.jpg',
+        price: 39.99,
+        currencyCode: 'USD',
+        url: 'https://example.com/product2',
+    },
+];
+
+const mockCategories = [
+    { id: '1', name: 'Category 1' },
+    { id: '2', name: 'Category 2' },
+];
+
 describe('c-product-search-recommendations', () => {
-    let element;
-
-    beforeEach(() => {
-        element = createElement('c-product-search-recommendations', {
-            is: ProductSearchRecommendations,
-        });
-        document.body.appendChild(element);
-    });
-
     afterEach(() => {
+        // The jsdom instance is shared across test cases in a single file so reset the DOM
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
         }
     });
 
-    it('displays products description', async () => {
-        const productsDescription = 'Recommended Products';
-        element.productsDescription = productsDescription;
-
-        await Promise.resolve();
-
-        const descriptionElement = element.querySelector('.products-description');
-        expect(descriptionElement.textContent).toBe(productsDescription);
-    });
-
     it('displays product cards correctly', async () => {
-        const productData = [
-            { name: 'Product 1', imageUrl: 'image1.jpg', description: 'Description 1', price: 19.99 },
-            { name: 'Product 2', imageUrl: 'image2.jpg', description: 'Description 2', price: 29.99 },
-        ];
-        element.productData = productData;
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = mockProducts;
+        document.body.appendChild(element);
 
         await Promise.resolve();
 
-        const productCards = element.querySelectorAll('.product-card');
-        expect(productCards.length).toBe(2);
-
-        productCards.forEach((card, index) => {
-            const product = productData[index];
-            expect(card.querySelector('.product-name').textContent).toBe(product.name);
-            expect(card.querySelector('.product-description').textContent).toBe(product.description);
-            expect(card.querySelector('.product-image').src).toContain(product.imageUrl);
-            expect(card.querySelector('.product-price').value).toBe(product.price);
-        });
+        // Product cards are now rendered inside the commonCarousel component
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).not.toBeNull();
+        expect(carousel.productData).toEqual(mockProducts);
     });
 
-    it('handles "Add to Cart" button click', async () => {
-        const productData = [{ name: 'Test Product', price: 9.99 }];
-        element.productData = productData;
-        const handleAddToCart = jest.fn();
-        element.addEventListener('addtocart', handleAddToCart);
+    it('renders carousel component with correct properties', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = mockProducts;
+        document.body.appendChild(element);
 
         await Promise.resolve();
 
-        const addToCartButton = element.querySelector('.add-to-cart');
-        addToCartButton.click();
-        expect(handleAddToCart).toHaveBeenCalled();
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).not.toBeNull();
+        expect(carousel.displayMode).toBe('productSearchRecommendations');
     });
 
     it('displays categories description', async () => {
-        const categoriesDescription = 'Product Categories';
-        element.categoriesDescription = categoriesDescription;
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.categoriesDescription = 'Test categories description';
+        element.categoryData = mockCategories;
+        document.body.appendChild(element);
 
         await Promise.resolve();
 
-        const descriptionElement = element.querySelector('.categories-description');
-        expect(descriptionElement.textContent).toBe(categoriesDescription);
+        const description = element.querySelector('.categories-description');
+        expect(description).not.toBeNull();
+        expect(description.textContent).toBe('Test categories description');
     });
 
-    it('displays category buttons correctly', async () => {
-        const categoryData = [
-            { id: '1', name: 'Category 1', type: 'Type 1' },
-            { id: '2', name: 'Category 2', type: 'Type 2' },
-        ];
-        element.categoryData = categoryData;
+    it('displays categories correctly', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.categoryData = mockCategories;
+        document.body.appendChild(element);
 
         await Promise.resolve();
 
         const categoryButtons = element.querySelectorAll('.category-button');
-        expect(categoryButtons.length).toBe(2);
+        expect(categoryButtons.length).toBe(mockCategories.length);
 
         categoryButtons.forEach((button, index) => {
-            expect(button.textContent).toBe(categoryData[index].name);
+            expect(button.textContent).toBe(mockCategories[index].name);
         });
     });
 
-    it('handles category selection', async () => {
-        const categoryData = [{ id: '1', name: 'Test Category', type: 'Type 1' }];
-        element.categoryData = categoryData;
-        const handleSelectCategory = jest.fn();
-        element.addEventListener('selectcategory', handleSelectCategory);
+    it('handles product clicks correctly through carousel', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = mockProducts;
+
+        const showProductHandler = jest.fn();
+        element.addEventListener('showproduct', showProductHandler);
+
+        document.body.appendChild(element);
 
         await Promise.resolve();
 
-        const categoryButton = element.querySelector('.category-button');
-        categoryButton.click();
-        expect(handleSelectCategory).toHaveBeenCalled();
+        // Simulate the carousel firing the productselected event
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).not.toBeNull();
+
+        // Simulate carousel event
+        carousel.dispatchEvent(
+            new CustomEvent('productselected', {
+                detail: {
+                    productName: mockProducts[0].name,
+                    productId: mockProducts[0].id,
+                    productUrl: mockProducts[0].url,
+                },
+                bubbles: true,
+            })
+        );
+
+        expect(showProductHandler).toHaveBeenCalledWith(
+            expect.objectContaining({
+                detail: {
+                    name: mockProducts[0].name,
+                    id: mockProducts[0].id,
+                    url: mockProducts[0].url,
+                },
+            })
+        );
     });
 
-    it('handles "Show Product" button click', async () => {
-        const productData = [{ name: 'Test Product', price: 9.99 }];
-        element.productData = productData;
-        const handleShowProduct = jest.fn();
-        element.addEventListener('showproduct', handleShowProduct);
+    it('handles category selection correctly', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.categoryData = mockCategories;
+
+        const selectCategoryHandler = jest.fn();
+        element.addEventListener('selectcategory', selectCategoryHandler);
+
+        document.body.appendChild(element);
 
         await Promise.resolve();
 
-        const productName = element.querySelector('.product-name');
-        productName.click();
-        expect(handleShowProduct).toHaveBeenCalled();
+        const firstCategoryButton = element.querySelector('.category-button');
+        expect(firstCategoryButton).not.toBeNull();
+
+        firstCategoryButton.click();
+
+        expect(selectCategoryHandler).toHaveBeenCalledWith(
+            expect.objectContaining({
+                detail: {
+                    name: mockCategories[0].name,
+                    id: mockCategories[0].id,
+                },
+            })
+        );
+    });
+
+    it('hides product recommendations when productData is empty', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = [];
+        document.body.appendChild(element);
+
+        await Promise.resolve();
+
+        // Product carousel should not be rendered
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).toBeNull();
+    });
+
+    it('hides category recommendations when categoryData is empty', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.categoryData = [];
+        document.body.appendChild(element);
+
+        await Promise.resolve();
+
+        // No category buttons should be rendered
+        const categoryButtons = element.querySelectorAll('.category-button');
+        expect(categoryButtons.length).toBe(0);
+    });
+
+    it('hides both product and category recommendations when both data arrays are empty', async () => {
+        const element = createElement('c-product-search-recommendations', {
+            is: ProductSearchRecommendations,
+        });
+        element.productData = [];
+        element.categoryData = [];
+        document.body.appendChild(element);
+
+        await Promise.resolve();
+
+        // Product carousel should not be rendered
+        const carousel = element.querySelector('c-common-carousel');
+        expect(carousel).toBeNull();
+        // No category buttons should be rendered
+        const categoryButtons = element.querySelectorAll('.category-button');
+        expect(categoryButtons.length).toBe(0);
     });
 });
