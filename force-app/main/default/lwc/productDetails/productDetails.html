@@ -154,7 +154,8 @@
         <!-- APPLE PAY BUTTON -->
         <div
             class="slds-col slds-p-horizontal_medium slds-p-top_small"
-            aria-label={i18n.addToCartAssistiveText}>
+            aria-label={i18n.addToCartAssistiveText}
+            lwc:if={showApplePay}>
             <c-common-button
                 class="button-checkout apple-pay-button"
                 variant="primary"

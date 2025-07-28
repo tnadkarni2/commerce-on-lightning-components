@@ -290,6 +290,13 @@ export default class ProductDetails extends LightningElement {
     _quantity;
 
     /**
+     * Show or Hide the Apple Pay button
+     * @type {boolean}
+     */
+    @api
+    showApplePay = false;
+
+    /**
      * Flag to indicate if the quantity section should be displayed.
      * @type {boolean}
      */
