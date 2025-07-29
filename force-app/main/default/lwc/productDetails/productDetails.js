@@ -296,13 +296,6 @@ export default class ProductDetails extends LightningElement {
     @api
     showApplePay = false;
 
-    /**
-     * Flag to indicate if the quantity section should be displayed.
-     * @type {boolean}
-     */
-    @api
-    quantityFlag = false;
-
     @api
     get quantity() {
         if (!this._quantity) {
