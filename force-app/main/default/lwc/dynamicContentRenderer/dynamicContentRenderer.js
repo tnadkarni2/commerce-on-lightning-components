@@ -244,10 +244,12 @@ export default class DynamicContentRenderer extends LightningElement {
     @api
     handleShowProduct(event) {
         // Determine if cart management is supported based on parsed content
-        const isCartMgmtSupported =
-            this._parsedMessageContent?.isCartMgmtSupported ||
-            this._parsedMessageContent?.productRecommendations?.isCartMgmtSupported ||
-            false;
+        const isCartMgmtSupported = Boolean(
+            this._parsedMessageContent?.isCartMgmtSupported === true ||
+                this._parsedMessageContent?.isCartMgmtSupported === 'true' ||
+                this._parsedMessageContent?.productRecommendations?.isCartMgmtSupported === true ||
+                this._parsedMessageContent?.productRecommendations?.isCartMgmtSupported === 'true'
+        );
 
         if (!isCartMgmtSupported) {
             // If cart management is not supported, find and open a product page URL
