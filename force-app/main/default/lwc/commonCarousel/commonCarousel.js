@@ -114,6 +114,7 @@ export default class CommonCarousel extends LightningElement {
     handleShowProduct(event) {
         const productName = event.currentTarget.name;
         const productId = event.currentTarget.dataset.id;
+        const productUrl = event.currentTarget.dataset.url;
 
         if (productName && productId) {
             this.dispatchEvent(
@@ -121,6 +122,7 @@ export default class CommonCarousel extends LightningElement {
                     detail: {
                         productName,
                         productId,
+                        productUrl,
                     },
                     bubbles: true,
                     composed: true,

@@ -18,7 +18,7 @@ const mockProductCards = [
         description: 'Test product description 1',
         price: 29.99,
         currencyCode: 'USD',
-        url: 'https://example.com/product1',
+        productPageUrl: 'https://example.com/product1',
     },
     {
         id: '2',
@@ -27,7 +27,7 @@ const mockProductCards = [
         description: 'Test product description 2',
         price: 39.99,
         currencyCode: 'USD',
-        url: 'https://example.com/product2',
+        productPageUrl: 'https://example.com/product2',
     },
     {
         id: '3',
@@ -36,7 +36,7 @@ const mockProductCards = [
         description: 'Test product description 3',
         price: 49.99,
         currencyCode: 'USD',
-        url: 'https://example.com/product3',
+        productPageUrl: 'https://example.com/product3',
     },
 ];
 
@@ -150,6 +150,7 @@ describe('c-common-carousel', () => {
                 const firstCard = productCards[0];
                 expect(firstCard.getAttribute('name')).toBe(mockProductCards[0].name);
                 expect(firstCard.dataset.id).toBe(mockProductCards[0].id);
+                expect(firstCard.dataset.url).toBe(mockProductCards[0].productPageUrl);
                 expect(firstCard.tagName.toLowerCase()).toBe('button');
             });
         });
