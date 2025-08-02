@@ -852,11 +852,7 @@ describe('c-dynamic-content-renderer', () => {
                 };
                 element.conversationEntry = entry;
 
-                const mockElement = {
-                    dataset: { url: 'https://example.com/product' },
-                    parentNode: null,
-                };
-                const event = { target: mockElement };
+                const event = { detail: { url: 'https://example.com/product' } };
 
                 element.handleShowProduct(event);
 
@@ -879,10 +875,7 @@ describe('c-dynamic-content-renderer', () => {
                 };
                 element.conversationEntry = entry;
 
-                const childElement = { dataset: {} };
-                const parentElement = { dataset: { url: 'https://example.com/product' }, parentNode: null };
-                childElement.parentNode = parentElement;
-                const event = { target: childElement };
+                const event = { detail: { url: 'https://example.com/product' } };
 
                 element.handleShowProduct(event);
 

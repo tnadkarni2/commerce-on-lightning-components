@@ -252,15 +252,15 @@ export default class DynamicContentRenderer extends LightningElement {
         );
 
         if (!isCartMgmtSupported) {
-            // If cart management is not supported, find and open a product page URL
-            let element = event.target;
-            // Traverse up the DOM to find an element with a data-url attribute
-            while (element && !element.dataset.url && element !== this) {
-                element = element.parentNode;
-            }
+            // If cart management is not supported, get URL from event detail and open it
+            const productUrl = event?.detail?.url;
 
-            if (element?.dataset?.url) {
-                window.open(element.dataset.url, '_blank');
+            if (productUrl) {
+                try {
+                    window.open(productUrl, '_blank');
+                } catch (error) {
+                    console.error('Failed to open product URL:', error);
+                }
             }
         } else {
             // If cart management is supported, send a product selection message
