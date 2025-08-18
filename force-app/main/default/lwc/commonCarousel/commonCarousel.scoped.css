@@ -9,7 +9,10 @@
 
 :host {
     display: block;
-    --ref-c--common-carousel-image-border-radius: 8px 8px 0 0;
+    --ref-c-common-carousel-image-border-radius: 8px 8px 0 0;
+    --ref-c-common-carousel-product-card-border: 1px solid #d9dfe7;
+    --ref-c-common-carousel-product-card-background-color: #ffffff;
+    --ref-c-common-carousel-product-card-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 /* ===== CAROUSEL SCROLL CONTAINER ===== */
@@ -25,7 +28,7 @@
     scroll-padding-inline: var(--dxp-g-spacing-small, 0.5rem);
     padding-bottom: var(--dxp-g-spacing-medium, 0.75rem);
     -ms-overflow-style: none;
-    border-radius: var(--ref-c--common-carousel-image-border-radius);
+    border-radius: var(--ref-c-common-carousel-image-border-radius);
     scrollbar-width: thin;
 }
 
@@ -67,17 +70,17 @@
     flex: 0 0 calc(85% - var(--dxp-g-spacing-small, 0.5rem));
     width: calc(85% - var(--dxp-g-spacing-small, 0.5rem));
     margin-right: var(--dxp-g-spacing-small, 0.5rem);
-    padding: 0; /* Reset UA/SLDS padding */
-    background: var(--dxp-g-root, #fff);
+    padding: 0;
+    background: var(--ref-c-common-carousel-product-card-background-color);
+    border: var(--ref-c-common-carousel-product-card-border);
     border-radius: var(--dxp-s-button-small-radius-border, 4px);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--ref-c-common-carousel-product-card-box-shadow);
     overflow: hidden;
     cursor: pointer;
     transition: box-shadow 0.15s ease;
     display: flex;
     flex-direction: column;
     scroll-snap-align: start;
-    border-width: 0; /* Reset SLDS button border */
 }
 /* Remove margin from last card */
 .product-card:last-child {
@@ -152,7 +155,7 @@
     -webkit-line-clamp: 2;
     line-clamp: 2;
     font-size: 0.75rem;
-    color: var(--dxp-g-neutral-8, #706e6b);
+    color: #706e6b;
     text-align: left;
 }
 
