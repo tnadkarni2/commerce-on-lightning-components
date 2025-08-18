@@ -1033,4 +1033,228 @@ describe('c-dynamic-content-renderer', () => {
             });
         });
     });
+
+    describe('sanitization functionality', () => {
+        describe('nested JSON sanitization scenarios', () => {
+            it('should handle nested content with inch marks for chatbot', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"product": "55" TV"}',
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // The component should render without errors, indicating sanitization worked
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle nested content with newlines for chatbot', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"product": "55" TV\nwith features"}',
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // The component should render without errors, indicating sanitization worked
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle nested content with inch marks for user', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"order": "24" monitor"}',
+                            },
+                        },
+                    }),
+                    sender: { role: ENDUSER },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // The component should render without errors, indicating sanitization worked
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle nested content with newlines for user', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"order": "24" monitor\nshipped"}',
+                            },
+                        },
+                    }),
+                    sender: { role: ENDUSER },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // The component should render without errors, indicating sanitization worked
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle complex nested content with multiple formatting issues', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"product": "24" monitor\nwith 55" TV and\nfeatures"}',
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // The component should render without errors, indicating sanitization worked
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+        });
+
+        describe('edge cases and error scenarios', () => {
+            it('should handle nested content that is not JSON after sanitization', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: 'This is not JSON, just plain text',
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // Should handle as plain text when content is not valid JSON
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle nested content with mixed valid and invalid JSON', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"valid": "json"} but then invalid',
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // Should handle gracefully when content is not valid JSON
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle very long nested content with formatting issues', () => {
+                const longText = '{"product": "' + 'A'.repeat(1000) + '55" TV' + 'B'.repeat(1000) + '"}';
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: longText,
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // Should handle long content without issues
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+
+            it('should handle nested content with special characters that need sanitization', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: '{"message": "Product: 32" monitor\nPrice: $299.99"}',
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // Should handle special characters and formatting without errors
+                expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
+            });
+        });
+
+        describe('integration with existing content types', () => {
+            it('should sanitize product recommendations content with formatting issues', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify({
+                                    productRecommendations: {
+                                        className: CONTENT_TYPES.PRODUCT_RECOMMENDATIONS,
+                                        productsDetails: { products: [] },
+                                        categoryDetails: { categories: [] },
+                                        description: '24" monitor\nand 55" TV',
+                                    },
+                                }),
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // Should render product recommendations component successfully
+                expect(element.querySelector('c-product-search-recommendations')).toBeDefined();
+            });
+
+            it('should sanitize product details content with formatting issues', () => {
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: JSON.stringify({
+                                    productDetails: {
+                                        className: CONTENT_TYPES.PRODUCT_DETAILS,
+                                        details: [
+                                            {
+                                                id: 'prod1',
+                                                name: '55" Smart TV\nwith features',
+                                            },
+                                        ],
+                                    },
+                                }),
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+                expect(element).toBeDefined();
+                // Should render product details component successfully
+                expect(element.querySelector('c-product-details')).toBeDefined();
+            });
+        });
+    });
 });

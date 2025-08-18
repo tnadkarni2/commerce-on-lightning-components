@@ -428,7 +428,16 @@ export default class DynamicContentRenderer extends LightningElement {
         // Determine content type based on sender role and attempts to parse nested JSON
         if (senderRole === CHATBOT && typeof staticTextContent === 'string') {
             try {
-                const chatbotContent = JSON.parse(staticTextContent);
+                // JSON sanitization for staticContent.text
+                let staticContentSanitized;
+                try {
+                    staticContentSanitized = this._sanitizeJson(staticTextContent, { newline: 'space' });
+                } catch (sanitizeError) {
+                    console.warn('Nested sanitization failed for chatbot content, using original:', sanitizeError);
+                    staticContentSanitized = staticTextContent; // Fallback to original
+                }
+
+                const chatbotContent = JSON.parse(staticContentSanitized);
                 const foundContentType = this._findContentTypeRecursively(chatbotContent);
 
                 if (foundContentType) {
@@ -449,7 +458,16 @@ export default class DynamicContentRenderer extends LightningElement {
             }
         } else if (senderRole === ENDUSER && typeof staticTextContent === 'string') {
             try {
-                const userContent = JSON.parse(staticTextContent);
+                // [sanitize] Nested JSON sanitization for staticContent.text
+                let staticContentSanitized;
+                try {
+                    staticContentSanitized = this._sanitizeJson(staticTextContent, { newline: 'space' });
+                } catch (sanitizeError) {
+                    console.warn('Nested sanitization failed for user content, using original:', sanitizeError);
+                    staticContentSanitized = staticTextContent; // Fallback to original
+                }
+
+                const userContent = JSON.parse(staticContentSanitized);
                 const foundContentType = this._findContentTypeRecursively(userContent);
 
                 if (foundContentType) {
@@ -768,5 +786,35 @@ export default class DynamicContentRenderer extends LightningElement {
         };
 
         return data;
+    }
+
+    /**
+     * Sanitizes JSON-like text for two issues that commonly break parsing:
+     *  - raw newlines in strings
+     *  - unescaped inch marks immediately after digits (e.g., `55"`)
+     *
+     * This method is used for nested JSON parsing of `staticContent.text` where
+     * the content contains JSON strings that may have formatting issues.
+     * @param {string} raw - Raw JSON-like payload.
+     * @param {{ newline?: 'space' | 'escape' }} [options] - Newline handling; default is `"space"`.
+     * @returns {string} Cleaned string safe to pass to `JSON.parse`.
+     * @private
+     */
+    _sanitizeJson(raw, { newline = 'space' } = {}) {
+        let s = String(raw);
+        if (newline === 'escape') {
+            s = s.replace(/\r\n/g, '\\n').replace(/\r/g, '\\n').replace(/\n/g, '\\n');
+        } else {
+            s = s.replace(/\r?\n+/g, ' ').replace(/\s{2,}/g, ' ');
+        }
+
+        // Improved inch mark regex with better context awareness
+        // (?<!\\) - don't match if preceded by backslash (already escaped)
+        // (?<!\w) - don't match if preceded by word character (e.g., "55")
+        // (\d+) - captures one or more digits
+        // " - matches the inch mark
+        // (?=\s|$|,|}|]|") - only match if followed by whitespace, end of string, comma, closing brace/bracket, or quote
+        s = s.replace(/(?<!\\)(?<!\w)(\d+)"(?=\s|$|,|}|]|")/g, '$1\\"');
+        return s;
     }
 }
