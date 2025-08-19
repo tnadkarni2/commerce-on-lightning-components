@@ -26,7 +26,7 @@
     --ref-c-product-summary-border: var(--dxp-g-border-width-thin, 1px) solid var(--dxp-g-neutral, #eaeaea);
 
     /* Image styling */
-    --ref-c-product-summary-image-max-size: 100px;
+    --ref-c-product-summary-image-size: 6.25rem;
     --ref-c-product-summary-image-border-radius: var(--dxp-g-spacing-xxsmall, 0.25rem);
 
     /* Item Name - GT America Trial, Weight: Medium, Size: 14, Line height: 20 */
@@ -91,10 +91,8 @@
 }
 
 img {
-    max-width: var(--ref-c-product-summary-image-max-size);
-    max-height: var(--ref-c-product-summary-image-max-size);
-    width: auto;
-    height: auto;
+    width: var(--ref-c-product-summary-image-size);
+    height: var(--ref-c-product-summary-image-size);
     object-fit: contain; /* preserve entire image */
     border-top-left-radius: var(--ref-c-product-summary-image-border-radius);
     border-bottom-left-radius: var(--ref-c-product-summary-image-border-radius);
