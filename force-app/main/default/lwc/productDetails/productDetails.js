@@ -71,6 +71,9 @@ export default class ProductDetails extends LightningElement {
             if (variant?.selected) {
                 accSelectedVariants[variant.id] = variant.selected;
             }
+            if (variant?.opts?.length === 1 && this.isVariantOrderable(variant.id, variant.opts[0].val)) {
+                accSelectedVariants[variant.id] = variant.opts[0].val;
+            }
             return accSelectedVariants;
         }, {});
     }
