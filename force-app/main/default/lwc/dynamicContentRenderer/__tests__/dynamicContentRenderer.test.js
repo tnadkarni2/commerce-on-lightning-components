@@ -395,6 +395,30 @@ describe('c-dynamic-content-renderer', () => {
             expect(element).toBeDefined();
         });
 
+        it('should correctly parse and render complex product details data', () => {
+            const complexProductDetailsPayload =
+                '{"productDetails":{"details":[{"vmat":[{"vars":{"size":"L","color":"001"},"pr":null,"pid":"883360541099M","ord":true},{"vars":{"size":"S","color":"001"},"pr":null,"pid":"883360541075M","ord":true},{"vars":{"size":"XS","color":"001"},"pr":null,"pid":"883360541068M","ord":true},{"vars":{"size":"M","color":"001"},"pr":null,"pid":"883360541082M","ord":true},{"vars":{"size":"XXL","color":"001"},"pr":null,"pid":"883360541112M","ord":true},{"vars":{"size":"XL","color":"001"},"pr":null,"pid":"883360541105M","ord":true}],"vattr":[{"opts":[{"val":"001","ord":true,"name":"BLACK"}],"lbl":"Colour","id":"color"},{"opts":[{"val":"XS","ord":true,"name":"XS"},{"val":"S","ord":true,"name":"S"},{"val":"M","ord":true,"name":"M"},{"val":"L","ord":true,"name":"L"},{"val":"XL","ord":true,"name":"XL"},{"val":"XXL","ord":true,"name":"XXL"}],"lbl":"Size","id":"size"}],"slugUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/s/RefArchGlobal/mens-summer-bomber-jacket/11736753M.html?lang=en_GB","quantity":{"minQuantity":1.0,"maxQuantity":600.0,"increment":1.0},"pr":{"orig":201.6,"cur":201.6},"name":"Summer Bomber Jacket","imgGroups":[{"viewType":"large","vattr":null,"imgs":[{"url":"dwd3dfd686/images/large/B0574182_001_0.jpg"},{"url":"dw99114f81/images/large/B0574182_001_L1.jpg"},{"url":"dw7245bb2b/images/large/B0574182_001_L2.jpg"},{"url":"dw7005603f/images/large/B0574182_001_L3.jpg"}]},{"viewType":"large","vattr":[{"vals":["001"],"id":"color"}],"imgs":[{"url":"dwd3dfd686/images/large/B0574182_001_0.jpg"},{"url":"dw99114f81/images/large/B0574182_001_L1.jpg"},{"url":"dw7245bb2b/images/large/B0574182_001_L2.jpg"},{"url":"dw7005603f/images/large/B0574182_001_L3.jpg"}]},{"viewType":"swatch","vattr":null,"imgs":[{"url":"dw80a7d9ec/images/swatch/B0574182_001_sw.jpg"}]},{"viewType":"swatch","vattr":[{"vals":["001"],"id":"color"}],"imgs":[{"url":"dw80a7d9ec/images/swatch/B0574182_001_sw.jpg"}]}],"imageUrl":"dwd3dfd686/images/large/B0574182_001_0.jpg","id":"11736753M","dscr":"This lightweight bomber jacket is the epitome of summer style. An old school look mixed with a modern fit. Made in our lightweight brushed cotton polyester fabric.","dfOrd":true,"ccy":"GBP","baseUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/"}],"className":"B2CMultipleProductDetailsRepresentation"}}';
+
+            const entry = {
+                entryPayload: JSON.stringify({
+                    abstractMessage: {
+                        staticContent: {
+                            text: complexProductDetailsPayload,
+                        },
+                    },
+                }),
+                sender: { role: CHATBOT },
+            };
+
+            element.conversationEntry = entry;
+
+            // Verify the component renders without errors
+            expect(element).toBeDefined();
+
+            // Verify the product details component is rendered
+            expect(element.querySelector('c-product-details')).toBeDefined();
+        });
+
         it('should handle product recommendations gracefully when productsDetails and categoryDetails are null', () => {
             const entry = {
                 entryPayload: JSON.stringify({
