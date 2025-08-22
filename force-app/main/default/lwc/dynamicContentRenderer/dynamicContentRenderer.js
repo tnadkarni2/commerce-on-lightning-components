@@ -810,13 +810,9 @@ export default class DynamicContentRenderer extends LightningElement {
             s = s.replace(/\r?\n+/g, ' ').replace(/\s{2,}/g, ' ');
         }
 
-        // Improved inch mark regex with better context awareness
-        // (?<!\\) - don't match if preceded by backslash (already escaped)
-        // (?<!\w) - don't match if preceded by word character (e.g., "55")
-        // (\d+) - captures one or more digits
-        // " - matches the inch mark
-        // (?=\s|$|,|}|]|") - only match if followed by whitespace, end of string, comma, closing brace/bracket, or quote
-        s = s.replace(/(?<!\\)(?<!\w)(\d+)"(?=\s|$|,|}|]|")/g, '$1\\"');
+        // Conservative approach: only escape inch marks that are clearly outside JSON structure
+        // Look for patterns like: digit + " + whitespace/end (but not within JSON strings)
+        s = s.replace(/(\d+)"(?=\s|$)/g, '$1\\"');
         return s;
     }
 }

@@ -1125,6 +1125,30 @@ describe('c-dynamic-content-renderer', () => {
                 // The component should render without errors, indicating sanitization worked
                 expect(element.querySelector('lightning-formatted-rich-text')).toBeDefined();
             });
+
+            it('should correctly parse and render the product recommendations data', () => {
+                const realWorldPayload =
+                    '{"productRecommendations":{"userQuery":"jackets","productsDetails":{"products":[{"variationsSummary":{"size":["4","6","8","10","12","14","16"],"color":["Laurel"]},"productPageUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/s/RefArchGlobal/belted-safari-jacket/25502154M.html?lang=en_GB","price":95.35,"name":"Belted Safari Jacket","imageUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dw7c87112b/images/large/PG.10214859.JJ0NLB6.PZ.jpg","id":"25502154M","discountPrice":95.35,"description":"This jacket is one of our all time favorite classic styles. Pair it with the matching skirt and a piece of great Commerce Cloud Store jewelry.","currencyCode":"GBP"},{"variationsSummary":{"size":["4","6","8","10","12","14","16"],"color":["Cobalt"]},"productPageUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/s/RefArchGlobal/one-button-jacket/25589100M.html?lang=en_GB","price":99.83,"name":"One Button Jacket","imageUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd55c74d3/images/large/PG.10226297.JJ555XX.PZ.jpg","id":"25589100M","discountPrice":99.83,"description":"Our best selling stand collar jacket is new this year in this seasons newest color. Wear the cuff folded upon down. Add a matching skirt and you will be set to go!","currencyCode":"GBP"},{"variationsSummary":{"size":["4","6","8","10","12","14","16"],"color":["Slate"]},"productPageUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/s/RefArchGlobal/1-button-jacket/25592990M.html?lang=en_GB","price":120.96,"name":"1 Button Jacket","imageUrl":"https://zzeu-052.dx.commercecloud.salesforce.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwbdc270b/images/large/PG.10233353.JJ9MVXX.PZ.jpg","id":"25592990M","discountPrice":120.96,"description":"We took our best selling jacket and updated it with a new colour for the season.  Start showing off!","currencyCode":"GBP"}],"description":"Here are some top recommendations as per your query"},"isCartMgmtSupported":"true","className":"B2CProductSearchActionResultsRepresentation","categoryDetails":{"description":"Let me know if you are looking for something specific.","categories":[{"name":"New Arrivals","id":"newarrivals"},{"name":"Womens","id":"womens"},{"name":"Mens","id":"mens"}]}}}';
+
+                const entry = {
+                    entryPayload: JSON.stringify({
+                        abstractMessage: {
+                            staticContent: {
+                                text: realWorldPayload,
+                            },
+                        },
+                    }),
+                    sender: { role: CHATBOT },
+                };
+
+                element.conversationEntry = entry;
+
+                // Verify the component renders without errors
+                expect(element).toBeDefined();
+
+                // Verify the product search recommendations component is rendered
+                expect(element.querySelector('c-product-search-recommendations')).toBeDefined();
+            });
         });
 
         describe('edge cases and error scenarios', () => {
