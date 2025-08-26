@@ -9,7 +9,6 @@
                         for:each={filteredProductImageLinks}
                         for:item="imageLink"
                         for:index="index">
-                        <!-- Individual image panel with lazy loading -->
                         <div
                             key={imageLink.url}
                             class="slds-carousel__panel"
@@ -18,8 +17,7 @@
                                 src={imageLink.url}
                                 alt={imageLink.url}
                                 title={imageLink.url}
-                                class="image-carousel-image"
-                                loading="lazy" />
+                                class="image-carousel-image" />
                         </div>
                     </template>
                 </div>
@@ -50,8 +48,7 @@
                                 <img
                                     src={product.imageUrl}
                                     alt={product.name}
-                                    class="product-image"
-                                    loading="lazy" />
+                                    class="product-image" />
                             </div>
                             <!-- Product information section -->
                             <div class="product-info">
