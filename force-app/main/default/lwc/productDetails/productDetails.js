@@ -49,6 +49,9 @@ export default class ProductDetails extends LightningElement {
 
     selectedVariants = {};
 
+    // This is used to determine if "ANY" variant and its option is orderable.
+    isAnyVariantOrderable = false;
+
     get productImageLinks() {
         return this.getFilteredImages();
     }
@@ -203,6 +206,7 @@ export default class ProductDetails extends LightningElement {
                               return acc;
                           }
                           const isOrderable = this.isVariantOrderable(variant.id, option.val);
+                          this.isAnyVariantOrderable = this.isAnyVariantOrderable || isOrderable;
                           const imageUrl = this.getFilteredImages('swatch', option.val)[0]?.url;
                           const isSelected = this.selectedVariants[variant.id] === option.val;
 
@@ -296,6 +300,7 @@ export default class ProductDetails extends LightningElement {
     }
 
     handleVariantClick(event) {
+        this.isAnyVariantOrderable = false;
         const variantName = event.currentTarget.dataset.variantName;
         const variantValue = event.currentTarget.dataset.value;
         // Use a new object for reactivity
@@ -350,11 +355,14 @@ export default class ProductDetails extends LightningElement {
     }
 
     get isIncrementDisabled() {
-        return this._quantity >= this.quantityConfig.maxQuantity;
+        const hasMaxQuantity = this.quantityConfig?.maxQuantity !== null;
+        const atMaxQuantity = hasMaxQuantity && this._quantity >= this.quantityConfig.maxQuantity;
+        const variantsUnavailable = this.productVariants?.length > 0 && !this.isAnyVariantOrderable;
+        return atMaxQuantity || variantsUnavailable;
     }
 
     get isDecrementDisabled() {
-        return this._quantity <= this.quantityConfig.minQuantity;
+        return this._quantity <= this.quantityConfig.minQuantity || !this.isAnyVariantOrderable;
     }
 
     get isAddToCartDisabled() {
