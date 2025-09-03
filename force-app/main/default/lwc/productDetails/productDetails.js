@@ -362,7 +362,10 @@ export default class ProductDetails extends LightningElement {
     }
 
     get isDecrementDisabled() {
-        return this._quantity <= this.quantityConfig.minQuantity || !this.isAnyVariantOrderable;
+        const hasMinQuantity = this.quantityConfig?.minQuantity !== null;
+        const atMinQuantity = hasMinQuantity && this._quantity <= this.quantityConfig.minQuantity;
+        const variantsUnavailable = this.productVariants?.length > 0 && !this.isAnyVariantOrderable;
+        return atMinQuantity || variantsUnavailable;
     }
 
     get isAddToCartDisabled() {

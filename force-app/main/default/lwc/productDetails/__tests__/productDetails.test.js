@@ -1160,6 +1160,11 @@ describe('c-product-details isAnyVariantOrderable functionality', () => {
             name: 'product has no variants',
             product: {
                 ...mockProduct,
+                quantity: {
+                    minQuantity: 1,
+                    maxQuantity: 10.0,
+                    increment: 0.5,
+                },
                 vattr: [], // No variants
                 vmat: [], // No variant matrix
             },
