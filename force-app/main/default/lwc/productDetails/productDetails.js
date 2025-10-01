@@ -120,9 +120,6 @@ export default class ProductDetails extends LightningElement {
     // This is used to determine if "ANY" variant and its option is orderable.
     isAnyVariantOrderable = false;
 
-    // This is used to determine if "ANY" variant and its option is orderable.
-    isAnyVariantOrderable = false;
-
     get productImageLinks() {
         return this.getFilteredImages();
     }
