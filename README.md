@@ -116,9 +116,6 @@ The components you will find here are purely presentational components for vario
 |:---------------------------------------------------------------------------------------------------|:-------------------------------------------------------------------|:-----------------|
 | [`c/commonButton`](force-app/main/default/lwc/commonButton)                                       | Custom `button` control.                                           | *                |
 | [`c/commonCarousel`](force-app/main/default/lwc/commonCarousel)                                   | Flexible carousel component for displaying product images or product cards in horizontal scrollable galleries. | PDP, Search      |
-| [`c/commonLink`](force-app/main/default/lwc/commonLink)                                           | Custom `a[href]` control with `button` styling.                    | *                |
-| [`c/commonModal`](force-app/main/default/lwc/commonModal)                                         | Custom `lightning/modal` that exposes two actions.                 | *                |
-| [`c/commonNumberInput`](force-app/main/default/lwc/commonNumberInput)                             | Custom `input[type=number]` control.                               | *                |
 | [`c/expressPayment`](force-app/main/default/lwc/expressPayment)                                   | Express payment component for handling Apple Pay and other express checkout methods. | Cart             |
 | [`c/productPricing`](force-app/main/default/lwc/productPricing)                                   | Displays pricing information for products.                         | PDP              |
 | [`c/productSearchRecommendations`](force-app/main/default/lwc/productSearchRecommendations)       | Displays the product and category recommendations based off the search results | Search                |

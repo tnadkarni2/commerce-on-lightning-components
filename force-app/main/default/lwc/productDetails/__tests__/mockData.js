@@ -13,6 +13,7 @@ const baseProductData = {
     dscr: 'This mini-print jacket with seaming detail and two front pockets is a wardrobe completer.',
     slugUrl: 'https://www.phased-launch-testing.com/mini-print-jacket/701643472246M.html?lang=en_US',
     baseUrl: 'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/',
+    expressPaymentUrl: 'https://www.phased-launch-testing.com/express',
     imageUrl:
         'https://www.phased-launch-testing.com/on/demandware.static/-/Sites-apparel-m-catalog/default/dwd85244e4/images/large/PG.10232592.JJ0DDXX.PZ.jpg',
     pr: {
@@ -403,6 +404,96 @@ export const mockProductMixedOrderableStates = {
             vars: { color: 'JJ169XX', size: 'M', style: 'FORMAL' },
             ord: true,
             pr: { cur: 120.99, orig: 120.99 },
+        },
+    ],
+};
+
+// Product with variant definition missing lbl property to test variantId fallback
+export const mockProductMissingVariantLabel = {
+    ...baseProductData,
+    imgGroups: [...defaultImageGroups, ...colorVariantImages],
+    vattr: [
+        {
+            id: 'color',
+            // Missing lbl property to trigger variantId fallback
+            selected: 'JJ169XX',
+            opts: [
+                { val: 'JJ169XX', name: 'Black' },
+                { val: 'JJI15XX', name: 'Blue' },
+            ],
+        },
+        {
+            id: 'size',
+            lbl: 'Size',
+            selected: 'M',
+            opts: [{ val: 'M', name: 'Medium' }],
+        },
+    ],
+    vmat: [
+        {
+            vars: { color: 'JJ169XX', size: 'M' },
+            ord: true,
+            pr: { cur: 110.99, orig: 110.99 },
+        },
+    ],
+};
+
+// Product with option missing name property to test variantValue fallback
+export const mockProductMissingOptionName = {
+    ...baseProductData,
+    imgGroups: [...defaultImageGroups, ...colorVariantImages],
+    vattr: [
+        {
+            id: 'color',
+            lbl: 'Color',
+            selected: 'JJ169XX',
+            opts: [
+                { val: 'JJ169XX' }, // Missing name property to trigger variantValue fallback
+                { val: 'JJI15XX', name: 'Blue' },
+            ],
+        },
+        {
+            id: 'size',
+            lbl: 'Size',
+            selected: 'M',
+            opts: [{ val: 'M' }], // Missing name property to trigger variantValue fallback
+        },
+    ],
+    vmat: [
+        {
+            vars: { color: 'JJ169XX', size: 'M' },
+            ord: true,
+            pr: { cur: 110.99, orig: 110.99 },
+        },
+    ],
+};
+
+// Product with both missing lbl and missing option names to test both fallbacks
+export const mockProductMissingBothFallbacks = {
+    ...baseProductData,
+    imgGroups: [...defaultImageGroups, ...colorVariantImages],
+    vattr: [
+        {
+            id: 'color',
+            // Missing lbl property to trigger variantId fallback
+            selected: 'JJ169XX',
+            opts: [
+                { val: 'JJ169XX' }, // Missing name property to trigger variantValue fallback
+                { val: 'JJI15XX' }, // Missing name property to trigger variantValue fallback
+            ],
+        },
+        {
+            id: 'size',
+            // Missing lbl property to trigger variantId fallback
+            selected: 'M',
+            opts: [{ val: 'M' }], // Missing name property to trigger variantValue fallback
+        },
+    ],
+    vmat: [
+        {
+            vars: { color: 'JJ169XX', size: 'M' },
+            ord: true,
+            pr: { cur: 110.99, orig: 110.99 },
         },
     ],
 };

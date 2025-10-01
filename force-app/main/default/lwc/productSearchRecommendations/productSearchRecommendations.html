@@ -16,7 +16,8 @@
             lwc:if={hasProductRecommendations}
             class="slds-col slds-p-top_xx-small slds-p-left_x-small">
             <c-common-carousel
-                product-data={productData}
+                product-data={transformedProductData}
+                configuration={configuration}
                 display-mode="productSearchRecommendations"
                 onproductselected={handleShowProduct}></c-common-carousel>
         </div>
